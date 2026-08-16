@@ -1,0 +1,79 @@
+@startuml
+title Kiến trúc thành phần — MVP mục tiêu và lộ trình triển khai
+
+left to right direction
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam componentStyle rectangle
+skinparam ArrowColor #475569
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+
+package "Nguồn dữ liệu mô phỏng" {
+  file "PaySim / CSV\n[dữ liệu công khai]" as Data #FFF7ED
+  component "Transaction Simulator\nSIM-01 · TODO" as Simulator #FEF2F2
+}
+
+package "Backend MVP" {
+  component "FastAPI Ingestion API\nREST · API-01/02 TODO" as API #FEF2F2
+  component "AI Scoring Worker\nRT-01 · TODO" as Worker #FEF2F2
+  component "Policy quyết định +\nreason codes\nML-05 · TODO" as Policy #FEF2F2
+  component "WebSocket Gateway\nRT-02 · TODO" as WS #FEF2F2
+}
+
+queue "Redis Streams\nDEFERRED đến khi E2E ổn định" as Redis #FFF7ED
+component "LightGBM v1\nML-04 · DONE" as Model #ECFDF5
+database "PostgreSQL\nDB-01 · TODO" as DB #FEF2F2
+
+package "Giao diện" {
+  component "React + TypeScript\nDashboard\nWEB-01/02/03 · TODO" as Dashboard #FEF2F2
+}
+
+actor "Analyst" as Analyst
+
+Data --> Simulator : đọc giao dịch
+Simulator --> API : POST /api/transactions
+
+API -[#2563EB,bold]-> Worker : luồng E2E đầu tiên\nchuyển trực tiếp, cùng process
+API -[#F59E0B,dashed]-> Redis : giai đoạn sau
+Redis -[#F59E0B,dashed]-> Worker : consumer
+
+Worker --> Model : chấm điểm
+Model --> Worker : score
+Worker --> Policy : risk score + quyết định
+Worker --> DB : lưu transaction / fraud score
+Policy --> DB : lưu alert + reason codes
+Worker --> WS : sự kiện giao dịch mới
+Policy --> WS : sự kiện cảnh báo mới
+
+Dashboard --> API : GET transactions/alerts/metrics\nPATCH alert
+API --> DB : truy vấn + lưu feedback/audit
+WS --> Dashboard : /ws/events
+Analyst --> Dashboard : giám sát và xử lý cảnh báo
+
+note right of Model
+  Model chính đã hoàn thành và vượt promotion gate.
+  Score sigmoid chưa được tuyên bố là xác suất đã hiệu chỉnh;
+  risk score/ngưỡng cuối thuộc ML-05.
+end note
+
+note bottom of Redis
+  Theo DEC-004: ưu tiên luồng ingest → score → persist → push chạy ổn định
+  trong một backend process; chỉ thêm Redis Streams sau đó.
+end note
+
+note bottom of DB
+  Entity mục tiêu: transactions, fraud_scores, alerts,
+  analyst_feedback, audit_logs, model_versions.
+  Schema/migration vật lý vẫn là DB-01 TODO.
+end note
+
+legend bottom left
+  |= Màu / nét |= Trạng thái |
+  |<#ECFDF5> Xanh lá | Đã hoàn thành |
+  |<#FEF2F2> Đỏ nhạt | P0 mục tiêu, chưa triển khai |
+  |<#FFF7ED> Cam nhạt / nét đứt | Dữ liệu mô phỏng hoặc thành phần được trì hoãn |
+endlegend
+@enduml

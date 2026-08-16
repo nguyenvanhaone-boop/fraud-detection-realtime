@@ -1,0 +1,83 @@
+@startuml
+title Activity — Xử lý một giao dịch trong MVP mục tiêu
+
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #475569
+skinparam activity {
+  BorderColor #2563EB
+  BackgroundColor #EFF6FF
+  DiamondBorderColor #F59E0B
+  DiamondBackgroundColor #FFF7ED
+  StartColor #16A34A
+  EndColor #DC2626
+}
+
+start
+
+partition "Nguồn mô phỏng" {
+  :Simulator đọc PaySim/CSV;
+  :Phát giao dịch công khai / mô phỏng;
+}
+
+partition "Backend MVP" {
+  :FastAPI nhận POST /api/transactions;
+  :Chuyển giao dịch tới scoring worker;
+  note right
+    Bản E2E đầu tiên: chuyển trực tiếp trong cùng backend process.
+    Redis Streams chỉ thêm sau khi luồng chạy ổn định (DEC-004).
+  end note
+
+  :LightGBM v1 chấm điểm;
+  note right
+    ML-04: DONE.
+    Model score chưa được gọi là xác suất đã hiệu chỉnh.
+  end note
+
+  :Policy quy đổi risk score 0–100,\náp ngưỡng và tạo reason codes;
+  note right
+    Calibration, ba ngưỡng vận hành và reason codes:
+    ML-05 TODO — chưa được hard-code.
+  end note
+
+  if (Decision?) then (APPROVE)
+    :Lưu transaction, fraud_score\nvà model_version;
+    :Phát sự kiện giao dịch qua WebSocket;
+    partition "Dashboard" {
+      :Cập nhật KPI và bảng giao dịch;
+    }
+    stop
+  elseif (REVIEW) then (REVIEW)
+    :Tạo cảnh báo + reason codes;
+  else (BLOCK_SIMULATED)
+    :Tạo cảnh báo + reason codes\nvà nhãn chặn mô phỏng;
+    note right
+      Không chặn tiền, thanh toán
+      hay hệ thống ngân hàng thật.
+    end note
+  endif
+
+  :Lưu transaction, fraud_score,\nalert và model_version;
+  :Phát sự kiện giao dịch + cảnh báo\nqua WebSocket;
+}
+
+partition "Dashboard + Analyst" {
+  :Hiển thị cảnh báo và nguyên nhân;
+  :Analyst xem và nhận xử lý;
+  :Cập nhật trạng thái, kết luận\nFRAUD / LEGITIMATE và ghi chú;
+}
+
+partition "Backend MVP" {
+  :Lưu analyst_feedback và audit_log;
+  :Đồng bộ trạng thái gần thời gian thực;
+}
+
+stop
+
+legend bottom left
+  Ngoại trừ LightGBM v1, các bước API/DB/worker/WebSocket/dashboard
+  trong activity này là **P0 target / TODO** tại mốc 17/08/2026.
+endlegend
+@enduml

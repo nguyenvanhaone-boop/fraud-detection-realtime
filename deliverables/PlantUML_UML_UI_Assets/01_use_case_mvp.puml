@@ -1,0 +1,70 @@
+@startuml
+title Sơ đồ Use Case — Hệ thống phát hiện giao dịch gian lận (MVP mục tiêu)
+
+left to right direction
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #475569
+skinparam actor {
+  BorderColor #0F172A
+  BackgroundColor #E2E8F0
+  FontColor #0F172A
+}
+skinparam usecase {
+  BorderColor #2563EB
+  BackgroundColor #EFF6FF
+  FontColor #0F172A
+}
+
+actor "Transaction Simulator\n[dữ liệu công khai / mô phỏng]" as Simulator
+actor "Analyst\nnhân viên giám sát" as Analyst
+
+rectangle "Fraud Detection Dashboard — P0 MVP" as System {
+  usecase "Nhận luồng giao dịch" as UC_Ingest
+  usecase "Chấm điểm rủi ro\n0–100" as UC_Score
+  usecase "Phân loại quyết định\nAPPROVE / REVIEW /\nBLOCK_SIMULATED" as UC_Decide
+  usecase "Tạo cảnh báo và\nreason codes" as UC_Alert
+  usecase "Đẩy sự kiện gần\nthời gian thực" as UC_Realtime
+  usecase "Theo dõi KPI và\ngiao dịch trực tiếp" as UC_Monitor
+  usecase "Xem chi tiết\ncảnh báo" as UC_ViewAlert
+  usecase "Cập nhật trạng thái,\nkết luận và ghi chú" as UC_Feedback
+  usecase "Lưu analyst feedback\nvà audit log" as UC_Audit
+  usecase "Xem báo cáo mô hình\nvà p95 latency" as UC_Metrics
+}
+
+Simulator --> UC_Ingest
+UC_Ingest .> UC_Score : <<include>>
+UC_Score .> UC_Decide : <<include>>
+UC_Decide .> UC_Alert : <<extend>>\nREVIEW hoặc BLOCK_SIMULATED
+UC_Ingest .> UC_Realtime : <<include>>
+UC_Alert .> UC_Realtime : <<include>>
+
+Analyst --> UC_Monitor
+Analyst --> UC_ViewAlert
+Analyst --> UC_Feedback
+Analyst --> UC_Metrics
+UC_Realtime .> UC_Monitor : <<include>>
+UC_ViewAlert .> UC_Alert : <<include>>
+UC_Feedback .> UC_Audit : <<include>>
+
+note right of UC_Decide
+  **BLOCK_SIMULATED** chỉ mô phỏng quyết định chặn.
+  Hệ thống không chặn tiền hoặc thanh toán thật.
+end note
+
+note bottom of System
+  **Trạng thái tại mốc tài liệu 17/08/2026**
+  • LightGBM v1 (ML-04): DONE
+  • Ngưỡng vận hành và reason codes (ML-05): TODO
+  • Simulator, API, DB, worker, WebSocket và dashboard: TODO
+  Vì vậy các use case trên là **phạm vi P0 mục tiêu**, chưa phải tính năng đã vận hành.
+end note
+
+legend bottom left
+  |= Ký hiệu |= Ý nghĩa |
+  | Nền xanh | Chức năng thuộc MVP mục tiêu |
+  | BLOCK_SIMULATED | Quyết định mô phỏng, không tác động giao dịch thật |
+endlegend
+@enduml

@@ -1,0 +1,90 @@
+@startuml
+title Sequence — Ingest → Score → Alert → Analyst (luồng MVP mục tiêu)
+
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam sequence {
+  ArrowColor #475569
+  LifeLineBorderColor #64748B
+  LifeLineBackgroundColor #F8FAFC
+  ParticipantBorderColor #2563EB
+  ParticipantBackgroundColor #EFF6FF
+  ActorBorderColor #0F172A
+  ActorBackgroundColor #E2E8F0
+  GroupBorderColor #94A3B8
+  GroupBackgroundColor #F8FAFC
+}
+
+actor "Simulator\n[mô phỏng]" as Simulator
+participant "FastAPI API\n[TODO]" as API
+queue "Redis Streams\n[DEFERRED]" as Redis
+participant "Scoring Worker\n[TODO]" as Worker
+participant "LightGBM v1\n[DONE]" as Model
+participant "Decision policy +\nreason codes\n[ML-05 TODO]" as Policy
+database "PostgreSQL\n[TODO]" as DB
+participant "WebSocket Gateway\n[TODO]" as WS
+boundary "React Dashboard\n[TODO]" as Dashboard
+actor "Analyst" as Analyst
+
+note over Simulator,Analyst
+  Đây là **sequence mục tiêu P0**. Ngoại trừ LightGBM v1, các thành phần vận hành trong luồng vẫn TODO.
+end note
+
+Simulator -> API : POST /api/transactions\n(giao dịch công khai / mô phỏng)
+activate API
+
+alt Bản E2E đầu tiên — ưu tiên
+  API -> Worker : chuyển trực tiếp\n(cùng backend process)
+else Sau khi luồng E2E ổn định
+  API -> Redis : ghi transaction event
+  Redis -> Worker : đọc transaction event
+end
+
+API --> Simulator : phản hồi ingest\n(contract chi tiết SETUP-04 TODO)
+deactivate API
+
+activate Worker
+Worker -> Model : chấm điểm với feature hợp lệ tại thời điểm quyết định
+activate Model
+Model --> Worker : model score
+deactivate Model
+
+Worker -> Policy : quy đổi risk score 0–100,\nchọn decision và reason codes
+activate Policy
+Policy --> Worker : APPROVE | REVIEW | BLOCK_SIMULATED
+deactivate Policy
+
+Worker -> DB : lưu transaction + fraud_score + model_version
+
+alt decision = APPROVE
+  Worker -> WS : phát sự kiện giao dịch mới
+  WS -> Dashboard : cập nhật KPI / bảng giao dịch
+else decision = REVIEW hoặc BLOCK_SIMULATED
+  Worker -> DB : tạo alert + reason codes
+  Worker -> WS : phát sự kiện giao dịch + cảnh báo
+  WS -> Dashboard : cập nhật realtime
+
+  note over Worker,Dashboard
+    BLOCK_SIMULATED chỉ là nhãn quyết định demo;
+    không chặn tiền hoặc thanh toán thật.
+  end note
+
+  Analyst -> Dashboard : xem chi tiết cảnh báo và lý do
+  Analyst -> Dashboard : cập nhật trạng thái, kết luận, ghi chú
+  Dashboard -> API : PATCH /api/alerts/{id}
+  activate API
+  API -> DB : lưu analyst_feedback + audit_log
+  API -> WS : phát sự kiện cập nhật cảnh báo
+  API --> Dashboard : kết quả cập nhật
+  deactivate API
+  WS -> Dashboard : đồng bộ trạng thái gần thời gian thực
+end
+deactivate Worker
+
+note right of Policy
+  Không hard-code ngưỡng hiện tại của LightGBM:
+  calibration, ba ngưỡng và reason codes thuộc ML-05 (TODO).
+end note
+@enduml

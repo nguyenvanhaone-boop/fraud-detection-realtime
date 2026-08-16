@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FraudWatch - UI minh họa</title>
+  <style>
+    :root {
+      --navy: #0b1736;
+      --navy-2: #12234a;
+      --ink: #17213a;
+      --muted: #6d7892;
+      --line: #dfe5ef;
+      --panel: #ffffff;
+      --bg: #f3f6fb;
+      --blue: #2f6fed;
+      --cyan: #17a9c1;
+      --green: #1a9a63;
+      --amber: #d68b17;
+      --red: #dc3f50;
+      --red-soft: #fff0f2;
+      --shadow: 0 14px 36px rgba(31, 53, 92, .09);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body { min-width: 1180px; min-height: 700px; }
+
+    .screen {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+    }
+
+    .screen.active { display: grid; grid-template-columns: 208px 1fr; }
+
+    .sidebar {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px 20px;
+      background: linear-gradient(180deg, var(--navy) 0%, #09132c 100%);
+      color: white;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 25px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 36px; height: 36px;
+      border-radius: 10px; background: linear-gradient(145deg, #40d4e3, #2f6fed);
+      color: white; font-weight: 900; font-size: 18px; box-shadow: 0 8px 22px rgba(47,111,237,.35);
+    }
+    .brand-name { font-size: 17px; font-weight: 750; letter-spacing: -.2px; }
+    .brand-sub { margin-top: 2px; color: #9fb0d2; font-size: 10px; letter-spacing: .7px; text-transform: uppercase; }
+
+    .nav-title { margin: 8px 10px 8px; color: #7e90b5; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 3px 0;
+      padding: 0 11px; border-radius: 9px; color: #b9c6df; font-size: 13px; font-weight: 600;
+    }
+    .nav-item.active { background: rgba(75, 118, 214, .28); color: white; }
+    .nav-icon { width: 18px; text-align: center; color: #71d7e5; font-size: 14px; }
+    .nav-pill { margin-left: auto; padding: 2px 7px; border-radius: 99px; background: #dc3f50; color: white; font-size: 10px; }
+
+    .sidebar-foot {
+      margin-top: auto; padding: 14px 10px 0; border-top: 1px solid rgba(255,255,255,.09);
+      color: #9fb0d2; font-size: 10px; line-height: 1.45;
+    }
+    .sim-badge { display: inline-block; margin-bottom: 7px; padding: 4px 7px; border-radius: 5px; background: rgba(255,180,59,.15); color: #ffd285; font-weight: 750; letter-spacing: .5px; }
+
+    .main { min-width: 0; display: grid; grid-template-rows: 66px 1fr; }
+    .topbar {
+      display: flex; align-items: center; padding: 0 28px; background: white; border-bottom: 1px solid var(--line);
+    }
+    .top-title { font-size: 18px; font-weight: 750; letter-spacing: -.25px; }
+    .top-sub { margin-left: 12px; color: var(--muted); font-size: 11px; }
+    .live { margin-left: auto; display: flex; align-items: center; gap: 7px; color: #15784d; font-size: 11px; font-weight: 700; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #23b976; box-shadow: 0 0 0 4px rgba(35,185,118,.13); }
+    .avatar { display: grid; place-items: center; width: 32px; height: 32px; margin-left: 18px; border-radius: 50%; background: #eaf0ff; color: #2f6fed; font-size: 11px; font-weight: 800; }
+
+    .content { min-height: 0; padding: 20px 24px 22px; overflow: hidden; }
+    .eyebrow { color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 15px; }
+    .page-head h1 { margin: 3px 0 0; font-size: 24px; letter-spacing: -.6px; }
+    .page-note { color: var(--muted); font-size: 11px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .kpi { position: relative; min-width: 0; padding: 14px 15px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 5px 18px rgba(31,53,92,.04); }
+    .kpi-label { color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .55px; }
+    .kpi-value { margin-top: 7px; font-size: 25px; font-weight: 800; letter-spacing: -.8px; }
+    .kpi-trend { position: absolute; right: 13px; bottom: 14px; font-size: 10px; font-weight: 700; color: var(--green); }
+    .kpi-trend.warn { color: var(--amber); }
+    .kpi-trend.bad { color: var(--red); }
+
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(340px, .84fr); gap: 12px; height: calc(100% - 154px); }
+    .panel { min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: 13px; background: white; box-shadow: var(--shadow); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px 10px; }
+    .panel-title { font-size: 13px; font-weight: 750; }
+    .panel-meta { color: var(--muted); font-size: 9.5px; }
+
+    .volume-panel { display: grid; grid-template-rows: auto 170px 1fr; }
+    .chart-wrap { position: relative; margin: 0 14px 8px; border-bottom: 1px solid #e6eaf1; }
+    .chart-grid { position: absolute; inset: 8px 0 22px; display: grid; grid-template-rows: repeat(4,1fr); }
+    .chart-grid span { border-top: 1px dashed #e7ebf2; }
+    .chart-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .chart-labels { position: absolute; right: 0; bottom: 3px; left: 0; display: flex; justify-content: space-between; color: #8c96aa; font-size: 8.5px; }
+    .legend { display: flex; align-items: center; gap: 10px; }
+    .legend i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; }
+
+    .transaction-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9.5px; }
+    .transaction-table th { padding: 7px 10px; background: #f8faff; color: #77829a; text-align: left; font-size: 8.5px; letter-spacing: .45px; text-transform: uppercase; }
+    .transaction-table td { padding: 8px 10px; border-top: 1px solid #edf0f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .risk { display: inline-flex; align-items: center; gap: 5px; font-weight: 750; }
+    .risk i { width: 7px; height: 7px; border-radius: 50%; }
+    .risk.high { color: var(--red); } .risk.high i { background: var(--red); }
+    .risk.medium { color: var(--amber); } .risk.medium i { background: var(--amber); }
+    .risk.low { color: var(--green); } .risk.low i { background: var(--green); }
+    .decision { display: inline-block; padding: 4px 7px; border-radius: 5px; font-size: 8.5px; font-weight: 750; }
+    .decision.review { background: #fff4df; color: #a26305; }
+    .decision.approve { background: #e9f8f1; color: #13734b; }
+    .decision.block { background: #fff0f2; color: #ba283a; }
+
+    .alerts-panel { display: grid; grid-template-rows: auto 1fr auto; }
+    .alert-list { padding: 0 12px; overflow: hidden; }
+    .alert-row { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; padding: 11px 5px; border-top: 1px solid #edf0f5; }
+    .score-bubble { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--red-soft); color: var(--red); font-size: 12px; font-weight: 850; }
+    .alert-main { min-width: 0; }
+    .alert-id { font-size: 10px; font-weight: 750; }
+    .alert-reason { margin-top: 3px; color: var(--muted); font-size: 8.7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .alert-amount { text-align: right; font-size: 10px; font-weight: 750; }
+    .alert-time { margin-top: 3px; color: var(--muted); font-size: 8.5px; }
+    .panel-foot { padding: 10px 14px; border-top: 1px solid var(--line); color: var(--blue); font-size: 9.5px; font-weight: 700; }
+
+    .detail-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(330px, .72fr); gap: 14px; height: calc(100% - 62px); }
+    .detail-left { display: grid; grid-template-rows: auto auto 1fr; gap: 12px; }
+    .risk-hero { display: grid; grid-template-columns: 132px 1fr; align-items: center; padding: 17px; }
+    .gauge { position: relative; display: grid; place-items: center; width: 105px; height: 105px; margin: auto; border-radius: 50%; background: conic-gradient(var(--red) 0 92%, #edf0f5 92% 100%); }
+    .gauge::after { content: ""; width: 76px; height: 76px; border-radius: 50%; background: white; }
+    .gauge-number { position: absolute; z-index: 1; text-align: center; color: var(--red); font-size: 26px; font-weight: 850; line-height: .95; }
+    .gauge-number small { display: block; margin-top: 5px; color: var(--muted); font-size: 8px; letter-spacing: .7px; text-transform: uppercase; }
+    .risk-copy h2 { margin: 0; font-size: 20px; letter-spacing: -.4px; }
+    .risk-copy p { margin: 7px 0 0; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
+    .reason-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .reason-chip { padding: 6px 8px; border: 1px solid #ffd2d8; border-radius: 7px; background: #fff7f8; color: #a72b3b; font-size: 9px; font-weight: 700; }
+
+    .facts { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; overflow: hidden; }
+    .fact { padding: 13px 14px; background: white; }
+    .fact + .fact { border-left: 1px solid var(--line); }
+    .fact-label { color: var(--muted); font-size: 8.5px; letter-spacing: .45px; text-transform: uppercase; }
+    .fact-value { margin-top: 5px; font-size: 11px; font-weight: 750; }
+
+    .reason-panel { padding-bottom: 10px; }
+    .reason-bars { padding: 2px 15px 0; }
+    .reason-bar { display: grid; grid-template-columns: 130px 1fr 38px; gap: 10px; align-items: center; margin: 12px 0; font-size: 9.5px; }
+    .bar-track { height: 8px; overflow: hidden; border-radius: 99px; background: #edf0f5; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ff8997, var(--red)); }
+    .reason-score { color: var(--red); font-weight: 800; text-align: right; }
+
+    .case-panel { display: grid; grid-template-rows: auto auto 1fr auto; }
+    .case-status { margin: 0 14px 11px; padding: 10px 11px; border-radius: 8px; background: #fff4df; color: #925a08; font-size: 10px; font-weight: 750; }
+    .timeline { padding: 0 17px; overflow: hidden; }
+    .event { position: relative; display: grid; grid-template-columns: 14px 1fr; gap: 10px; padding-bottom: 15px; }
+    .event::before { content: ""; position: absolute; left: 6px; top: 12px; bottom: 0; width: 1px; background: #dce2ec; }
+    .event:last-child::before { display: none; }
+    .event-dot { position: relative; z-index: 1; width: 13px; height: 13px; margin-top: 1px; border: 3px solid white; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 1px #aebbd0; }
+    .event-title { font-size: 9.7px; font-weight: 750; }
+    .event-meta { margin-top: 3px; color: var(--muted); font-size: 8.5px; line-height: 1.35; }
+    .analyst-box { padding: 13px 14px; border-top: 1px solid var(--line); }
+    .note-field { min-height: 54px; padding: 9px; border: 1px solid #dbe1eb; border-radius: 8px; color: #8b95a8; font-size: 9px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+    .button { padding: 9px 8px; border-radius: 8px; text-align: center; font-size: 9.5px; font-weight: 800; }
+    .button.legit { background: #e9f8f1; color: #13734b; }
+    .button.fraud { background: var(--red); color: white; }
+
+    .metrics-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); grid-template-rows: 1fr 1fr; gap: 12px; height: calc(100% - 62px); }
+    .pr-panel { grid-row: 1 / span 2; display: grid; grid-template-rows: auto 1fr auto; }
+    .pr-chart { position: relative; margin: 5px 18px 8px 42px; border-left: 1px solid #bfc7d4; border-bottom: 1px solid #bfc7d4; }
+    .pr-chart .grid { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(5,1fr); }
+    .pr-chart .grid span { border-top: 1px dashed #e8ecf2; }
+    .axis-y { position: absolute; top: 45%; left: -32px; transform: rotate(-90deg); color: var(--muted); font-size: 8px; }
+    .axis-x { position: absolute; bottom: -22px; left: 46%; color: var(--muted); font-size: 8px; }
+    .pr-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .metric-callouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 11px 14px 13px; border-top: 1px solid var(--line); }
+    .metric-callout { padding: 11px; border-radius: 9px; background: #f6f8fc; }
+    .metric-callout strong { display: block; font-size: 20px; color: var(--blue); }
+    .metric-callout span { color: var(--muted); font-size: 9px; }
+
+    .compare-panel { padding-bottom: 12px; }
+    .model-row { display: grid; grid-template-columns: 108px 1fr 45px; gap: 9px; align-items: center; margin: 13px 15px; font-size: 9.5px; }
+    .model-name { font-weight: 750; }
+    .model-track { height: 12px; border-radius: 4px; background: #ecf0f6; overflow: hidden; }
+    .model-fill { height: 100%; background: var(--blue); }
+    .model-fill.baseline { background: #aeb8ca; }
+    .model-value { text-align: right; font-weight: 800; }
+    .gate { margin: 10px 15px 0; padding: 9px 10px; border-radius: 8px; background: #eaf7f1; color: #167148; font-size: 9px; font-weight: 700; }
+
+    .ops-panel { padding-bottom: 12px; }
+    .ops-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; margin: 0 14px 10px; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; }
+    .ops-stat { padding: 11px 9px; background: #fbfcfe; }
+    .ops-stat strong { display: block; font-size: 17px; }
+    .ops-stat span { color: var(--muted); font-size: 8.5px; }
+    .confusion { display: grid; grid-template-columns: 58px 1fr 1fr; grid-template-rows: 25px 1fr 1fr; gap: 3px; margin: 0 14px; font-size: 8px; text-align: center; }
+    .confusion > div { display: grid; place-items: center; border-radius: 5px; background: #f4f6fa; }
+    .confusion .head { color: var(--muted); background: transparent; }
+    .confusion .good { background: #e5f6ef; color: #126844; font-weight: 800; }
+    .confusion .warn { background: #fff3dd; color: #935a06; font-weight: 800; }
+
+    .watermark { position: fixed; right: 22px; bottom: 9px; color: #7d879b; font-size: 8.5px; letter-spacing: .65px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <section class="screen" id="dashboard">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">F</div><div><div class="brand-name">FraudWatch AI</div><div class="brand-sub">Realtime monitoring</div></div></div>
+      <div class="nav-title">Giám sát</div>
+      <div class="nav-item active"><span class="nav-icon">◆</span>Tổng quan</div>
+      <div class="nav-item"><span class="nav-icon">↻</span>Giao dịch trực tiếp</div>
+      <div class="nav-item"><span class="nav-icon">!</span>Cảnh báo<span class="nav-pill">12</span></div>
+      <div class="nav-title">Phân tích</div>
+      <div class="nav-item"><span class="nav-icon">▥</span>Hiệu năng mô hình</div>
+      <div class="nav-item"><span class="nav-icon">⌁</span>Audit log</div>
+      <div class="nav-item"><span class="nav-icon">⚙</span>Cấu hình demo</div>
+      <div class="sidebar-foot"><span class="sim-badge">DỮ LIỆU MÔ PHỎNG</span><br/>Đồ án minh họa, không kết nối giao dịch ngân hàng thật.</div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="top-title">Trung tâm giám sát gian lận</div><div class="top-sub">Phiên demo #FD-0817</div><div class="live"><span class="live-dot"></span>WebSocket đã kết nối</div><div class="avatar">NV</div></header>
+      <div class="content">
+        <div class="page-head"><div><div class="eyebrow">UI giả định • Dashboard realtime</div><h1>Rủi ro đang được theo dõi theo thời gian thực</h1></div><div class="page-note">Cập nhật lần cuối: 10:42:18</div></div>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-label">Giao dịch/phút</div><div class="kpi-value">842</div><div class="kpi-trend">+8,4%</div></div>
+          <div class="kpi"><div class="kpi-label">Tỷ lệ gắn cờ</div><div class="kpi-value">1,24%</div><div class="kpi-trend warn">+0,12 đ</div></div>
+          <div class="kpi"><div class="kpi-label">Cảnh báo đang mở</div><div class="kpi-value">12</div><div class="kpi-trend bad">3 mới</div></div>
+          <div class="kpi"><div class="kpi-label">Độ trễ p95</div><div class="kpi-value" style="font-size:21px">Chưa đo</div><div class="kpi-trend warn">QA-02</div></div>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel volume-panel">
+            <div class="panel-head"><div class="panel-title">Luồng giao dịch & cảnh báo</div><div class="legend"><span><i style="background:#2f6fed"></i><small>Giao dịch</small></span><span><i style="background:#dc3f50"></i><small>Cảnh báo</small></span></div></div>
+            <div class="chart-wrap"><div class="chart-grid"><span></span><span></span><span></span><span></span></div>
+              <svg class="chart-svg" viewBox="0 0 800 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fed" stop-opacity=".30"/><stop offset="1" stop-color="#2f6fed" stop-opacity="0"/></linearGradient></defs><path d="M0 132 C55 118 72 110 116 114 S186 72 225 91 S301 88 346 77 S418 102 463 73 S530 46 575 63 S653 53 698 42 S758 57 800 31 L800 150 L0 150 Z" fill="url(#area)"/><path d="M0 132 C55 118 72 110 116 114 S186 72 225 91 S301 88 346 77 S418 102 463 73 S530 46 575 63 S653 53 698 42 S758 57 800 31" fill="none" stroke="#2f6fed" stroke-width="4"/><path d="M0 145 L95 143 L120 135 L180 145 L260 139 L305 142 L380 136 L420 143 L512 141 L565 129 L625 140 L690 122 L735 137 L800 115" fill="none" stroke="#dc3f50" stroke-width="3"/></svg>
+              <div class="chart-labels"><span>10:12</span><span>10:18</span><span>10:24</span><span>10:30</span><span>10:36</span><span>10:42</span></div>
+            </div>
+            <div style="overflow:hidden"><table class="transaction-table"><thead><tr><th style="width:18%">Mã giao dịch</th><th style="width:17%">Loại</th><th style="width:18%">Số tiền</th><th style="width:17%">Risk score</th><th>Quyết định</th></tr></thead><tbody>
+              <tr><td>TXN-8F21A7</td><td>TRANSFER</td><td>125.600.000 ₫</td><td><span class="risk high"><i></i>92 / 100</span></td><td><span class="decision block">BLOCK_SIMULATED</span></td></tr>
+              <tr><td>TXN-6C02E4</td><td>CASH_OUT</td><td>38.450.000 ₫</td><td><span class="risk medium"><i></i>68 / 100</span></td><td><span class="decision review">REVIEW</span></td></tr>
+              <tr><td>TXN-1B17D9</td><td>PAYMENT</td><td>1.240.000 ₫</td><td><span class="risk low"><i></i>14 / 100</span></td><td><span class="decision approve">APPROVE</span></td></tr>
+              <tr><td>TXN-3D88F2</td><td>TRANSFER</td><td>17.920.000 ₫</td><td><span class="risk medium"><i></i>57 / 100</span></td><td><span class="decision review">REVIEW</span></td></tr>
+            </tbody></table></div>
+          </section>
+          <section class="panel alerts-panel"><div class="panel-head"><div class="panel-title">Cảnh báo ưu tiên</div><div class="panel-meta">Sắp xếp theo risk score</div></div><div class="alert-list">
+            <div class="alert-row"><div class="score-bubble">92</div><div class="alert-main"><div class="alert-id">TXN-8F21A7 • TRANSFER</div><div class="alert-reason">Số tiền rất lớn · loại giao dịch rủi ro</div></div><div><div class="alert-amount">125,6 tr ₫</div><div class="alert-time">10:41:52</div></div></div>
+            <div class="alert-row"><div class="score-bubble" style="background:#fff4df;color:#b36a00">81</div><div class="alert-main"><div class="alert-id">TXN-7A91C0 • CASH_OUT</div><div class="alert-reason">Ngoài khung giờ hành vi thông thường</div></div><div><div class="alert-amount">63,2 tr ₫</div><div class="alert-time">10:40:07</div></div></div>
+            <div class="alert-row"><div class="score-bubble" style="background:#fff4df;color:#b36a00">76</div><div class="alert-main"><div class="alert-id">TXN-51D2E8 • TRANSFER</div><div class="alert-reason">Số tiền lệch mạnh so với lịch sử</div></div><div><div class="alert-amount">48,9 tr ₫</div><div class="alert-time">10:38:34</div></div></div>
+            <div class="alert-row"><div class="score-bubble" style="background:#fff4df;color:#b36a00">71</div><div class="alert-main"><div class="alert-id">TXN-A012C6 • CASH_OUT</div><div class="alert-reason">Tần suất giao dịch tăng bất thường</div></div><div><div class="alert-amount">31,4 tr ₫</div><div class="alert-time">10:36:19</div></div></div>
+          </div><div class="panel-foot">Xem toàn bộ 12 cảnh báo →</div></section>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <section class="screen" id="alert">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">F</div><div><div class="brand-name">FraudWatch AI</div><div class="brand-sub">Realtime monitoring</div></div></div>
+      <div class="nav-title">Giám sát</div><div class="nav-item"><span class="nav-icon">◆</span>Tổng quan</div><div class="nav-item"><span class="nav-icon">↻</span>Giao dịch trực tiếp</div><div class="nav-item active"><span class="nav-icon">!</span>Cảnh báo<span class="nav-pill">12</span></div>
+      <div class="nav-title">Phân tích</div><div class="nav-item"><span class="nav-icon">▥</span>Hiệu năng mô hình</div><div class="nav-item"><span class="nav-icon">⌁</span>Audit log</div>
+      <div class="sidebar-foot"><span class="sim-badge">DỮ LIỆU MÔ PHỎNG</span><br/>Quyết định chặn chỉ phục vụ demo.</div>
+    </aside>
+    <main class="main"><header class="topbar"><div class="top-title">Chi tiết cảnh báo</div><div class="top-sub">ALR-2026-0817-0042</div><div class="live"><span class="live-dot"></span>Hệ thống đang hoạt động</div><div class="avatar">NV</div></header>
+      <div class="content"><div class="page-head"><div><div class="eyebrow">UI giả định • Analyst workflow</div><h1>Giao dịch có rủi ro rất cao cần được xác minh</h1></div><div class="page-note">Tạo lúc 10:41:53 · Model v1</div></div>
+        <div class="detail-grid"><div class="detail-left">
+          <section class="panel risk-hero"><div class="gauge"><div class="gauge-number">92<small>risk score</small></div></div><div class="risk-copy"><h2>Khuyến nghị: Chặn mô phỏng</h2><p>Điểm số là tín hiệu xếp hạng rủi ro, không phải xác suất gian lận đã hiệu chỉnh. Analyst cần xác minh trước khi kết luận.</p><div class="reason-list"><span class="reason-chip">Số tiền rất lớn</span><span class="reason-chip">TRANSFER rủi ro cao</span><span class="reason-chip">Ngoài hành vi thường lệ</span></div></div></section>
+          <section class="panel facts"><div class="fact"><div class="fact-label">Mã giao dịch</div><div class="fact-value">TXN-8F21A7</div></div><div class="fact"><div class="fact-label">Số tiền</div><div class="fact-value">125.600.000 ₫</div></div><div class="fact"><div class="fact-label">Thời điểm</div><div class="fact-value">10:41:52</div></div><div class="fact"><div class="fact-label">Loại giao dịch</div><div class="fact-value">TRANSFER</div></div></section>
+          <section class="panel reason-panel"><div class="panel-head"><div class="panel-title">Yếu tố đóng góp vào rủi ro</div><div class="panel-meta">Reason codes minh họa cho ML-05</div></div><div class="reason-bars">
+            <div class="reason-bar"><span>log(số tiền)</span><div class="bar-track"><div class="bar-fill" style="width:92%"></div></div><span class="reason-score">+0,41</span></div>
+            <div class="reason-bar"><span>Loại TRANSFER</span><div class="bar-track"><div class="bar-fill" style="width:71%"></div></div><span class="reason-score">+0,28</span></div>
+            <div class="reason-bar"><span>Giờ giao dịch</span><div class="bar-track"><div class="bar-fill" style="width:48%"></div></div><span class="reason-score">+0,17</span></div>
+            <div class="reason-bar"><span>Thứ trong tuần</span><div class="bar-track"><div class="bar-fill" style="width:22%;background:#f3b158"></div></div><span class="reason-score" style="color:#a7650a">+0,08</span></div>
+          </div></section>
+        </div><section class="panel case-panel"><div class="panel-head"><div class="panel-title">Xử lý cảnh báo</div><div class="panel-meta">Người phụ trách: Nguyễn Văn A</div></div><div class="case-status">TRẠNG THÁI: ĐANG ĐIỀU TRA</div><div class="timeline">
+          <div class="event"><span class="event-dot"></span><div><div class="event-title">Cảnh báo được tạo</div><div class="event-meta">Risk score 92 · BLOCK_SIMULATED · 10:41:53</div></div></div>
+          <div class="event"><span class="event-dot"></span><div><div class="event-title">Analyst nhận xử lý</div><div class="event-meta">Nguyễn Văn A · 10:42:10</div></div></div>
+          <div class="event"><span class="event-dot" style="background:#d68b17"></span><div><div class="event-title">Chờ kết luận</div><div class="event-meta">Đối chiếu giao dịch và ghi chú điều tra.</div></div></div>
+        </div><div class="analyst-box"><div class="note-field">Nhập ghi chú xác minh của analyst…</div><div class="actions"><div class="button legit">XÁC NHẬN HỢP LỆ</div><div class="button fraud">XÁC NHẬN GIAN LẬN</div></div></div></section></div>
+      </div>
+    </main>
+  </section>
+
+  <section class="screen" id="metrics">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">F</div><div><div class="brand-name">FraudWatch AI</div><div class="brand-sub">Realtime monitoring</div></div></div>
+      <div class="nav-title">Giám sát</div><div class="nav-item"><span class="nav-icon">◆</span>Tổng quan</div><div class="nav-item"><span class="nav-icon">↻</span>Giao dịch trực tiếp</div><div class="nav-item"><span class="nav-icon">!</span>Cảnh báo<span class="nav-pill">12</span></div>
+      <div class="nav-title">Phân tích</div><div class="nav-item active"><span class="nav-icon">▥</span>Hiệu năng mô hình</div><div class="nav-item"><span class="nav-icon">⌁</span>Audit log</div>
+      <div class="sidebar-foot"><span class="sim-badge">KẾT QUẢ ML-04</span><br/>Threshold vận hành cuối chưa được chốt.</div>
+    </aside>
+    <main class="main"><header class="topbar"><div class="top-title">Đánh giá mô hình</div><div class="top-sub">Temporal split v1</div><div class="live"><span class="live-dot"></span>Artifact đã xác minh hash</div><div class="avatar">AI</div></header>
+      <div class="content"><div class="page-head"><div><div class="eyebrow">UI giả định • Model evaluation</div><h1>LightGBM cải thiện khả năng xếp hạng gian lận</h1></div><div class="page-note">Test step 378–718 · prevalence gốc</div></div>
+        <div class="metrics-grid"><section class="panel pr-panel"><div class="panel-head"><div class="panel-title">Precision–Recall trên temporal test set</div><div class="legend"><span><i style="background:#2f6fed"></i><small>LightGBM</small></span><span><i style="background:#aeb8ca"></i><small>Logistic</small></span></div></div>
+          <div class="pr-chart"><div class="grid"><span></span><span></span><span></span><span></span><span></span></div><span class="axis-y">Precision</span><span class="axis-x">Recall</span><svg class="pr-svg" viewBox="0 0 680 360" preserveAspectRatio="none"><path d="M0 7 C62 12 96 19 124 47 S168 73 211 84 S274 106 322 125 S386 147 438 185 S525 246 680 330" fill="none" stroke="#2f6fed" stroke-width="5"/><path d="M0 10 C48 42 82 88 129 133 S216 190 286 229 S417 285 680 348" fill="none" stroke="#aeb8ca" stroke-width="4" stroke-dasharray="9 7"/></svg></div>
+          <div class="metric-callouts"><div class="metric-callout"><strong>0,2275</strong><span>PR-AUC LightGBM trên test</span></div><div class="metric-callout"><strong style="color:#59657d">0,1105</strong><span>PR-AUC Logistic baseline</span></div></div></section>
+          <section class="panel compare-panel"><div class="panel-head"><div class="panel-title">So sánh PR-AUC</div><div class="panel-meta">Cùng feature & split</div></div><div class="model-row"><span class="model-name">LightGBM v1</span><div class="model-track"><div class="model-fill" style="width:91%"></div></div><span class="model-value">0,2275</span></div><div class="model-row"><span class="model-name">Logistic</span><div class="model-track"><div class="model-fill baseline" style="width:44%"></div></div><span class="model-value">0,1105</span></div><div class="gate">✓ Đạt cả 3 promotion gate đã định nghĩa trước khi mở test</div></section>
+          <section class="panel ops-panel"><div class="panel-head"><div class="panel-title">Chỉ số vận hành minh họa</div><div class="panel-meta">Threshold cuối: ML-05</div></div><div class="ops-stats"><div class="ops-stat"><strong>80%</strong><span>Recall mục tiêu so sánh</span></div><div class="ops-stat"><strong>9,08%</strong><span>Alert rate validation</span></div><div class="ops-stat"><strong>335</strong><span>Số cây winner</span></div></div><div class="confusion"><div></div><div class="head">Dự đoán hợp lệ</div><div class="head">Dự đoán gian lận</div><div class="head">Thực tế hợp lệ</div><div class="good">TN<br/><b>theo threshold</b></div><div class="warn">FP<br/><b>cần tối ưu</b></div><div class="head">Thực tế gian lận</div><div class="warn">FN<br/><b>kiểm soát recall</b></div><div class="good">TP<br/><b>phát hiện đúng</b></div></div></section>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <div class="watermark">UI minh họa • Không phải hệ thống production</div>
+  <script>
+    const requested = new URLSearchParams(location.search).get("screen") || "dashboard";
+    const target = document.getElementById(requested) || document.getElementById("dashboard");
+    target.classList.add("active");
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+@startuml
+title Mô hình lớp / thực thể khái niệm — P0 MVP
+
+left to right direction
+hide methods
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #475569
+skinparam class {
+  BorderColor #2563EB
+  BackgroundColor #EFF6FF
+  FontColor #0F172A
+}
+skinparam classBackgroundColor<<enum>> #FFF7ED
+skinparam classBorderColor<<enum>> #F59E0B
+
+class Transaction <<MVP target>> {
+  transaction_id : unique identifier
+}
+
+class FraudScore <<MVP target>> {
+  risk_score : 0..100
+  decision : DecisionClass
+}
+
+class Alert <<MVP target>> {
+  status
+  reason_codes
+}
+
+class AnalystFeedback <<MVP target>> {
+  conclusion : AnalystConclusion
+  note
+}
+
+class AuditLog <<MVP target>> {
+  change_event
+}
+
+class ModelVersion <<MVP target>> {
+  version
+}
+
+enum DecisionClass <<enum>> {
+  APPROVE
+  REVIEW
+  BLOCK_SIMULATED
+}
+
+enum AnalystConclusion <<enum>> {
+  FRAUD
+  LEGITIMATE
+}
+
+Transaction --> FraudScore : được chấm điểm
+FraudScore --> ModelVersion : dùng phiên bản model
+FraudScore --> DecisionClass : phân loại
+FraudScore --> Alert : có thể tạo
+Alert --> AnalystFeedback : nhận kết luận / ghi chú
+AnalystFeedback --> AnalystConclusion : chọn kết luận
+Alert --> AuditLog : theo dõi thay đổi
+AnalystFeedback --> AuditLog : ghi vết phản hồi
+
+note top of Transaction
+  Mọi transaction phải có transaction_id duy nhất
+  và được xử lý idempotent.
+end note
+
+note bottom of FraudScore
+  Feature policy model v1:
+  • dùng thời gian từ step, type, amount và đặc trưng hành vi từ quá khứ;
+  • không dùng nhãn, isFlaggedFraud, mã tài khoản raw hoặc 4 trường balance.
+end note
+
+note right of DecisionClass
+  BLOCK_SIMULATED không phải thao tác chặn thật.
+end note
+
+note bottom of AuditLog
+  Đây là mô hình khái niệm dựa trên 6 entity tối thiểu.
+  Khóa, cột và cardinality vật lý chưa phải API/DB contract:
+  SETUP-04 và DB-01 vẫn TODO.
+end note
+@enduml

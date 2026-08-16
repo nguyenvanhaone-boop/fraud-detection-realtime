@@ -1,0 +1,57 @@
+@startuml
+title Mô hình dữ liệu mục tiêu — tách score, alert và audit
+
+top to bottom direction
+hide methods
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam linetype ortho
+skinparam ArrowColor #334155
+skinparam classAttributeIconSize 0
+skinparam class {
+  BorderColor #2563EB
+  BackgroundColor #EFF6FF
+  FontColor #0F172A
+}
+
+class Transaction {
+  transaction_id : unique
+}
+class FraudScore {
+  risk_score : 0..100
+  decision
+}
+class ModelVersion {
+  version
+}
+class Alert {
+  status
+  reason_codes
+}
+class AnalystFeedback {
+  conclusion
+  note
+}
+class AuditLog {
+  change_event
+}
+
+Transaction --> FraudScore : được chấm điểm
+FraudScore --> ModelVersion : dùng model
+FraudScore --> Alert : có thể tạo
+Alert --> AnalystFeedback : nhận kết luận
+Alert --> AuditLog : thay đổi trạng thái
+AnalystFeedback --> AuditLog : ghi vết
+
+note left of Transaction
+  transaction_id duy nhất;
+  xử lý idempotent.
+end note
+
+note right of Alert
+  Schema vật lý và API contract
+  vẫn thuộc SETUP-04 / DB-01 TODO.
+end note
+@enduml

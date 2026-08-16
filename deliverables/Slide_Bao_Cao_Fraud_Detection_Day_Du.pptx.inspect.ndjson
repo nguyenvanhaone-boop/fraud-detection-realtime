@@ -1,0 +1,311 @@
+{"kind":"deck","id":"pr/olfn57","name":"Deck"}
+{"kind":"layout","layoutId":"/ppt/slideMasters/slideMaster1.xml","name":"","type":"master"}
+{"kind":"layout","layoutId":"/ppt/slideLayouts/slideLayout1.xml","name":"DEFAULT"}
+{"kind":"slide","id":"sl/y90nupkv","slide":1,"title":"BÁO CÁO ĐỒ ÁN","textShapes":5}
+{"kind":"textbox","id":"sh/7qp4be9c","slide":1,"name":"Text 0","text":"BÁO CÁO ĐỒ ÁN","textPreview":"BÁO CÁO ĐỒ ÁN","textChars":13,"textLines":1,"bbox":[63.36,128.64,307.2,33.6]}
+{"kind":"textbox","id":"sh/65g3298r","slide":1,"name":"Text 1","text":"HỆ THỐNG PHÁT HIỆN\nGIAO DỊCH GIAN LẬN","textPreview":"HỆ THỐNG PHÁT HIỆN | GIAO DỊCH GIAN LẬN","textChars":37,"textLines":2,"bbox":[59.52,177.6,667.2,148.8]}
+{"kind":"textbox","id":"sh/ts7md4r2","slide":1,"name":"Text 2","text":"PaySim · Temporal split · Logistic Regression · LightGBM","textPreview":"PaySim · Temporal split · Logistic Regression · LightGBM","textChars":56,"textLines":1,"bbox":[64.32,355.2,556.8,32.64]}
+{"kind":"shape","id":"sh/sryl4zqx","slide":1,"name":"Shape 3","bbox":[64.32,412.8,302.4,0]}
+{"kind":"textbox","id":"sh/fu94fe98","slide":1,"name":"Text 4","text":"Nhóm thực hiện: Nguyễn Văn Hảo · Nguyễn Ngọc Thái\nPhân công: AI/Data · Web/System\nGVHD: Chưa cung cấp","textPreview":"Nhóm thực hiện: Nguyễn Văn Hảo · Nguyễn Ngọc Thái | Phân công: AI/Data · Web/System | GVHD: Chưa cung cấp","textChars":101,"textLines":3,"bbox":[64.32,443.52,504,91.2]}
+{"kind":"textbox","id":"sh/utg3698n","slide":1,"name":"Text 5","text":"Đà Nẵng, tháng 8 năm 2026","textPreview":"Đà Nẵng, tháng 8 năm 2026","textChars":25,"textLines":1,"bbox":[64.32,645.12,393.6,24]}
+{"kind":"image","id":"im/5cze9svq","slide":1,"name":"","alt":"Logo trường từ mẫu báo cáo Word","bbox":[40.32,21.12,283.2,29.76]}
+{"kind":"image","id":"im/kr6xgnu5","slide":1,"name":"","alt":"Dashboard Fraud Detection — UI giả định, dữ liệu demo","bbox":[772.8,105.6,436.8,436.8]}
+{"kind":"notes","id":"nt/y90nupkv","slide":1,"text":"[Sources]\n- docs/PROJECT_CONTEXT.md\n- docs/TASKS.md\n- artifacts/report_slide_build/ui_dashboard.png — UI giả định, dữ liệu demo\n[/Sources]"}
+{"kind":"slide","id":"sl/hwbqtkby","slide":2,"title":"Nội dung trình bày","textShapes":19}
+{"kind":"textbox","id":"sh/ozy1ofad","slide":2,"name":"Text 0","text":"Nội dung trình bày","textPreview":"Nội dung trình bày","textChars":18,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/b29kza94","slide":2,"name":"Text 1","text":"Từ bài toán dữ liệu đến mô hình, kiến trúc mục tiêu và UI giả định","textPreview":"Từ bài toán dữ liệu đến mô hình, kiến trúc mục tiêu và UI giả định","textChars":66,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/a10jqpsj","slide":2,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/x4r21kru","slide":2,"name":"Text 3","text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[71.04,182.4,53.76,42.24]}
+{"kind":"textbox","id":"sh/w3i1sfa9","slide":2,"name":"Text 4","text":"Vấn đề & mục tiêu","textPreview":"Vấn đề & mục tiêu","textChars":17,"textLines":1,"bbox":[134.4,184.32,555.84,21.12]}
+{"kind":"textbox","id":"sh/r65knqtk","slide":2,"name":"Text 5","text":"Mất cân bằng lớp, nhu cầu analyst và phạm vi đồ án/demo.","textPreview":"Mất cân bằng lớp, nhu cầu analyst và phạm vi đồ án/demo.","textChars":56,"textLines":1,"bbox":[134.4,209.28,555.84,49.92]}
+{"kind":"textbox","id":"sh/q5wjelsz","slide":2,"name":"Text 6","text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[71.04,264.96,53.76,42.24]}
+{"kind":"textbox","id":"sh/ove9o7yd","slide":2,"name":"Text 7","text":"Dữ liệu & thiết kế","textPreview":"Dữ liệu & thiết kế","textChars":18,"textLines":1,"bbox":[134.4,266.88,555.84,21.12]}
+{"kind":"textbox","id":"sh/9wnqhczy","slide":2,"name":"Text 8","text":"PaySim, EDA, temporal split, leakage guard và UML.","textPreview":"PaySim, EDA, temporal split, leakage guard và UML.","textChars":50,"textLines":1,"bbox":[134.4,291.84,555.84,49.92]}
+{"kind":"textbox","id":"sh/mtwrmxg7","slide":2,"name":"Text 9","text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[71.04,347.52,53.76,42.24]}
+{"kind":"textbox","id":"sh/nu58f2hs","slide":2,"name":"Text 10","text":"Huấn luyện & đánh giá","textPreview":"Huấn luyện & đánh giá","textChars":21,"textLines":1,"bbox":[134.4,349.44,555.84,21.12]}
+{"kind":"textbox","id":"sh/wjy9sry9","slide":2,"name":"Text 11","text":"Logistic baseline, LightGBM, PR-AUC và ngưỡng so sánh.","textPreview":"Logistic baseline, LightGBM, PR-AUC và ngưỡng so sánh.","textChars":54,"textLines":1,"bbox":[134.4,374.4,555.84,49.92]}
+{"kind":"textbox","id":"sh/xk7qlczu","slide":2,"name":"Text 12","text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[71.04,430.08,53.76,42.24]}
+{"kind":"textbox","id":"sh/ahwrqhgj","slide":2,"name":"Text 13","text":"Kiến trúc & UI mục tiêu","textPreview":"Kiến trúc & UI mục tiêu","textChars":23,"textLines":1,"bbox":[134.4,432,555.84,21.12]}
+{"kind":"textbox","id":"sh/bip8jmho","slide":2,"name":"Text 14","text":"API, worker, WebSocket, dashboard và phản hồi analyst.","textPreview":"API, worker, WebSocket, dashboard và phản hồi analyst.","textChars":54,"textLines":1,"bbox":[134.4,456.96,555.84,49.92]}
+{"kind":"textbox","id":"sh/cnupgny5","slide":2,"name":"Text 15","text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[71.04,512.64,53.76,42.24]}
+{"kind":"textbox","id":"sh/do3q9szq","slide":2,"name":"Text 16","text":"Trạng thái & kết luận","textPreview":"Trạng thái & kết luận","textChars":21,"textLines":1,"bbox":[134.4,514.56,555.84,21.12]}
+{"kind":"textbox","id":"sh/t8byxkn2","slide":2,"name":"Text 17","text":"Phần đã làm, giới hạn hiện tại và bước tiếp theo.","textPreview":"Phần đã làm, giới hạn hiện tại và bước tiếp theo.","textChars":49,"textLines":1,"bbox":[134.4,539.52,555.84,49.92]}
+{"kind":"textbox","id":"sh/hcvy14ne","slide":2,"name":"Text 18","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/gbmxszmt","slide":2,"name":"Text 19","text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/xo7il4ne","slide":2,"name":"","alt":"Logo trường","bbox":[40.32,21.12,283.2,29.76]}
+{"kind":"image","id":"im/wnyhczmt","slide":2,"name":"","alt":"Phân bố lớp PaySim","bbox":[792,148.8,187.2,187.2]}
+{"kind":"image","id":"im/vmp0ju58","slide":2,"name":"","alt":"So sánh đường Precision–Recall","bbox":[1008,244.8,187.2,187.2]}
+{"kind":"image","id":"im/algza9on","slide":2,"name":"","alt":"Dashboard UI giả định","bbox":[827.52,443.52,218.88,218.88]}
+{"kind":"notes","id":"nt/hwbqtkby","slide":2,"text":"[Sources]\n- docs/PROJECT_CONTEXT.md\n- docs/ARCHITECTURE.md\n- docs/TASKS.md\n[/Sources]"}
+{"kind":"slide","id":"sl/ofy9wn61","slide":3,"title":"Gian lận hiếm, cảnh báo giả lại rất đắt","textShapes":9}
+{"kind":"textbox","id":"sh/cza94vmx","slide":3,"name":"Text 0","text":"Gian lận hiếm, cảnh báo giả lại rất đắt","textPreview":"Gian lận hiếm, cảnh báo giả lại rất đắt","textChars":39,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/d0jax03i","slide":3,"name":"Text 1","text":"PaySim chỉ có 0,1291% fraud — Accuracy không phản ánh đúng chất lượng","textPreview":"PaySim chỉ có 0,1291% fraud — Accuracy không phản ánh đúng chất lượng","textChars":69,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/298ryl4v","slide":3,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/3ah8rqlg","slide":3,"name":"Text 3","text":"Vấn đề dữ liệu","textPreview":"Vấn đề dữ liệu","textChars":14,"textLines":1,"bbox":[69.12,180.48,225.6,30.72]}
+{"kind":"shape","id":"sh/obq90bml","slide":3,"name":"Shape 4","bbox":[69.12,212.16,225.6,0]}
+{"kind":"textbox","id":"sh/pcjqtg36","slide":3,"name":"Text 5","text":"• 6.362.620 giao dịch, chỉ 8.213 fraud.\n• Tỷ lệ gian lận 0,129082% ≈ 1/775.\n• Dự đoán toàn LEGITIMATE vẫn cho Accuracy rất cao.","textPreview":"• 6.362.620 giao dịch, chỉ 8.213 fraud. | • Tỷ lệ gian lận 0,129082% ≈ 1/775. | • Dự đoán toàn LEGITIMATE vẫn cho Accuracy rất cao.","textChars":127,"textLines":3,"bbox":[72,227.52,547.2,158.4]}
+{"kind":"textbox","id":"sh/m5cra54z","slide":3,"name":"Text 6","text":"Bài toán vận hành","textPreview":"Bài toán vận hành","textChars":17,"textLines":1,"bbox":[69.12,427.2,254.4,30.72]}
+{"kind":"shape","id":"sh/n6ls3alk","slide":3,"name":"Shape 7","bbox":[69.12,458.88,254.4,0]}
+{"kind":"textbox","id":"sh/n2l4fq98","slide":3,"name":"Text 8","text":"• Ưu tiên PR-AUC, Precision, Recall và F1.\n• Cân bằng bắt đúng fraud với tải cảnh báo cho analyst.\n• Cần score, bằng chứng và lịch sử xử lý truy vết.","textPreview":"• Ưu tiên PR-AUC, Precision, Recall và F1. | • Cân bằng bắt đúng fraud với tải cảnh báo cho analyst. | • Cần score, bằng chứng và lịch sử...","textChars":149,"textLines":3,"bbox":[72,472.32,571.2,148.8]}
+{"kind":"textbox","id":"sh/943mhgre","slide":3,"name":"Text 9","text":"0,1291%\nFRAUD","textPreview":"0,1291% | FRAUD","textChars":13,"textLines":2,"bbox":[871.68,628.8,192,29.76]}
+{"kind":"textbox","id":"sh/83ulovat","slide":3,"name":"Text 10","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/v6l4jq94","slide":3,"name":"Text 11","text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/hon6lgv6","slide":3,"name":"","alt":"Biểu đồ phân bố lớp PaySim","bbox":[729.6,168,446.4,446.4]}
+{"kind":"notes","id":"nt/ofy9wn61","slide":3,"text":"[Sources]\n- ml/reports/eda_summary.md\n- ml/reports/figures/01_class_distribution.png\n- docs/PROJECT_CONTEXT.md\n[/Sources]"}
+{"kind":"slide","id":"sl/jyx0ra1s","slide":4,"title":"Mục tiêu, phạm vi và nguyên tắc an toàn","textShapes":11}
+{"kind":"textbox","id":"sh/1cj2d8b6","slide":4,"name":"Text 0","text":"Mục tiêu, phạm vi và nguyên tắc an toàn","textPreview":"Mục tiêu, phạm vi và nguyên tắc an toàn","textChars":39,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/0ba143al","slide":4,"name":"Text 1","text":"Chứng minh luồng phát hiện có thể tái lập trước khi ghép hệ thống web P0","textPreview":"Chứng minh luồng phát hiện có thể tái lập trước khi ghép hệ thống web P0","textChars":72,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/rm1k7yt4","slide":4,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/ql8jytsj","slide":4,"name":"Text 3","text":"Giá trị cần chứng minh","textPreview":"Giá trị cần chứng minh","textChars":22,"textLines":1,"bbox":[71.04,178.56,268.8,30.72]}
+{"kind":"shape","id":"sh/doj29oba","slide":4,"name":"Shape 4","bbox":[71.04,210.24,268.8,0]}
+{"kind":"textbox","id":"sh/sna103ap","slide":4,"name":"Text 5","text":"• Nhận diện fraud tốt hơn baseline.\n• Đánh giá đúng dữ liệu mất cân bằng.\n• Tạo nền cho cảnh báo và analyst feedback.","textPreview":"• Nhận diện fraud tốt hơn baseline. | • Đánh giá đúng dữ liệu mất cân bằng. | • Tạo nền cho cảnh báo và analyst feedback.","textChars":117,"textLines":3,"bbox":[74.88,225.6,384,148.8]}
+{"kind":"textbox","id":"sh/3ihk3et8","slide":4,"name":"Text 6","text":"Phạm vi đồ án/demo","textPreview":"Phạm vi đồ án/demo","textChars":18,"textLines":1,"bbox":[71.04,417.6,268.8,30.72]}
+{"kind":"shape","id":"sh/ih8ju9sn","slide":4,"name":"Shape 7","bbox":[71.04,449.28,268.8,0]}
+{"kind":"textbox","id":"sh/kbm987y5","slide":4,"name":"Text 8","text":"• PaySim và tín hiệu mô phỏng.\n• Không dùng dữ liệu khách hàng thật.\n• BLOCK_SIMULATED, không chặn tiền thật.","textPreview":"• PaySim và tín hiệu mô phỏng. | • Không dùng dữ liệu khách hàng thật. | • BLOCK_SIMULATED, không chặn tiền thật.","textChars":109,"textLines":3,"bbox":[74.88,464.64,393.6,148.8]}
+{"kind":"textbox","id":"sh/5cva1cfq","slide":4,"name":"Text 9","text":"Ranh giới hiện tại","textPreview":"Ranh giới hiện tại","textChars":18,"textLines":1,"bbox":[691.2,178.56,302.4,30.72]}
+{"kind":"shape","id":"sh/i94r6xgz","slide":4,"name":"Shape 10","bbox":[691.2,210.24,302.4,0]}
+{"kind":"textbox","id":"sh/jadsz2xk","slide":4,"name":"Text 11","text":"• ML-01…ML-04 đã hoàn thành cục bộ.\n• API, DB, WebSocket, dashboard còn TODO.\n• Chưa có số đo p95 runtime.","textPreview":"• ML-01…ML-04 đã hoàn thành cục bộ. | • API, DB, WebSocket, dashboard còn TODO. | • Chưa có số đo p95 runtime.","textChars":106,"textLines":3,"bbox":[695.04,225.6,427.2,148.8]}
+{"kind":"textbox","id":"sh/w72947yt","slide":4,"name":"Text 12","text":"PHÁT HIỆN\nCẢNH BÁO\nGIẢI THÍCH\nPHẢN HỒI","textPreview":"PHÁT HIỆN | CẢNH BÁO | GIẢI THÍCH | PHẢN HỒI","textChars":38,"textLines":4,"bbox":[489.6,208.32,134.4,278.4]}
+{"kind":"shape","id":"sh/x8vaxsfe","slide":4,"name":"Shape 13","bbox":[640.32,192,0,432]}
+{"kind":"textbox","id":"sh/a5kr2xg3","slide":4,"name":"Text 14","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/v6tsv2xo","slide":4,"name":"Text 15","text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"notes","id":"nt/jyx0ra1s","slide":4,"text":"[Sources]\n- docs/PROJECT_CONTEXT.md\n- docs/TASKS.md\n- docs/HANDOFF.md\n[/Sources]"}
+{"kind":"slide","id":"sl/i107q5of","slide":5,"title":"Công nghệ và cấu trúc triển khai","textShapes":11}
+{"kind":"textbox","id":"sh/dgbulwnm","slide":5,"name":"Text 0","text":"Công nghệ và cấu trúc triển khai","textPreview":"Công nghệ và cấu trúc triển khai","textChars":32,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/cf2tcr61","slide":5,"name":"Text 1","text":"Phân biệt rõ stack AI đã dùng và stack web/system ở kiến trúc mục tiêu","textPreview":"Phân biệt rõ stack AI đã dùng và stack web/system ở kiến trúc mục tiêu","textChars":70,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/z2tcnm5s","slide":5,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/yhkbe1o7","slide":5,"name":"Text 3","text":"AI/Data — đã dùng","textPreview":"AI/Data — đã dùng","textChars":17,"textLines":1,"bbox":[71.04,178.56,268.8,30.72]}
+{"kind":"shape","id":"sh/l4bupwny","slide":5,"name":"Shape 4","bbox":[71.04,210.24,268.8,0]}
+{"kind":"textbox","id":"sh/032tgr6d","slide":5,"name":"Text 5","text":"• Python, pandas, NumPy\n• scikit-learn Logistic Regression\n• LightGBM v1\n• Matplotlib và báo cáo tái lập","textPreview":"• Python, pandas, NumPy | • scikit-learn Logistic Regression | • LightGBM v1 | • Matplotlib và báo cáo tái lập","textChars":104,"textLines":4,"bbox":[74.88,225.6,384,148.8]}
+{"kind":"textbox","id":"sh/n6dcr65o","slide":5,"name":"Text 6","text":"Dữ liệu & đánh giá","textPreview":"Dữ liệu & đánh giá","textChars":18,"textLines":1,"bbox":[71.04,417.6,268.8,30.72]}
+{"kind":"shape","id":"sh/m5kbi1oj","slide":5,"name":"Shape 7","bbox":[71.04,449.28,268.8,0]}
+{"kind":"textbox","id":"sh/w32dkbuh","slide":5,"name":"Text 8","text":"• PaySim công khai\n• Temporal split theo step\n• PR-AUC, Precision, Recall, F1\n• Confusion matrix tại threshold","textPreview":"• PaySim công khai | • Temporal split theo step | • PR-AUC, Precision, Recall, F1 | • Confusion matrix tại threshold","textChars":110,"textLines":4,"bbox":[74.88,464.64,393.6,148.8]}
+{"kind":"textbox","id":"sh/x4vedgvm","slide":5,"name":"Text 9","text":"Web/System — mục tiêu","textPreview":"Web/System — mục tiêu","textChars":21,"textLines":1,"bbox":[691.2,178.56,302.4,30.72]}
+{"kind":"shape","id":"sh/ahkvi1cb","slide":5,"name":"Shape 10","bbox":[691.2,210.24,302.4,0]}
+{"kind":"textbox","id":"sh/v2twb6dw","slide":5,"name":"Text 11","text":"• FastAPI · REST · WebSocket\n• React + TypeScript\n• PostgreSQL · Redis Streams\n• Docker Compose · simulator","textPreview":"• FastAPI · REST · WebSocket | • React + TypeScript | • PostgreSQL · Redis Streams | • Docker Compose · simulator","textChars":107,"textLines":4,"bbox":[695.04,225.6,427.2,148.8]}
+{"kind":"textbox","id":"sh/k7mxovud","slide":5,"name":"Text 12","text":"Python\nFastAPI\nReact\nPostgres","textPreview":"Python | FastAPI | React | Postgres","textChars":29,"textLines":4,"bbox":[489.6,208.32,134.4,278.4]}
+{"kind":"shape","id":"sh/58vehgvy","slide":5,"name":"Shape 13","bbox":[640.32,192,0,432]}
+{"kind":"textbox","id":"sh/i54fmlc7","slide":5,"name":"Text 14","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/j6dwfqds","slide":5,"name":"Text 15","text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"notes","id":"nt/i107q5of","slide":5,"text":"[Sources]\n- docs/ARCHITECTURE.md\n- docs/TASKS.md\n- ml/requirements.txt\n[/Sources]"}
+{"kind":"slide","id":"sl/x8f69ofe","slide":6,"title":"Use case mục tiêu của dashboard giám sát","textShapes":8}
+{"kind":"textbox","id":"sh/zi98nu94","slide":6,"name":"Text 0","text":"Use case mục tiêu của dashboard giám sát","textPreview":"Use case mục tiêu của dashboard giám sát","textChars":40,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/87ipkzal","slide":6,"name":"Text 1","text":"Analyst xử lý cảnh báo; hệ thống phải giữ transaction_id idempotent và audit log","textPreview":"Analyst xử lý cảnh báo; hệ thống phải giữ transaction_id idempotent và audit log","textChars":80,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/98rqt4r6","slide":6,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/7m98ru9g","slide":6,"name":"Text 3","text":"Analyst","textPreview":"Analyst","textChars":7,"textLines":1,"bbox":[645.12,180.48,222.72,30.72]}
+{"kind":"shape","id":"sh/oryp8fah","slide":6,"name":"Shape 4","bbox":[645.12,212.16,222.72,0]}
+{"kind":"textbox","id":"sh/pc76hkr2","slide":6,"name":"Text 5","text":"• Theo dõi giao dịch và lọc rủi ro.\n• Xem model score, bằng chứng, lý do.\n• Nhận xử lý, kết luận FRAUD/LEGITIMATE.\n• Ghi chú và tra cứu lịch sử.","textPreview":"• Theo dõi giao dịch và lọc rủi ro. | • Xem model score, bằng chứng, lý do. | • Nhận xử lý, kết luận FRAUD/LEGITIMATE. | • Ghi chú và tra...","textChars":144,"textLines":4,"bbox":[648.96,224.64,532.8,178.56]}
+{"kind":"textbox","id":"sh/h4bupgn6","slide":6,"name":"Text 6","text":"Hệ thống mục tiêu","textPreview":"Hệ thống mục tiêu","textChars":17,"textLines":1,"bbox":[645.12,462.72,203.52,30.72]}
+{"kind":"shape","id":"sh/w32twb6l","slide":6,"name":"Shape 7","bbox":[645.12,494.4,203.52,0]}
+{"kind":"textbox","id":"sh/v2tcn650","slide":6,"name":"Text 8","text":"• Ingest idempotent.\n• Chấm điểm, tạo cảnh báo.\n• Push sự kiện và reconnect.\n• Lưu feedback + audit log.","textPreview":"• Ingest idempotent. | • Chấm điểm, tạo cảnh báo. | • Push sự kiện và reconnect. | • Lưu feedback + audit log.","textChars":104,"textLines":4,"bbox":[648.96,506.88,532.8,132.48]}
+{"kind":"textbox","id":"sh/u1kbu1ov","slide":6,"name":"Text 9","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/5svutgni","slide":6,"name":"Text 10","text":"06","textPreview":"06","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/lw3uh4be","slide":6,"name":"","alt":"Logo trường","bbox":[40.32,21.12,283.2,29.76]}
+{"kind":"image","id":"im/a5sbipcr","slide":6,"name":"","alt":"PlantUML use case mục tiêu","bbox":[156.99,170.88,337.87,475.2]}
+{"kind":"notes","id":"nt/x8f69ofe","slide":6,"text":"[Sources]\n- docs/ARCHITECTURE.md\n- docs/TASKS.md\n- artifacts/report_slide_build/uml_sources/01_use_case_mvp.puml\n[/Sources]"}
+{"kind":"slide","id":"sl/gnmp4jqx","slide":7,"title":"Chất lượng dữ liệu và feature guard","textShapes":17}
+{"kind":"textbox","id":"sh/dcbud0ra","slide":7,"name":"Text 0","text":"Chất lượng dữ liệu và feature guard","textPreview":"Chất lượng dữ liệu và feature guard","textChars":35,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/ydkbm5sv","slide":7,"name":"Text 1","text":"EDA kiểm tra dữ liệu trước khi mô hình hóa; nhãn/flag không được biến thành feature","textPreview":"EDA kiểm tra dữ liệu trước khi mô hình hóa; nhãn/flag không được biến thành feature","textChars":83,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/zedcfa9g","slide":7,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/l0vuh0rm","slide":7,"name":"Text 3","text":"Bốn kết luận chính","textPreview":"Bốn kết luận chính","textChars":18,"textLines":1,"bbox":[768,180.48,244.8,30.72]}
+{"kind":"shape","id":"sh/eh0ba1sr","slide":7,"name":"Shape 4","bbox":[768,212.16,244.8,0]}
+{"kind":"textbox","id":"sh/fi9c369c","slide":7,"name":"Text 5","text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[769.92,230.4,53.76,42.24]}
+{"kind":"textbox","id":"sh/baxkjqlk","slide":7,"name":"Text 6","text":"Quy mô","textPreview":"Quy mô","textChars":6,"textLines":1,"bbox":[833.28,232.32,330.24,21.12]}
+{"kind":"textbox","id":"sh/a9ojq5kz","slide":7,"name":"Text 7","text":"6.362.620 dòng; 8.213 fraud; mất cân bằng nghiêm trọng.","textPreview":"6.362.620 dòng; 8.213 fraud; mất cân bằng nghiêm trọng.","textChars":55,"textLines":1,"bbox":[833.28,257.28,330.24,49.92]}
+{"kind":"textbox","id":"sh/xcz2l03q","slide":7,"name":"Text 8","text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[769.92,320.64,53.76,42.24]}
+{"kind":"textbox","id":"sh/cbq1sv25","slide":7,"name":"Text 9","text":"Chất lượng cơ bản","textPreview":"Chất lượng cơ bản","textChars":17,"textLines":1,"bbox":[833.28,322.56,330.24,21.12]}
+{"kind":"textbox","id":"sh/n6x0fqlo","slide":7,"name":"Text 10","text":"Không thiếu dữ liệu và không trùng dòng theo báo cáo EDA.","textPreview":"Không thiếu dữ liệu và không trùng dòng theo báo cáo EDA.","textChars":57,"textLines":1,"bbox":[833.28,347.52,330.24,49.92]}
+{"kind":"textbox","id":"sh/25ojml43","slide":7,"name":"Text 11","text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[769.92,410.88,53.76,42.24]}
+{"kind":"textbox","id":"sh/p8fih03e","slide":7,"name":"Text 12","text":"Tín hiệu gian lận","textPreview":"Tín hiệu gian lận","textChars":17,"textLines":1,"bbox":[833.28,412.8,330.24,21.12]}
+{"kind":"textbox","id":"sh/o761ov2t","slide":7,"name":"Text 13","text":"Fraud chỉ xuất hiện ở TRANSFER và CASH_OUT trong PaySim.","textPreview":"Fraud chỉ xuất hiện ở TRANSFER và CASH_OUT trong PaySim.","textChars":56,"textLines":1,"bbox":[833.28,437.76,330.24,49.92]}
+{"kind":"textbox","id":"sh/f2d0b6lc","slide":7,"name":"Text 14","text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[769.92,501.12,53.76,42.24]}
+{"kind":"textbox","id":"sh/eh4jil4r","slide":7,"name":"Text 15","text":"Chống leakage","textPreview":"Chống leakage","textChars":13,"textLines":1,"bbox":[833.28,503.04,330.24,21.12]}
+{"kind":"textbox","id":"sh/id4ju1oz","slide":7,"name":"Text 16","text":"Loại isFraud, isFlaggedFraud, raw IDs và balance sau giao dịch.","textPreview":"Loại isFraud, isFlaggedFraud, raw IDs và balance sau giao dịch.","textChars":63,"textLines":1,"bbox":[833.28,528,330.24,49.92]}
+{"kind":"textbox","id":"sh/jedkn654","slide":7,"name":"Text 17","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/4fm1wb6p","slide":7,"name":"Text 18","text":"07","textPreview":"07","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/4zm50365","slide":7,"name":"","alt":"Logo trường","bbox":[40.32,21.12,283.2,29.76]}
+{"kind":"image","id":"im/3ydory5k","slide":7,"name":"","alt":"So sánh isFlaggedFraud và nhãn isFraud","bbox":[108.76,170.88,551.44,465.6]}
+{"kind":"notes","id":"nt/gnmp4jqx","slide":7,"text":"[Sources]\n- ml/reports/eda_summary.md\n- ml/reports/ml02_temporal_preprocessing.md\n- ml/reports/figures/06_flagged_vs_label.png\n[/Sources]"}
+{"kind":"slide","id":"sl/fu1gfa1s","slide":8,"title":"Fraud tập trung theo loại giao dịch và số tiền","textShapes":6}
+{"kind":"textbox","id":"sh/18byd4zy","slide":8,"name":"Text 0","text":"Fraud tập trung theo loại giao dịch và số tiền","textPreview":"Fraud tập trung theo loại giao dịch và số tiền","textChars":46,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/g72x4zyd","slide":8,"name":"Text 1","text":"Hai lát cắt EDA giúp định hướng feature và cách giải thích kết quả","textPreview":"Hai lát cắt EDA giúp định hướng feature và cách giải thích kết quả","textChars":66,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/ri9g7uhw","slide":8,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/6h0fypgb","slide":8,"name":"Text 3","text":"Tỷ lệ fraud theo loại giao dịch","textPreview":"Tỷ lệ fraud theo loại giao dịch","textChars":31,"textLines":1,"bbox":[72,174.72,345.6,30.72]}
+{"kind":"shape","id":"sh/tkby9kzm","slide":8,"name":"Shape 4","bbox":[72,206.4,345.6,0]}
+{"kind":"textbox","id":"sh/je9g3ahk","slide":8,"name":"Text 5","text":"Phân bố số tiền giao dịch","textPreview":"Phân bố số tiền giao dịch","textChars":25,"textLines":1,"bbox":[681.6,174.72,297.6,30.72]}
+{"kind":"shape","id":"sh/id0fu50z","slide":8,"name":"Shape 6","bbox":[681.6,206.4,297.6,0]}
+{"kind":"textbox","id":"sh/98rehwve","slide":8,"name":"Text 7","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/m5gvmhwn","slide":8,"name":"Text 8","text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/ep47m9kn","slide":8,"name":"","alt":"Tỷ lệ fraud theo loại giao dịch","bbox":[72,220,520,350]}
+{"kind":"image","id":"im/1svqhoje","slide":8,"name":"","alt":"Phân bố số tiền giao dịch","bbox":[682,220,520,350]}
+{"kind":"notes","id":"nt/fu1gfa1s","slide":8,"text":"[Sources]\n- ml/reports/eda_summary.md\n- ml/reports/figures/03_fraud_rate_by_type.png\n- ml/reports/figures/05_amount_distribution.png\n[/Sources]"}
+{"kind":"slide","id":"sl/udsvah03","slide":9,"title":"Temporal split và leakage guard","textShapes":6}
+{"kind":"textbox","id":"sh/1cfmhgne","slide":9,"name":"Text 0","text":"Temporal split và leakage guard","textPreview":"Temporal split và leakage guard","textChars":31,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/0b65obm9","slide":9,"name":"Text 1","text":"Train 1–323 · Validation 324–377 · Test 378–718 · Stress 719–743 tách riêng","textPreview":"Train 1–323 · Validation 324–377 · Test 378–718 · Stress 719–743 tách riêng","textChars":75,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/nex4jq5k","slide":9,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/mdonql4z","slide":9,"name":"Text 3","text":"Fraud theo thời gian","textPreview":"Fraud theo thời gian","textChars":20,"textLines":1,"bbox":[72,174.72,345.6,30.72]}
+{"kind":"shape","id":"sh/9gzml0nq","slide":9,"name":"Shape 4","bbox":[72,206.4,345.6,0]}
+{"kind":"textbox","id":"sh/bih4na5w","slide":9,"name":"Text 5","text":"Nhãn/flag không được làm feature","textPreview":"Nhãn/flag không được làm feature","textChars":32,"textLines":1,"bbox":[681.6,174.72,297.6,30.72]}
+{"kind":"shape","id":"sh/ah8nu54b","slide":9,"name":"Shape 6","bbox":[681.6,206.4,297.6,0]}
+{"kind":"textbox","id":"sh/p0ji9kf2","slide":9,"name":"Text 7","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/2xsjepgb","slide":9,"name":"Text 8","text":"09","textPreview":"09","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/6lo7qlc3","slide":9,"name":"","alt":"Tỷ lệ fraud theo step thời gian","bbox":[72,220,520,350]}
+{"kind":"image","id":"im/t8z610vu","slide":9,"name":"","alt":"Feature guard loại isFlaggedFraud khỏi mô hình chính","bbox":[682,220,520,350]}
+{"kind":"notes","id":"nt/udsvah03","slide":9,"text":"[Sources]\n- ml/reports/ml02_temporal_preprocessing.md\n- ml/reports/figures/04_fraud_rate_over_time.png\n- ml/reports/figures/06_flagged_vs_label.png\n[/Sources]"}
+{"kind":"slide","id":"sl/m90b6t0r","slide":10,"title":"Quy trình huấn luyện có thể tái lập","textShapes":12}
+{"kind":"textbox","id":"sh/xc3mho32","slide":10,"name":"Text 0","text":"Quy trình huấn luyện có thể tái lập","textPreview":"Quy trình huấn luyện có thể tái lập","textChars":35,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/cbu58j2h","slide":10,"name":"Text 1","text":"Từ raw data đến artifact đánh giá: validate → split → feature → train → evaluate","textPreview":"Từ raw data đến artifact đánh giá: validate → split → feature → train → evaluate","textChars":80,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/zelojyl8","slide":10,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/ydcnatkn","slide":10,"name":"Text 3","text":"ml/","textPreview":"ml/","textChars":3,"textLines":1,"bbox":[78.72,170.88,307.2,26.88]}
+{"kind":"textbox","id":"sh/l036l83y","slide":10,"name":"Text 4","text":"data_loader.py · validation.py\nsplit.py · features.py\ntrain_logistic.py · train_lightgbm.py\nevaluate.py · reports/ · artifacts/","textPreview":"data_loader.py · validation.py | split.py · features.py | train_logistic.py · train_lightgbm.py | evaluate.py · reports/ · artifacts/","textChars":127,"textLines":4,"bbox":[78.72,213.12,417.6,100.8]}
+{"kind":"textbox","id":"sh/kzu5c32t","slide":10,"name":"Text 5","text":"1 · Dữ liệu","textPreview":"1 · Dữ liệu","textChars":11,"textLines":1,"bbox":[78.72,366.72,103.68,30.72]}
+{"kind":"shape","id":"sh/725onyl4","slide":10,"name":"Shape 6","bbox":[78.72,398.4,103.68,0]}
+{"kind":"textbox","id":"sh/m1cnetkj","slide":10,"name":"Text 7","text":"Kiểm tra schema, kiểu dữ liệu, thiếu/trùng và tính hợp lệ.","textPreview":"Kiểm tra schema, kiểu dữ liệu, thiếu/trùng và tính hợp lệ.","textChars":58,"textLines":1,"bbox":[78.72,408.96,460.8,48]}
+{"kind":"textbox","id":"sh/s7yt4b21","slide":10,"name":"Text 8","text":"2 · Mô hình","textPreview":"2 · Mô hình","textChars":11,"textLines":1,"bbox":[78.72,487.68,105.6,30.72]}
+{"kind":"shape","id":"sh/d87uxg3m","slide":10,"name":"Shape 9","bbox":[78.72,519.36,105.6,0]}
+{"kind":"textbox","id":"sh/q5gb21kb","slide":10,"name":"Text 10","text":"Fit preprocessing trên train; huấn luyện baseline rồi LightGBM.","textPreview":"Fit preprocessing trên train; huấn luyện baseline rồi LightGBM.","textChars":63,"textLines":1,"bbox":[78.72,528.96,480,48]}
+{"kind":"textbox","id":"sh/r6pcv6lw","slide":10,"name":"Text 11","text":"3 · Đánh giá","textPreview":"3 · Đánh giá","textChars":12,"textLines":1,"bbox":[78.72,602.88,124.8,30.72]}
+{"kind":"shape","id":"sh/0bit8b2d","slide":10,"name":"Shape 12","bbox":[78.72,634.56,124.8,0]}
+{"kind":"textbox","id":"sh/1cru1g3y","slide":10,"name":"Text 13","text":"PR-AUC, threshold metrics, top-k budget và artifact truy vết.","textPreview":"PR-AUC, threshold metrics, top-k budget và artifact truy vết.","textChars":61,"textLines":1,"bbox":[78.72,643.2,499.2,31.68]}
+{"kind":"textbox","id":"sh/ozitcv29","slide":10,"name":"Text 14","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/p0ru503u","slide":10,"name":"Text 15","text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/8jmtobq9","slide":10,"name":"","alt":"Activity diagram quyết định giao dịch mục tiêu","bbox":[696,168,244.8,244.8]}
+{"kind":"image","id":"im/94fuxg7u","slide":10,"name":"","alt":"Fraud theo thời gian","bbox":[969.6,302.4,228.48,228.48]}
+{"kind":"notes","id":"nt/m90b6t0r","slide":10,"text":"[Sources]\n- ml/README.md\n- ml/src/\n- ml/tests/\n- artifacts/report_slide_build/uml_sources/05_activity_transaction_decision.puml\n[/Sources]"}
+{"kind":"slide","id":"sl/jetc3ut0","slide":11,"title":"Logistic Regression: baseline còn nhiều cảnh báo giả","textShapes":12}
+{"kind":"textbox","id":"sh/xcryxg7y","slide":11,"name":"Text 0","text":"Logistic Regression: baseline còn nhiều cảnh báo giả","textPreview":"Logistic Regression: baseline còn nhiều cảnh báo giả","textChars":52,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/wbih4b6d","slide":11,"name":"Text 1","text":"PR-AUC validation 0,064035 · test 0,110490","textPreview":"PR-AUC validation 0,064035 · test 0,110490","textChars":42,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/n69grmpw","slide":11,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/250zy18b","slide":11,"name":"Text 3","text":"Baseline","textPreview":"Baseline","textChars":8,"textLines":1,"bbox":[78.72,170.88,307.2,26.88]}
+{"kind":"textbox","id":"sh/98rytw72","slide":11,"name":"Text 4","text":"Pipeline tuyến tính, dễ tái lập\nclass_weight=balanced\nDùng làm mốc so sánh, không phải mô hình cuối","textPreview":"Pipeline tuyến tính, dễ tái lập | class_weight=balanced | Dùng làm mốc so sánh, không phải mô hình cuối","textChars":99,"textLines":3,"bbox":[78.72,213.12,417.6,100.8]}
+{"kind":"textbox","id":"sh/o7ih0r6h","slide":11,"name":"Text 5","text":"Validation","textPreview":"Validation","textChars":10,"textLines":1,"bbox":[78.72,366.72,103.68,30.72]}
+{"kind":"shape","id":"sh/72t03qp0","slide":11,"name":"Shape 6","bbox":[78.72,398.4,103.68,0]}
+{"kind":"textbox","id":"sh/61kzalof","slide":11,"name":"Text 7","text":"Recall≈80% → Precision 0,2974%; alert rate 16,0035%.","textPreview":"Recall≈80% → Precision 0,2974%; alert rate 16,0035%.","textChars":52,"textLines":1,"bbox":[78.72,408.96,460.8,48]}
+{"kind":"textbox","id":"sh/ofqtgnyt","slide":11,"name":"Text 8","text":"Test","textPreview":"Test","textChars":4,"textLines":1,"bbox":[78.72,487.68,105.6,30.72]}
+{"kind":"shape","id":"sh/9gza9sze","slide":11,"name":"Shape 9","bbox":[78.72,519.36,105.6,0]}
+{"kind":"textbox","id":"sh/mdobedg3","slide":11,"name":"Text 10","text":"PR-AUC 0,110490; ranking còn hạn chế trên giai đoạn tương lai.","textPreview":"PR-AUC 0,110490; ranking còn hạn chế trên giai đoạn tương lai.","textChars":62,"textLines":1,"bbox":[78.72,528.96,480,48]}
+{"kind":"textbox","id":"sh/nehs7iho","slide":11,"name":"Text 11","text":"Lưu ý","textPreview":"Lưu ý","textChars":5,"textLines":1,"bbox":[78.72,602.88,124.8,30.72]}
+{"kind":"shape","id":"sh/0b6tc3yx","slide":11,"name":"Shape 12","bbox":[78.72,634.56,124.8,0]}
+{"kind":"textbox","id":"sh/1cfa58zi","slide":11,"name":"Text 13","text":"Ngưỡng Recall≈80% chỉ để so sánh, không phải policy production.","textPreview":"Ngưỡng Recall≈80% chỉ để so sánh, không phải policy production.","textChars":63,"textLines":1,"bbox":[78.72,643.2,499.2,31.68]}
+{"kind":"textbox","id":"sh/cn6t83y1","slide":11,"name":"Text 14","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/dofa18z6","slide":11,"name":"Text 15","text":"11","textPreview":"11","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/kf29ofmx","slide":11,"name":"","alt":"Đường Precision–Recall Logistic Regression","bbox":[696,168,244.8,244.8]}
+{"kind":"image","id":"im/5gbaxk3i","slide":11,"name":"","alt":"Hệ số Logistic Regression","bbox":[969.6,302.4,228.48,228.48]}
+{"kind":"notes","id":"nt/jetc3ut0","slide":11,"text":"[Sources]\n- ml/reports/ml03_logistic_baseline.md\n- ml/reports/figures/07_logistic_pr_curve.png\n- ml/reports/figures/08_logistic_coefficients.png\n[/Sources]"}
+{"kind":"slide","id":"sl/8f2psfyx","slide":12,"title":"LightGBM v1 cải thiện rõ ranking trên test","textShapes":17}
+{"kind":"textbox","id":"sh/0f2lgnmp","slide":12,"name":"Text 0","text":"LightGBM v1 cải thiện rõ ranking trên test","textPreview":"LightGBM v1 cải thiện rõ ranking trên test","textChars":42,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/ra943il8","slide":12,"name":"Text 1","text":"PR-AUC validation 0,334637 · test 0,227451; model score chưa calibration","textPreview":"PR-AUC validation 0,334637 · test 0,227451; model score chưa calibration","textChars":72,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/q903ad4n","slide":12,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/sb2lcnmd","slide":12,"name":"Text 3","text":"Kết quả đánh giá","textPreview":"Kết quả đánh giá","textChars":16,"textLines":1,"bbox":[768,180.48,244.8,30.72]}
+{"kind":"shape","id":"sh/b6d4f2lc","slide":12,"name":"Shape 4","bbox":[768,212.16,244.8,0]}
+{"kind":"textbox","id":"sh/a543mx4r","slide":12,"name":"Text 5","text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[769.92,230.4,53.76,42.24]}
+{"kind":"textbox","id":"sh/wvupgz6t","slide":12,"name":"Text 6","text":"PR-AUC test","textPreview":"PR-AUC test","textChars":11,"textLines":1,"bbox":[833.28,232.32,330.24,21.12]}
+{"kind":"textbox","id":"sh/xw3q94ne","slide":12,"name":"Text 7","text":"0,227451 trên test theo thời gian.","textPreview":"0,227451 trên test theo thời gian.","textChars":34,"textLines":1,"bbox":[833.28,257.28,330.24,49.92]}
+{"kind":"textbox","id":"sh/atc7epon","slide":12,"name":"Text 8","text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[769.92,320.64,53.76,42.24]}
+{"kind":"textbox","id":"sh/bulo7u58","slide":12,"name":"Text 9","text":"So với baseline","textPreview":"So với baseline","textChars":15,"textLines":1,"bbox":[833.28,322.56,330.24,21.12]}
+{"kind":"textbox","id":"sh/orapcf6h","slide":12,"name":"Text 10","text":"+105,8559% PR-AUC test; +422,5841% validation.","textPreview":"+105,8559% PR-AUC test; +422,5841% validation.","textChars":46,"textLines":1,"bbox":[833.28,347.52,330.24,49.92]}
+{"kind":"textbox","id":"sh/9sj65kn2","slide":12,"name":"Text 11","text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[769.92,410.88,53.76,42.24]}
+{"kind":"textbox","id":"sh/mps7a5or","slide":12,"name":"Text 12","text":"Recall≈80% — validation","textPreview":"Recall≈80% — validation","textChars":23,"textLines":1,"bbox":[833.28,412.8,330.24,21.12]}
+{"kind":"textbox","id":"sh/nq1o3a5w","slide":12,"name":"Text 13","text":"Precision 0,5229%; alert rate 9,0827% — chỉ để so sánh.","textPreview":"Precision 0,5229%; alert rate 9,0827% — chỉ để so sánh.","textChars":55,"textLines":1,"bbox":[833.28,437.76,330.24,49.92]}
+{"kind":"textbox","id":"sh/0nap8f6l","slide":12,"name":"Text 14","text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[769.92,501.12,53.76,42.24]}
+{"kind":"textbox","id":"sh/1oj61kn6","slide":12,"name":"Text 15","text":"Threshold test hiện tại","textPreview":"Threshold test hiện tại","textChars":23,"textLines":1,"bbox":[833.28,503.04,330.24,21.12]}
+{"kind":"textbox","id":"sh/hkbm5wzu","slide":12,"name":"Text 16","text":"Precision 2,2176%; Recall 86,4297%; F1 0,043243; alert 15,15%.","textPreview":"Precision 2,2176%; Recall 86,4297%; F1 0,043243; alert 15,15%.","textChars":62,"textLines":1,"bbox":[833.28,528,330.24,49.92]}
+{"kind":"textbox","id":"sh/gj25cry9","slide":12,"name":"Text 17","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/fit436ho","slide":12,"name":"Text 18","text":"12","textPreview":"12","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/bqhs3u5w","slide":12,"name":"","alt":"Logo trường","bbox":[40.32,21.12,283.2,29.76]}
+{"kind":"image","id":"im/crq9wz6h","slide":12,"name":"","alt":"Learning curve LightGBM","bbox":[108.76,170.88,551.44,465.6]}
+{"kind":"notes","id":"nt/8f2psfyx","slide":12,"text":"[Sources]\n- ml/reports/ml04_lightgbm_v1.md\n- ml/reports/figures/10_lightgbm_learning_curve.png\n- ml/artifacts/lightgbm_v1/metrics.json\n[/Sources]"}
+{"kind":"slide","id":"sl/hgzapcr6","slide":13,"title":"So sánh mô hình và giải thích toàn cục","textShapes":6}
+{"kind":"textbox","id":"sh/bq9orito","slide":13,"name":"Text 0","text":"So sánh mô hình và giải thích toàn cục","textPreview":"So sánh mô hình và giải thích toàn cục","textChars":38,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/o3i5w3ad","slide":13,"name":"Text 1","text":"Top-0,5% test: Precision 32,2101% · Recall 41,4378%","textPreview":"Top-0,5% test: Precision 32,2101% · Recall 41,4378%","textChars":51,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/p4r6p8by","slide":13,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/gzy5s3a1","slide":13,"name":"Text 3","text":"Kết luận từ bằng chứng","textPreview":"Kết luận từ bằng chứng","textChars":22,"textLines":1,"bbox":[705.6,345.6,292.8,30.72]}
+{"kind":"shape","id":"sh/1076lobm","slide":13,"name":"Shape 4","bbox":[705.6,377.28,292.8,0]}
+{"kind":"textbox","id":"sh/hcfy9k3u","slide":13,"name":"Text 5","text":"• LightGBM vượt baseline trên PR-AUC validation và test.\n• Importance: amount 35,6894%; hour_sin 18,2611%; hour_cos 17,2487%; TRANSFER 7,6524%.\n• Đây là importance toàn cục, không phải reason cho từng giao dịch.","textPreview":"• LightGBM vượt baseline trên PR-AUC validation và test. | • Importance: amount 35,6894%; hour_sin 18,2611%; hour_cos 17,2487%; TRANSFER ...","textChars":211,"textLines":3,"bbox":[708.48,391.68,480,182.4]}
+{"kind":"textbox","id":"sh/gb6x0zm9","slide":13,"name":"Text 6","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/vaxg7ulo","slide":13,"name":"Text 7","text":"13","textPreview":"13","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/8bq1ovul","slide":13,"name":"","alt":"Logo trường","bbox":[40.32,21.12,283.2,29.76]}
+{"kind":"image","id":"im/9czix0b6","slide":13,"name":"","alt":"So sánh Precision–Recall Logistic và LightGBM","bbox":[93.75,167.04,570.91,360]}
+{"kind":"image","id":"im/y5ozilcj","slide":13,"name":"","alt":"Feature importance toàn cục của LightGBM","bbox":[698.85,165.12,498.31,136.32]}
+{"kind":"notes","id":"nt/hgzapcr6","slide":13,"text":"[Sources]\n- ml/reports/ml04_lightgbm_v1.md\n- ml/reports/figures/09_model_pr_comparison.png\n- ml/reports/figures/11_lightgbm_feature_importance.png\n[/Sources]"}
+{"kind":"slide","id":"sl/6lsnupw7","slide":14,"title":"Kiến trúc mục tiêu gần thời gian thực","textShapes":17}
+{"kind":"textbox","id":"sh/wbydknq1","slide":14,"name":"Text 0","text":"Kiến trúc mục tiêu gần thời gian thực","textPreview":"Kiến trúc mục tiêu gần thời gian thực","textChars":37,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/jepwf2pc","slide":14,"name":"Text 1","text":"Sơ đồ thiết kế — chưa phải bằng chứng API/WebSocket/dashboard đã chạy end-to-end","textPreview":"Sơ đồ thiết kế — chưa phải bằng chứng API/WebSocket/dashboard đã chạy end-to-end","textChars":80,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/idgvmx8r","slide":14,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/kfidonqx","slide":14,"name":"Text 3","text":"Luồng mục tiêu","textPreview":"Luồng mục tiêu","textChars":14,"textLines":1,"bbox":[768,180.48,244.8,30.72]}
+{"kind":"shape","id":"sh/zi5c3y98","slide":14,"name":"Shape 4","bbox":[768,212.16,244.8,0]}
+{"kind":"textbox","id":"sh/ehwvat8n","slide":14,"name":"Text 5","text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[769.92,230.4,53.76,42.24]}
+{"kind":"textbox","id":"sh/c3e1gjyd","slide":14,"name":"Text 6","text":"Simulator","textPreview":"Simulator","textChars":9,"textLines":1,"bbox":[833.28,232.32,330.24,21.12]}
+{"kind":"textbox","id":"sh/x4ni9ofy","slide":14,"name":"Text 7","text":"Phát PaySim + IP/thiết bị/vị trí mô phỏng có nhãn rõ.","textPreview":"Phát PaySim + IP/thiết bị/vị trí mô phỏng có nhãn rõ.","textChars":53,"textLines":1,"bbox":[833.28,257.28,330.24,49.92]}
+{"kind":"textbox","id":"sh/a1wze9g7","slide":14,"name":"Text 8","text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[769.92,320.64,53.76,42.24]}
+{"kind":"textbox","id":"sh/b2507exs","slide":14,"name":"Text 9","text":"FastAPI ingestion","textPreview":"FastAPI ingestion","textChars":17,"textLines":1,"bbox":[833.28,322.56,330.24,21.12]}
+{"kind":"textbox","id":"sh/kre1k3y9","slide":14,"name":"Text 10","text":"Nhận transaction_id duy nhất và xử lý idempotent.","textPreview":"Nhận transaction_id duy nhất và xử lý idempotent.","textChars":49,"textLines":1,"bbox":[833.28,347.52,330.24,49.92]}
+{"kind":"textbox","id":"sh/ls7idofu","slide":14,"name":"Text 11","text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[769.92,410.88,53.76,42.24]}
+{"kind":"textbox","id":"sh/y5wjitgj","slide":14,"name":"Text 12","text":"Queue · worker · PostgreSQL","textPreview":"Queue · worker · PostgreSQL","textChars":27,"textLines":1,"bbox":[833.28,412.8,330.24,21.12]}
+{"kind":"textbox","id":"sh/z650byxo","slide":14,"name":"Text 13","text":"Redis Stream → scoring worker → lưu score/cảnh báo — mục tiêu.","textPreview":"Redis Stream → scoring worker → lưu score/cảnh báo — mục tiêu.","textChars":62,"textLines":1,"bbox":[833.28,437.76,330.24,49.92]}
+{"kind":"textbox","id":"sh/0buh8zy5","slide":14,"name":"Text 14","text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[769.92,501.12,53.76,42.24]}
+{"kind":"textbox","id":"sh/1w3i14fq","slide":14,"name":"Text 15","text":"WebSocket · dashboard · audit","textPreview":"WebSocket · dashboard · audit","textChars":29,"textLines":1,"bbox":[833.28,503.04,330.24,21.12]}
+{"kind":"textbox","id":"sh/hsvy50re","slide":14,"name":"Text 16","text":"Push sự kiện, analyst feedback và audit log — mục tiêu.","textPreview":"Push sự kiện, analyst feedback và audit log — mục tiêu.","textChars":55,"textLines":1,"bbox":[833.28,528,330.24,49.92]}
+{"kind":"textbox","id":"sh/grmxwvqt","slide":14,"name":"Text 17","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/fqdg3q98","slide":14,"name":"Text 18","text":"14","textPreview":"14","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/vm9g3yl4","slide":14,"name":"","alt":"Logo trường","bbox":[40.32,21.12,283.2,29.76]}
+{"kind":"image","id":"im/wnixc3mp","slide":14,"name":"","alt":"PlantUML kiến trúc mục tiêu","bbox":[108.76,170.88,551.44,465.6]}
+{"kind":"notes","id":"nt/6lsnupw7","slide":14,"text":"[Sources]\n- docs/ARCHITECTURE.md\n- docs/TASKS.md\n- artifacts/report_slide_build/uml_sources/06_architecture_slide.puml\n[/Sources]"}
+{"kind":"slide","id":"sl/vaxsvy10","slide":15,"title":"Luồng cảnh báo và mô hình dữ liệu mục tiêu","textShapes":6}
+{"kind":"textbox","id":"sh/547mhg3m","slide":15,"name":"Text 0","text":"Luồng cảnh báo và mô hình dữ liệu mục tiêu","textPreview":"Luồng cảnh báo và mô hình dữ liệu mục tiêu","textChars":42,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/k3y5ov21","slide":15,"name":"Text 1","text":"PlantUML mô tả contract thiết kế; chưa xác nhận runtime end-to-end","textPreview":"PlantUML mô tả contract thiết kế; chưa xác nhận runtime end-to-end","textChars":66,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/76p4jqls","slide":15,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/65gnqlk7","slide":15,"name":"Text 3","text":"Sequence ingest → alert → feedback","textPreview":"Sequence ingest → alert → feedback","textChars":34,"textLines":1,"bbox":[72,174.72,345.6,30.72]}
+{"kind":"shape","id":"sh/t87ml0ji","slide":15,"name":"Shape 4","bbox":[72,206.4,345.6,0]}
+{"kind":"textbox","id":"sh/na5476l8","slide":15,"name":"Text 5","text":"Domain cảnh báo · feedback · audit","textPreview":"Domain cảnh báo · feedback · audit","textChars":34,"textLines":1,"bbox":[681.6,174.72,297.6,30.72]}
+{"kind":"shape","id":"sh/m9c3e1kn","slide":15,"name":"Shape 6","bbox":[681.6,206.4,297.6,0]}
+{"kind":"textbox","id":"sh/hsvat0fa","slide":15,"name":"Text 7","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/upkrilwj","slide":15,"name":"Text 8","text":"15","textPreview":"15","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/ids3ids7","slide":15,"name":"","alt":"Sequence diagram mục tiêu","bbox":[72,220,520,350]}
+{"kind":"image","id":"im/503mdsry","slide":15,"name":"","alt":"Domain model mục tiêu","bbox":[682,220,520,350]}
+{"kind":"notes","id":"nt/vaxsvy10","slide":15,"text":"[Sources]\n- docs/ARCHITECTURE.md\n- artifacts/report_slide_build/uml_sources/03_sequence_ingest_score_alert_analyst.puml\n- artifacts/report_slide_build/uml_sources/07_domain_slide.puml\n[/Sources]"}
+{"kind":"slide","id":"sl/gny5sjyp","slide":16,"title":"Dashboard giám sát — UI giả định","textShapes":9}
+{"kind":"textbox","id":"sh/8z2h8bq1","slide":16,"name":"Text 0","text":"Dashboard giám sát — UI giả định","textPreview":"Dashboard giám sát — UI giả định","textChars":32,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/9kby1g7m","slide":16,"name":"Text 1","text":"Dữ liệu demo; dùng để thống nhất yêu cầu trước khi kết nối API/WebSocket","textPreview":"Dữ liệu demo; dùng để thống nhất yêu cầu trước khi kết nối API/WebSocket","textChars":72,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/ytkf2h8j","slide":16,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/zutgvm94","slide":16,"name":"Text 3","text":"Thông tin chính","textPreview":"Thông tin chính","textChars":15,"textLines":1,"bbox":[69.12,180.48,225.6,30.72]}
+{"kind":"shape","id":"sh/kv2h4rqp","slide":16,"name":"Shape 4","bbox":[69.12,212.16,225.6,0]}
+{"kind":"textbox","id":"sh/lwbyxwra","slide":16,"name":"Text 5","text":"• KPI giao dịch, cảnh báo và tải analyst.\n• Luồng giao dịch mới và bộ lọc rủi ro.\n• Danh sách cảnh báo ưu tiên để điều tra.","textPreview":"• KPI giao dịch, cảnh báo và tải analyst. | • Luồng giao dịch mới và bộ lọc rủi ro. | • Danh sách cảnh báo ưu tiên để điều tra.","textChars":123,"textLines":3,"bbox":[72,227.52,547.2,158.4]}
+{"kind":"textbox","id":"sh/ip4zel83","slide":16,"name":"Text 6","text":"Ràng buộc hiển thị","textPreview":"Ràng buộc hiển thị","textChars":18,"textLines":1,"bbox":[69.12,427.2,254.4,30.72]}
+{"kind":"shape","id":"sh/3qdg7qpo","slide":16,"name":"Shape 7","bbox":[69.12,458.88,254.4,0]}
+{"kind":"textbox","id":"sh/fm1gzq5o","slide":16,"name":"Text 8","text":"• Model score chưa phải xác suất đã calibration.\n• IP/thiết bị/vị trí là tín hiệu mô phỏng.\n• p95 chỉ là placeholder cho đo lường tương lai.","textPreview":"• Model score chưa phải xác suất đã calibration. | • IP/thiết bị/vị trí là tín hiệu mô phỏng. | • p95 chỉ là placeholder cho đo lường tươ...","textChars":140,"textLines":3,"bbox":[72,472.32,571.2,148.8]}
+{"kind":"textbox","id":"sh/1ojy10ne","slide":16,"name":"Text 9","text":"UI GIẢ ĐỊNH\nDỮ LIỆU DEMO","textPreview":"UI GIẢ ĐỊNH | DỮ LIỆU DEMO","textChars":24,"textLines":2,"bbox":[871.68,628.8,192,29.76]}
+{"kind":"textbox","id":"sh/gnax8v6t","slide":16,"name":"Text 10","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/nqlg3a5k","slide":16,"name":"Text 11","text":"16","textPreview":"16","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/5kra9kra","slide":16,"name":"","alt":"Dashboard giám sát — UI giả định, dữ liệu demo","bbox":[729.6,168,446.4,446.4]}
+{"kind":"notes","id":"nt/gny5sjyp","slide":16,"text":"[Sources]\n- docs/PROJECT_CONTEXT.md\n- docs/ARCHITECTURE.md\n- artifacts/report_slide_build/ui_dashboard.png — UI giả định, dữ liệu demo\n[/Sources]"}
+{"kind":"slide","id":"sl/14bup87q","slide":17,"title":"Chi tiết cảnh báo và đánh giá mô hình","textShapes":6}
+{"kind":"textbox","id":"sh/1c7e50ni","slide":17,"name":"Text 0","text":"Chi tiết cảnh báo và đánh giá mô hình","textPreview":"Chi tiết cảnh báo và đánh giá mô hình","textChars":37,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/gbedwfmx","slide":17,"name":"Text 1","text":"UI giả định · dữ liệu demo · chưa kết nối API/WebSocket","textPreview":"UI giả định · dữ liệu demo · chưa kết nối API/WebSocket","textChars":55,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/rm5czq50","slide":17,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/6lwvql4v","slide":17,"name":"Text 3","text":"Cảnh báo & phản hồi analyst","textPreview":"Cảnh báo & phản hồi analyst","textChars":27,"textLines":1,"bbox":[72,174.72,345.6,30.72]}
+{"kind":"shape","id":"sh/t8ne10n6","slide":17,"name":"Shape 4","bbox":[72,206.4,345.6,0]}
+{"kind":"textbox","id":"sh/jilcvq54","slide":17,"name":"Text 5","text":"PR-AUC · Precision–Recall · latency placeholder","textPreview":"PR-AUC · Precision–Recall · latency placeholder","textChars":47,"textLines":1,"bbox":[681.6,174.72,297.6,30.72]}
+{"kind":"shape","id":"sh/ihcvml4j","slide":17,"name":"Shape 6","bbox":[681.6,206.4,297.6,0]}
+{"kind":"textbox","id":"sh/pc7qhwn6","slide":17,"name":"Text 7","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/29grm1of","slide":17,"name":"Text 8","text":"17","textPreview":"17","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/a1kzel0j","slide":17,"name":"","alt":"Chi tiết cảnh báo — UI giả định, dữ liệu demo","bbox":[72,220,520,350]}
+{"kind":"image","id":"im/xovi90za","slide":17,"name":"","alt":"Màn hình metric — UI giả định, dữ liệu demo","bbox":[682,220,520,350]}
+{"kind":"notes","id":"nt/14bup87q","slide":17,"text":"[Sources]\n- docs/PROJECT_CONTEXT.md\n- docs/ARCHITECTURE.md\n- artifacts/report_slide_build/ui_alert.png — UI giả định\n- artifacts/report_slide_build/ui_metrics.png — UI giả định\n[/Sources]"}
+{"kind":"slide","id":"sl/y5wne50z","slide":18,"title":"Trạng thái, kết luận và Q&A","textShapes":10}
+{"kind":"textbox","id":"sh/wrelszu9","slide":18,"name":"Text 0","text":"Trạng thái, kết luận và Q&A","textPreview":"Trạng thái, kết luận và Q&A","textChars":27,"textLines":1,"bbox":[52.8,59.52,753.6,49.92]}
+{"kind":"textbox","id":"sh/hsn2l4bu","slide":18,"name":"Text 1","text":"Lõi AI đã hoàn thành cục bộ; P0 web/system là bước tiếp theo","textPreview":"Lõi AI đã hoàn thành cục bộ; P0 web/system là bước tiếp theo","textChars":60,"textLines":1,"bbox":[54.72,115.2,715.2,24.96]}
+{"kind":"shape","id":"sh/itw3upcf","slide":18,"name":"Shape 2","bbox":[53.76,147.84,192,0]}
+{"kind":"textbox","id":"sh/je5knut0","slide":18,"name":"Text 3","text":"Đã hoàn thành","textPreview":"Đã hoàn thành","textChars":13,"textLines":1,"bbox":[72.96,175.68,264,30.72]}
+{"kind":"shape","id":"sh/4felwzu5","slide":18,"name":"Shape 4","bbox":[72.96,207.36,264,0]}
+{"kind":"textbox","id":"sh/5gnmp4bq","slide":18,"name":"Text 5","text":"• ML-01…ML-04: EDA, temporal preprocessing, Logistic, LightGBM.\n• Artifact đánh giá tái lập theo temporal split.\n• 62 tests được ghi nhận đạt tại ML-04.","textPreview":"• ML-01…ML-04: EDA, temporal preprocessing, Logistic, LightGBM. | • Artifact đánh giá tái lập theo temporal split. | • 62 tests được ghi ...","textChars":152,"textLines":3,"bbox":[76.8,222.72,561.6,165.12]}
+{"kind":"textbox","id":"sh/6hw3y9sb","slide":18,"name":"Text 6","text":"Hạn chế hiện tại","textPreview":"Hạn chế hiện tại","textChars":16,"textLines":1,"bbox":[72.96,439.68,244.8,30.72]}
+{"kind":"shape","id":"sh/rip4retw","slide":18,"name":"Shape 7","bbox":[72.96,471.36,244.8,0]}
+{"kind":"textbox","id":"sh/fapkr6pw","slide":18,"name":"Text 8","text":"• Git HEAD vẫn ở ML-03; ML-04 local chưa commit/push.\n• Chưa có API, DB, worker, WebSocket, dashboard runtime.\n• Score chưa calibration; chưa có p95 đo thực tế.","textPreview":"• Git HEAD vẫn ở ML-03; ML-04 local chưa commit/push. | • Chưa có API, DB, worker, WebSocket, dashboard runtime. | • Score chưa calibrati...","textChars":160,"textLines":3,"bbox":[76.8,485.76,561.6,128.64]}
+{"kind":"textbox","id":"sh/upg3i18r","slide":18,"name":"Text 9","text":"Bước tiếp theo","textPreview":"Bước tiếp theo","textChars":14,"textLines":1,"bbox":[705.6,175.68,244.8,30.72]}
+{"kind":"shape","id":"sh/1cr2tg72","slide":18,"name":"Shape 10","bbox":[705.6,207.36,244.8,0]}
+{"kind":"textbox","id":"sh/gbylkbqh","slide":18,"name":"Text 11","text":"• Ghép ingest → score → persist → push dashboard.\n• Hoàn thiện reason codes từng giao dịch và analyst feedback.\n• Chạy E2E, đo latency, chọn threshold vận hành.\n• Cảm ơn thầy/cô và các bạn — Q&A.","textPreview":"• Ghép ingest → score → persist → push dashboard. | • Hoàn thiện reason codes từng giao dịch và analyst feedback. | • Chạy E2E, đo latenc...","textChars":195,"textLines":4,"bbox":[708.48,222.72,494.4,283.2]}
+{"kind":"textbox","id":"sh/6lg3e18f","slide":18,"name":"Text 12","text":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textPreview":"Fraud Detection · Nguyễn Văn Hảo & Nguyễn Ngọc Thái","textChars":51,"textLines":1,"bbox":[43.2,687.36,518.4,17.28]}
+{"kind":"textbox","id":"sh/to72pw76","slide":18,"name":"Text 13","text":"18","textPreview":"18","textChars":2,"textLines":1,"bbox":[1201.92,681.6,36.48,23.04]}
+{"kind":"image","id":"im/3a14rex0","slide":18,"name":"","alt":"Logo trường","bbox":[820,612,360,45]}
+{"kind":"notes","id":"nt/y5wne50z","slide":18,"text":"[Sources]\n- docs/TASKS.md\n- docs/HANDOFF.md\n- docs/ARCHITECTURE.md\n- ml/reports/ml04_lightgbm_v1.md\n[/Sources]"}

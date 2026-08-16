@@ -1,0 +1,47 @@
+@startuml
+title Kiến trúc mục tiêu — ưu tiên luồng end-to-end đơn giản
+
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor #334155
+skinparam packageBorderColor #94A3B8
+
+rectangle "PaySim / CSV\nDữ liệu công khai" as Data #FFF7ED
+rectangle "Transaction Simulator\nTODO" as Sim #FEF2F2
+rectangle "FastAPI Ingestion API\nTODO" as API #FEF2F2
+rectangle "Scoring Worker\nTODO" as Worker #FEF2F2
+rectangle "LightGBM v1\nDONE" as Model #ECFDF5
+rectangle "Decision policy + reason codes\nML-05 TODO" as Policy #FEF2F2
+database "PostgreSQL\nTODO" as DB #FEF2F2
+rectangle "WebSocket Gateway\nTODO" as WS #FEF2F2
+rectangle "React Dashboard\nTODO" as UI #FEF2F2
+actor "Analyst" as Analyst
+
+Data -right-> Sim : đọc
+Sim -right-> API : POST transaction
+API -[#2563EB,bold]-> Worker : E2E đầu: chuyển trực tiếp
+Worker -down-> Model : score
+Worker -down-> Policy : decision / reason codes
+Worker -right-> DB : persist
+Worker -right-> WS : transaction / alert event
+WS -right-> UI : /ws/events
+UI -right-> Analyst : giám sát & xử lý
+UI --> API : REST / feedback
+Policy --> DB : alert + reason codes
+
+queue "Redis Streams\nDEFERRED" as Redis #FFF7ED
+API -[#F59E0B,dashed]-> Redis : giai đoạn sau
+Redis -[#F59E0B,dashed]-> Worker
+
+note bottom of Policy
+  BLOCK_SIMULATED chỉ là quyết định demo.
+  Threshold cuối và reason codes chưa được chốt.
+end note
+
+legend bottom
+  Xanh lá: đã hoàn thành | Đỏ nhạt: P0 mục tiêu/TODO | Cam: mô phỏng hoặc trì hoãn
+endlegend
+@enduml
