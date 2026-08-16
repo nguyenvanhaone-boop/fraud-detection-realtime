@@ -6,7 +6,7 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 
 | ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
 |---|---|---|---|---|
-| SETUP-01 | Tạo repository chung và mời thành viên còn lại | Cả hai | DOING | Repository đã tạo và push; còn mời thành viên, xác nhận máy hai clone/pull/push được |
+| SETUP-01 | Tạo repository chung và mời thành viên còn lại | Cả hai | DOING | Đã gửi lời mời `NgocThai-source`; chờ chấp nhận và xác nhận máy hai clone/pull/push được |
 | SETUP-02 | Chuẩn hóa context cho Codex trong repository | Cả hai | DONE | Có `AGENTS.md` và bộ tài liệu trong `docs/` |
 | SETUP-03 | Chốt tên hai thành viên và trách nhiệm | Cả hai | TODO | Cập nhật owner A/B bằng tên thật |
 | SETUP-04 | Chốt API transaction schema v1 | Cả hai | TODO | Có request/response mẫu được review |
