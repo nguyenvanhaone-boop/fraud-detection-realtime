@@ -1,6 +1,6 @@
 # AI/Data workspace
 
-Phần này do Hảo phụ trách. `ML-01` đã hoàn thành EDA; `ML-02` đã khóa temporal split và preprocessing chống leakage.
+Phần này do Hảo phụ trách. `ML-01` đã hoàn thành EDA; `ML-02` đã khóa temporal split/preprocessing; `ML-03` đã tạo Logistic Regression baseline.
 
 ## Cấu trúc
 
@@ -24,6 +24,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest ml\tests -q
 .\.venv\Scripts\python.exe ml\scripts\run_eda.py
 .\.venv\Scripts\python.exe ml\scripts\prepare_ml02.py
+.\.venv\Scripts\python.exe ml\scripts\train_logistic_baseline.py
 ```
 
 Kết quả nằm tại:
@@ -31,5 +32,8 @@ Kết quả nằm tại:
 - `ml/reports/eda_summary.md` và `ml/reports/data_dictionary.md`.
 - `ml/reports/ml02_temporal_preprocessing.md`.
 - `ml/config/temporal_split_v1.json` và `ml/config/preprocessor_v1.json`.
+- `ml/config/logistic_baseline_v1.json`, `ml/reports/ml03_logistic_baseline.md` và hai biểu đồ ML-03.
 
 ML-02 chỉ dùng stateless feature có thể tạo giống nhau offline/online. Rolling behavioral feature sẽ được thêm cùng scoring worker, với state chỉ chứa giao dịch quá khứ.
+
+Logistic baseline đạt PR-AUC 0,0640 trên validation và 0,1105 trên test, nhưng ngưỡng recall 80% có precision validation chỉ 0,2974% và alert rate 16,00%. Vì vậy model này chỉ là mốc so sánh cho ML-04, không dùng làm ngưỡng web cuối cùng.

@@ -18,7 +18,7 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 |---|---|---|---|
 | ML-01 | EDA PaySim và data dictionary | Hảo | DONE |
 | ML-02 | Temporal split và preprocessing pipeline | Hảo | DONE |
-| ML-03 | Logistic Regression baseline | Hảo | TODO |
+| ML-03 | Logistic Regression baseline | Hảo | DONE |
 | ML-04 | LightGBM model v1 | Hảo | TODO |
 | ML-05 | Threshold và reason codes | Hảo | TODO |
 | SIM-01 | Transaction simulator | Hảo | TODO |
@@ -53,6 +53,17 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 - **Đầu ra:** split manifest, feature contract, fitted preprocessing JSON và báo cáo prevalence từng split.
 - **Kiểm thử:** 43 test đạt, gồm chống leakage, train-only fit, chunk invariance, parity batch/single/save-load và từ chối artifact sai contract.
 - **Task tiếp theo:** `ML-03` — Logistic Regression baseline dùng đúng manifest và preprocessor v1.
+
+## Task vừa hoàn thành — ML-03
+
+- **Owner:** Hảo
+- **Branch:** `feat/ml-03-logistic-baseline`
+- **Mục tiêu:** huấn luyện Logistic Regression có class weight chỉ từ train, chọn ngưỡng tạm thời trên validation và đánh giá test đúng một lần.
+- **Đầu ra:** model JSON nhỏ dùng được cho scoring, báo cáo PR-AUC/Precision/Recall/F1/confusion matrix và hai biểu đồ.
+- **Ràng buộc:** không random split, không fit lại preprocessing, không dùng stress slice để chọn model/ngưỡng và không báo Accuracy làm KPI chính.
+- **Kết quả:** PR-AUC validation/test 0,0640/0,1105. Tại ngưỡng validation recall ≥80%, precision 0,2974% và alert rate 16,00%, nên baseline chưa phù hợp vận hành.
+- **Kiểm thử:** tổng 54 test đạt; scorer JSON khớp scikit-learn trong sai số dưới mức micro, artifact/contract fail-closed và CLI smoke test đạt.
+- **Task tiếp theo:** `ML-04` — LightGBM model v1 phải được đánh giá trên cùng split và cải thiện rõ PR-AUC/khả năng xếp hạng.
 
 ## Quy tắc cập nhật
 

@@ -1,0 +1,169 @@
+{
+  "contracts": {
+    "preprocessor_sha256": "BE297B8A3A52B7818117509C7CA1C1DBB787D1F065745ACA6F72120532556AE9",
+    "preprocessor_version": "paysim-stateless-v1",
+    "split_ranges": {
+      "stress": {
+        "end": 743,
+        "name": "stress",
+        "start": 719
+      },
+      "test": {
+        "end": 718,
+        "name": "test",
+        "start": 378
+      },
+      "train": {
+        "end": 323,
+        "name": "train",
+        "start": 1
+      },
+      "validation": {
+        "end": 377,
+        "name": "validation",
+        "start": 324
+      }
+    },
+    "temporal_split_sha256": "64C2545A1B570FC0AF598098AD6E049D392F30A4AD622DE2F82ED161E483B420",
+    "temporal_split_version": "paysim-temporal-split-v1"
+  },
+  "dataset": {
+    "file": "PS_20174392719_1491204439457_log.csv",
+    "sha256": "16910F90577B0D981BF8FF289714510BB89BC71BFF7D3F220F024E287E4EEA6B"
+  },
+  "environment": {
+    "numpy": "2.5.2",
+    "pandas": "2.3.3",
+    "python": "3.13.1",
+    "scikit_learn": "1.9.0"
+  },
+  "metrics": {
+    "stress": {
+      "alert_rate": 0.9527027027027027,
+      "fraud": 296,
+      "rows": 296,
+      "score_max": 0.9945903138188533,
+      "score_mean": 0.8335475407643236,
+      "score_median": 0.8986206812376463,
+      "score_min": 0.09485009489896172,
+      "use": "artifact_stress_test_only"
+    },
+    "test": {
+      "alert_rate": 0.29410705763160316,
+      "amount_weighted_recall": 0.9768044996500034,
+      "ap_lift_over_prevalence": 28.424301198302693,
+      "average_precision_pr_auc": 0.11049042402150218,
+      "confusion_matrix": {
+        "false_negative": 377,
+        "false_positive": 277667,
+        "true_negative": 674067,
+        "true_positive": 3337
+      },
+      "f1": 0.023440737852893037,
+      "fraud": 3714,
+      "precision": 0.01187527579678581,
+      "prevalence": 0.0038871817199889478,
+      "recall": 0.8984921917070544,
+      "roc_auc": 0.907123614200367,
+      "rows": 955448,
+      "threshold": 0.45112454401433666
+    },
+    "test_top_rate": {
+      "actual_top_rate": 0.005000795438370272,
+      "precision": 0.1406446211804102,
+      "recall": 0.18093699515347333,
+      "requested_top_rate": 0.005,
+      "selected_rows": 4778
+    },
+    "validation": {
+      "alert_rate": 0.16003472954736037,
+      "amount_weighted_recall": 0.9300294161471477,
+      "ap_lift_over_prevalence": 107.86349613618873,
+      "average_precision_pr_auc": 0.06403504953017122,
+      "confusion_matrix": {
+        "false_negative": 111,
+        "false_positive": 150510,
+        "true_negative": 792219,
+        "true_positive": 449
+      },
+      "f1": 0.005926649463103637,
+      "fraud": 560,
+      "precision": 0.002974317529925344,
+      "prevalence": 0.00059366747624535,
+      "recall": 0.8017857142857143,
+      "roc_auc": 0.9115565649604197,
+      "rows": 943289,
+      "threshold": 0.45112454401433666
+    },
+    "validation_top_rate": {
+      "actual_top_rate": 0.005000588366873779,
+      "precision": 0.028195887216451134,
+      "recall": 0.2375,
+      "requested_top_rate": 0.005,
+      "selected_rows": 4717
+    }
+  },
+  "model": {
+    "classes": [
+      0,
+      1
+    ],
+    "coefficients": [
+      0.5019067525863647,
+      0.6204676032066345,
+      0.7103768587112427,
+      0.23906689882278442,
+      -0.2886887490749359,
+      -10.963428497314453,
+      -0.42635378241539,
+      -7.456275463104248,
+      -10.614222526550293,
+      0.9078459739685059
+    ],
+    "feature_names": [
+      "amount_log1p",
+      "hour_sin",
+      "hour_cos",
+      "weekday_sin",
+      "weekday_cos",
+      "type_CASH_IN",
+      "type_CASH_OUT",
+      "type_DEBIT",
+      "type_PAYMENT",
+      "type_TRANSFER"
+    ],
+    "intercept": 0.0,
+    "model_type": "binary_logistic_regression",
+    "threshold": 0.45112454401433666,
+    "version": "paysim-logistic-baseline-v1"
+  },
+  "threshold_selection": {
+    "source": "validation_only",
+    "target_recall": 0.8,
+    "test_access": "after_threshold_locked",
+    "validation_precision": 0.002974317529925344,
+    "validation_recall": 0.8017857142857143,
+    "value": 0.45112454401433666
+  },
+  "training": {
+    "c": 1.0,
+    "class_weight_source": "train_only_balanced",
+    "class_weights": {
+      "0": 0.500408413199807,
+      "1": 612.6251715618995
+    },
+    "converged": true,
+    "estimator": "sklearn.linear_model.LogisticRegression",
+    "fit_intercept": false,
+    "fraud": 3643,
+    "iterations": 10,
+    "l1_ratio": 0.0,
+    "max_iter": 100,
+    "regularization": "l2",
+    "rows": 4463587,
+    "seed": 42,
+    "solver": "newton-cholesky",
+    "tol": 1e-05
+  },
+  "version": "paysim-logistic-baseline-v1"
+}

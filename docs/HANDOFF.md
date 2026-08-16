@@ -11,6 +11,7 @@
 - Đã chốt phân công: Hảo làm AI/Data; Thái làm Web/System.
 - Hảo đã hoàn thành `ML-01` trên branch `feat/ml-01-paysim-eda`: loader, schema guard, data dictionary, báo cáo EDA và 6 biểu đồ.
 - Hảo đã hoàn thành `ML-02` trên branch `feat/ml-02-temporal-preprocessing`: temporal split, feature contract và fitted preprocessing v1.
+- Hảo đã hoàn thành `ML-03` trên branch `feat/ml-03-logistic-baseline`: Logistic Regression baseline, model JSON portable, báo cáo và biểu đồ.
 - PaySim local đã xác minh: 6.362.620 dòng, 8.213 fraud (0,1291%), 0 ô thiếu và 0 dòng trùng.
 - Artifact cần xử lý ở ML-02: step 719–743 chỉ chứa 296 fraud vì luồng legitimate kết thúc ở step 718; riêng ngày 31 (step 721–743) có 272/272 fraud. Không dùng phần đuôi này một cách ngây thơ khi chốt temporal split.
 - Quyết định ML-02: train step 1–323, validation 324–377, test 378–718; giữ 719–743 thành stress/artifact slice riêng và không bao giờ cắt đôi các giao dịch cùng một step.
@@ -22,7 +23,7 @@
 1. `NgocThai-source` chấp nhận lời mời collaborator trên GitHub.
 2. Thành viên còn lại clone repository và mở đúng thư mục đó trong Codex.
 3. Xác nhận máy thứ hai pull và push được trên một branch thử nghiệm.
-4. Hảo mở `ML-03`: Logistic Regression baseline dùng manifest và fitted preprocessor v1; không random split hoặc fit lại preprocessing trên validation/test.
+4. Hảo mở `ML-04`: LightGBM model v1 dùng cùng split/preprocessor để so sánh công bằng với baseline.
 
 ## Việc AI đã hoàn thành
 
@@ -34,6 +35,8 @@
 6. Chạy 23 test schema/loader/feature guard và EDA smoke test thành công.
 7. Hoàn thành ML-02 với split gần 70/15/15 theo số dòng, giữ nguyên thứ tự thời gian và không cắt đôi `step`.
 8. Tạo `temporal_split_v1.json`, `preprocessor_v1.json`, báo cáo prevalence và chạy 43 test thành công.
+9. Huấn luyện Logistic Regression trên đủ 4.463.587 dòng train; khóa ngưỡng bằng validation trước khi đánh giá test.
+10. Xuất model JSON portable và báo cáo ML-03; PR-AUC validation/test 0,0640/0,1105, tổng 54 test đạt.
 
 ### 2026-08-16 — Hảo — `feat/ml-01-paysim-eda`
 
@@ -52,6 +55,16 @@
 - Việc chưa xong: chưa huấn luyện Logistic Regression baseline.
 - Blocker: không có.
 - Người tiếp theo nên làm: Hảo mở ML-03; Thái tiếp tục SETUP-01/04/05 khi rảnh.
+
+### 2026-08-16 — Hảo — `feat/ml-03-logistic-baseline`
+
+- Đã làm: train/evaluate Logistic Regression baseline trên temporal split v1; tạo portable NumPy scorer, model artifact, báo cáo và hai biểu đồ.
+- File/contract đã thay đổi: dependency scikit-learn, DEC-007, `logistic_baseline_v1.json`, script train và metric contract.
+- Kiểm thử đã chạy: `54 passed`; full training hội tụ sau 10 iteration trên 4.463.587 dòng train.
+- Kết quả: validation AP 0,064035; test AP 0,110490. Ngưỡng recall 80% chỉ đạt precision validation 0,2974% với alert rate 16,00%, nên không dùng baseline làm threshold web.
+- Việc chưa xong: chưa huấn luyện LightGBM và chưa chốt risk score/threshold vận hành cuối.
+- Blocker: không có.
+- Người tiếp theo nên làm: Hảo mở ML-04; Thái có thể dùng feature order/model JSON làm dữ liệu tham khảo nhưng chưa tích hợp threshold này vào API.
 
 ## Mẫu bàn giao sau mỗi phiên
 

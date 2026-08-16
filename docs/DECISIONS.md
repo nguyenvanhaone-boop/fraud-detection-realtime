@@ -46,6 +46,14 @@ Các quyết định đã chấp nhận không được thay đổi âm thầm. 
 - **Lý do:** Chia 70/15/15 theo số lượng step làm train chiếm hơn 95% số dòng. Phần đuôi 719–743 chỉ có 296 fraud và không có legitimate, nên không phải holdout vận hành hợp lệ.
 - **Ảnh hưởng:** ML-03 trở đi phải đọc `ml/config/temporal_split_v1.json`, giữ prevalence gốc của validation/test, không random split và không fit preprocessing ngoài train.
 
+## DEC-007 — Logistic Regression baseline v1
+
+- **Ngày:** 2026-08-16
+- **Trạng thái:** Accepted
+- **Quyết định:** Baseline dùng scikit-learn `LogisticRegression` với solver `newton-cholesky`, L2 và class weight tính riêng từ train. `fit_intercept=False` vì preprocessor giữ đủ 5 cột one-hot loại giao dịch; mỗi category có hệ số nền riêng và không tạo cột intercept phụ thuộc tuyến tính. Model được xuất thành JSON nhỏ gồm hệ số, intercept bằng 0, feature contract và metadata để scoring bằng NumPy mà không cần pickle. Ngưỡng baseline tạm thời được chọn trên validation theo recall tối thiểu 80% rồi áp dụng nguyên trạng cho test.
+- **Lý do:** Train có 4,46 triệu dòng nhưng chỉ 10 feature; solver này phù hợp trường hợp số mẫu lớn hơn nhiều số feature và chạy được trên máy 16 GB. JSON nhỏ dễ kiểm tra, version hóa và tích hợp worker hơn artifact nhị phân.
+- **Ảnh hưởng:** Score của model có class weight dùng để xếp hạng rủi ro, chưa được tuyên bố là xác suất đã hiệu chỉnh. `ML-05` sẽ chốt risk score và ngưỡng vận hành cuối; mọi đánh giá ML-03 vẫn dùng split/preprocessor v1 và không tune trên test/stress.
+
 ## Mẫu quyết định mới
 
 ```md
