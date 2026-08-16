@@ -1,0 +1,135 @@
+{
+  "dataset": {
+    "detected_last_step_with_legitimate": 718,
+    "file": "PS_20174392719_1491204439457_log.csv",
+    "max_step": 743,
+    "normal_end_step": 718,
+    "sha256": "16910F90577B0D981BF8FF289714510BB89BC71BFF7D3F220F024E287E4EEA6B",
+    "total_rows": 6362620
+  },
+  "plan": {
+    "method": "closest_cumulative_rows_without_splitting_step",
+    "ranges": {
+      "stress": {
+        "end": 743,
+        "name": "stress",
+        "start": 719
+      },
+      "test": {
+        "end": 718,
+        "name": "test",
+        "start": 378
+      },
+      "train": {
+        "end": 323,
+        "name": "train",
+        "start": 1
+      },
+      "validation": {
+        "end": 377,
+        "name": "validation",
+        "start": 324
+      }
+    },
+    "target_ratios": {
+      "test": 0.15,
+      "train": 0.7,
+      "validation": 0.15
+    },
+    "version": 1
+  },
+  "policy": {
+    "never_split_within_step": true,
+    "primary_use": [
+      "train",
+      "validation",
+      "test"
+    ],
+    "stress_use": "artifact_stress_test_only",
+    "threshold_selection": "validation_only"
+  },
+  "preprocessor_file": "preprocessor_v1.json",
+  "splits": {
+    "stress": {
+      "fraud": 296,
+      "fraud_rate": 1.0,
+      "row_ratio_of_primary": null,
+      "rows": 296,
+      "type_fraud": {
+        "CASH_IN": 0,
+        "CASH_OUT": 148,
+        "DEBIT": 0,
+        "PAYMENT": 0,
+        "TRANSFER": 148
+      },
+      "type_rows": {
+        "CASH_IN": 0,
+        "CASH_OUT": 148,
+        "DEBIT": 0,
+        "PAYMENT": 0,
+        "TRANSFER": 148
+      }
+    },
+    "test": {
+      "fraud": 3714,
+      "fraud_rate": 0.0038871817199889478,
+      "row_ratio_of_primary": 0.15017279849312923,
+      "rows": 955448,
+      "type_fraud": {
+        "CASH_IN": 0,
+        "CASH_OUT": 1857,
+        "DEBIT": 0,
+        "PAYMENT": 0,
+        "TRANSFER": 1857
+      },
+      "type_rows": {
+        "CASH_IN": 211963,
+        "CASH_OUT": 324737,
+        "DEBIT": 6765,
+        "PAYMENT": 328939,
+        "TRANSFER": 83044
+      }
+    },
+    "train": {
+      "fraud": 3643,
+      "fraud_rate": 0.0008161597387930379,
+      "row_ratio_of_primary": 0.7015654971359522,
+      "rows": 4463587,
+      "type_fraud": {
+        "CASH_IN": 0,
+        "CASH_OUT": 1831,
+        "DEBIT": 0,
+        "PAYMENT": 0,
+        "TRANSFER": 1812
+      },
+      "type_rows": {
+        "CASH_IN": 977376,
+        "CASH_OUT": 1582647,
+        "DEBIT": 27764,
+        "PAYMENT": 1506552,
+        "TRANSFER": 369248
+      }
+    },
+    "validation": {
+      "fraud": 560,
+      "fraud_rate": 0.00059366747624535,
+      "row_ratio_of_primary": 0.14826170437091854,
+      "rows": 943289,
+      "type_fraud": {
+        "CASH_IN": 0,
+        "CASH_OUT": 280,
+        "DEBIT": 0,
+        "PAYMENT": 0,
+        "TRANSFER": 280
+      },
+      "type_rows": {
+        "CASH_IN": 209945,
+        "CASH_OUT": 329968,
+        "DEBIT": 6903,
+        "PAYMENT": 316004,
+        "TRANSFER": 80469
+      }
+    }
+  },
+  "version": "paysim-temporal-split-v1"
+}

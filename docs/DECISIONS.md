@@ -38,6 +38,14 @@ Các quyết định đã chấp nhận không được thay đổi âm thầm. 
 - **Lý do:** `newbalance*` là hậu giao dịch; dataset ghi rõ giao dịch fraud bị hủy nên các trường balance có thể chứa artifact của simulator. ID chỉ được dùng để tính rolling feature trước thời điểm hiện tại.
 - **Ảnh hưởng:** Loader vẫn giữ đủ 11 cột cho EDA, nhưng feature guard sẽ chặn các raw field không an toàn khỏi pipeline model realtime.
 
+## DEC-006 — Temporal split v1 và stress slice
+
+- **Ngày:** 2026-08-16
+- **Trạng thái:** Accepted
+- **Quyết định:** Chọn ranh giới theo số dòng tích lũy gần 70/15/15 nhưng không cắt đôi cùng một `step`: train 1–323, validation 324–377, test 378–718. Step 719–743 là stress/artifact slice riêng, không dùng chọn model, threshold hoặc headline metric. Preprocessing chỉ fit trên train.
+- **Lý do:** Chia 70/15/15 theo số lượng step làm train chiếm hơn 95% số dòng. Phần đuôi 719–743 chỉ có 296 fraud và không có legitimate, nên không phải holdout vận hành hợp lệ.
+- **Ảnh hưởng:** ML-03 trở đi phải đọc `ml/config/temporal_split_v1.json`, giữ prevalence gốc của validation/test, không random split và không fit preprocessing ngoài train.
+
 ## Mẫu quyết định mới
 
 ```md

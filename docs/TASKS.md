@@ -17,7 +17,7 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 | ID | Công việc | Owner | Trạng thái |
 |---|---|---|---|
 | ML-01 | EDA PaySim và data dictionary | Hảo | DONE |
-| ML-02 | Temporal split và preprocessing pipeline | Hảo | TODO |
+| ML-02 | Temporal split và preprocessing pipeline | Hảo | DONE |
 | ML-03 | Logistic Regression baseline | Hảo | TODO |
 | ML-04 | LightGBM model v1 | Hảo | TODO |
 | ML-05 | Threshold và reason codes | Hảo | TODO |
@@ -43,6 +43,16 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 - **Hoàn thành khi:** đã mô tả schema, tỷ lệ fraud, phân bố theo thời gian/loại giao dịch/số tiền và danh sách feature hợp lệ tại thời điểm scoring.
 - **Kết quả:** 6.362.620 dòng; 8.213 fraud (0,1291%); 0 ô thiếu; 0 dòng trùng; báo cáo và 6 biểu đồ đã tạo tái lập được.
 - **Kiểm thử:** 23/23 test schema/loader/feature guard và EDA smoke test đạt.
+
+## Task vừa hoàn thành — ML-02
+
+- **Owner:** Hảo
+- **Branch:** `feat/ml-02-temporal-preprocessing`
+- **Mục tiêu:** tạo split theo thời gian không cắt đôi `step`, giữ phần đuôi all-fraud thành stress slice và fit preprocessing chỉ bằng train.
+- **Kết quả:** train step 1–323 (4.463.587 dòng), validation 324–377 (943.289), test 378–718 (955.448); stress 719–743 (296/296 fraud) được tách riêng.
+- **Đầu ra:** split manifest, feature contract, fitted preprocessing JSON và báo cáo prevalence từng split.
+- **Kiểm thử:** 43 test đạt, gồm chống leakage, train-only fit, chunk invariance, parity batch/single/save-load và từ chối artifact sai contract.
+- **Task tiếp theo:** `ML-03` — Logistic Regression baseline dùng đúng manifest và preprocessor v1.
 
 ## Quy tắc cập nhật
 

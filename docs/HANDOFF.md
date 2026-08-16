@@ -10,9 +10,10 @@
 - Đã gửi lời mời collaborator cho `NgocThai-source`; GitHub đang hiển thị `Pending Invite`.
 - Đã chốt phân công: Hảo làm AI/Data; Thái làm Web/System.
 - Hảo đã hoàn thành `ML-01` trên branch `feat/ml-01-paysim-eda`: loader, schema guard, data dictionary, báo cáo EDA và 6 biểu đồ.
+- Hảo đã hoàn thành `ML-02` trên branch `feat/ml-02-temporal-preprocessing`: temporal split, feature contract và fitted preprocessing v1.
 - PaySim local đã xác minh: 6.362.620 dòng, 8.213 fraud (0,1291%), 0 ô thiếu và 0 dòng trùng.
 - Artifact cần xử lý ở ML-02: step 719–743 chỉ chứa 296 fraud vì luồng legitimate kết thúc ở step 718; riêng ngày 31 (step 721–743) có 272/272 fraud. Không dùng phần đuôi này một cách ngây thơ khi chốt temporal split.
-- Đề xuất cho ML-02: dùng step ≤718 cho train/validation/test chính, giữ 719–743 thành stress/artifact slice riêng; không bao giờ cắt đôi các giao dịch cùng một step và phải báo prevalence từng tập.
+- Quyết định ML-02: train step 1–323, validation 324–377, test 378–718; giữ 719–743 thành stress/artifact slice riêng và không bao giờ cắt đôi các giao dịch cùng một step.
 - File CSV/ZIP nằm trong `data/raw/` và được Git ignore; không được push lên GitHub.
 - Project web hiện là starter; chưa triển khai giao diện Fraud Detection.
 
@@ -21,7 +22,7 @@
 1. `NgocThai-source` chấp nhận lời mời collaborator trên GitHub.
 2. Thành viên còn lại clone repository và mở đúng thư mục đó trong Codex.
 3. Xác nhận máy thứ hai pull và push được trên một branch thử nghiệm.
-4. Hảo bắt đầu `ML-02`: temporal split và preprocessing pipeline sau khi merge/review ML-01.
+4. Hảo mở `ML-03`: Logistic Regression baseline dùng manifest và fitted preprocessor v1; không random split hoặc fit lại preprocessing trên validation/test.
 
 ## Việc AI đã hoàn thành
 
@@ -31,6 +32,8 @@
 4. Chốt feature policy chống leakage trong `DEC-005`.
 5. Tạo báo cáo tái lập được tại `ml/reports/eda_summary.md`.
 6. Chạy 23 test schema/loader/feature guard và EDA smoke test thành công.
+7. Hoàn thành ML-02 với split gần 70/15/15 theo số dòng, giữ nguyên thứ tự thời gian và không cắt đôi `step`.
+8. Tạo `temporal_split_v1.json`, `preprocessor_v1.json`, báo cáo prevalence và chạy 43 test thành công.
 
 ### 2026-08-16 — Hảo — `feat/ml-01-paysim-eda`
 
@@ -40,6 +43,15 @@
 - Việc chưa xong: chưa làm temporal split/model.
 - Blocker: không có.
 - Người tiếp theo nên làm: Hảo mở ML-02; Thái review feature availability khi bắt đầu API schema.
+
+### 2026-08-16 — Hảo — `feat/ml-02-temporal-preprocessing`
+
+- Đã làm: hoàn thành temporal split và stateless preprocessing v1 trên toàn bộ PaySim.
+- File/contract đã thay đổi: `ml/config/temporal_split_v1.json`, `ml/config/preprocessor_v1.json`, feature contract và DEC-006.
+- Kiểm thử đã chạy: `43 passed`; pipeline full-data xác nhận train/validation/test/stress lần lượt 4.463.587 / 943.289 / 955.448 / 296 dòng.
+- Việc chưa xong: chưa huấn luyện Logistic Regression baseline.
+- Blocker: không có.
+- Người tiếp theo nên làm: Hảo mở ML-03; Thái tiếp tục SETUP-01/04/05 khi rảnh.
 
 ## Mẫu bàn giao sau mỗi phiên
 

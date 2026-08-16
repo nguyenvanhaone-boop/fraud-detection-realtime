@@ -1,0 +1,45 @@
+{
+  "version": "paysim-stateless-v1",
+  "fitted_on": "train_only",
+  "fitted_row_count": 4463587,
+  "numeric_features": [
+    "amount_log1p",
+    "hour_sin",
+    "hour_cos",
+    "weekday_sin",
+    "weekday_cos"
+  ],
+  "numeric_mean": [
+    10.821613369551539,
+    -0.32680249554744023,
+    -0.4218657750059095,
+    -0.029622854417371024,
+    0.19519807286873195
+  ],
+  "numeric_scale": [
+    1.8229281143378078,
+    0.6419604857854522,
+    0.5505598345981435,
+    0.6998910640276548,
+    0.6864202046405231
+  ],
+  "type_categories": [
+    "CASH_IN",
+    "CASH_OUT",
+    "DEBIT",
+    "PAYMENT",
+    "TRANSFER"
+  ],
+  "output_features": [
+    "amount_log1p",
+    "hour_sin",
+    "hour_cos",
+    "weekday_sin",
+    "weekday_cos",
+    "type_CASH_IN",
+    "type_CASH_OUT",
+    "type_DEBIT",
+    "type_PAYMENT",
+    "type_TRANSFER"
+  ]
+}

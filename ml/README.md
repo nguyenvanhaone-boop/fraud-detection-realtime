@@ -1,6 +1,6 @@
 # AI/Data workspace
 
-Phần này do Hảo phụ trách. Mục tiêu đầu tiên là hoàn thành `ML-01`: EDA PaySim và data dictionary mà không gây data leakage.
+Phần này do Hảo phụ trách. `ML-01` đã hoàn thành EDA; `ML-02` đã khóa temporal split và preprocessing chống leakage.
 
 ## Cấu trúc
 
@@ -23,6 +23,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r ml\requirements.txt
 .\.venv\Scripts\python.exe -m pytest ml\tests -q
 .\.venv\Scripts\python.exe ml\scripts\run_eda.py
+.\.venv\Scripts\python.exe ml\scripts\prepare_ml02.py
 ```
 
-Kết quả nằm tại `ml/reports/eda_summary.md`, `ml/reports/data_dictionary.md` và `ml/reports/figures/`.
+Kết quả nằm tại:
+
+- `ml/reports/eda_summary.md` và `ml/reports/data_dictionary.md`.
+- `ml/reports/ml02_temporal_preprocessing.md`.
+- `ml/config/temporal_split_v1.json` và `ml/config/preprocessor_v1.json`.
+
+ML-02 chỉ dùng stateless feature có thể tạo giống nhau offline/online. Rolling behavioral feature sẽ được thêm cùng scoring worker, với state chỉ chứa giao dịch quá khứ.
