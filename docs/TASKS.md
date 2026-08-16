@@ -16,7 +16,7 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 
 | ID | Công việc | Owner | Trạng thái |
 |---|---|---|---|
-| ML-01 | EDA PaySim và data dictionary | Hảo | DOING |
+| ML-01 | EDA PaySim và data dictionary | Hảo | DONE |
 | ML-02 | Temporal split và preprocessing pipeline | Hảo | TODO |
 | ML-03 | Logistic Regression baseline | Hảo | TODO |
 | ML-04 | LightGBM model v1 | Hảo | TODO |
@@ -34,13 +34,15 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 | QA-02 | Model evaluation và latency test | Hảo | TODO |
 | DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Cả hai | TODO |
 
-## Task đang làm — ML-01
+## Task vừa hoàn thành — ML-01
 
 - **Owner:** Hảo
 - **Branch:** `feat/ml-01-paysim-eda`
 - **Đầu ra:** data dictionary, báo cáo EDA tái lập được và kiểm tra feature leakage.
 - **Không commit:** file PaySim CSV, dữ liệu đã xử lý và model artifact lớn.
 - **Hoàn thành khi:** đã mô tả schema, tỷ lệ fraud, phân bố theo thời gian/loại giao dịch/số tiền và danh sách feature hợp lệ tại thời điểm scoring.
+- **Kết quả:** 6.362.620 dòng; 8.213 fraud (0,1291%); 0 ô thiếu; 0 dòng trùng; báo cáo và 6 biểu đồ đã tạo tái lập được.
+- **Kiểm thử:** 23/23 test schema/loader/feature guard và EDA smoke test đạt.
 
 ## Quy tắc cập nhật
 

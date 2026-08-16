@@ -30,6 +30,14 @@ Các quyết định đã chấp nhận không được thay đổi âm thầm. 
 - **Quyết định:** FastAPI + WebSocket + PostgreSQL; Redis Streams được thêm sau khi bản end-to-end đơn giản chạy ổn định.
 - **Lý do:** Giữ được yếu tố realtime mà không tạo quá nhiều microservice ở MVP.
 
+## DEC-005 — Feature policy cho model PaySim v1
+
+- **Ngày:** 2026-08-16
+- **Trạng thái:** Accepted
+- **Quyết định:** Model chính chỉ dùng trường có tại thời điểm quyết định: thời gian từ `step`, `type`, `amount` và đặc trưng hành vi được tính từ quá khứ. Không dùng trực tiếp nhãn, `isFlaggedFraud`, mã tài khoản raw hoặc bốn trường balance của PaySim.
+- **Lý do:** `newbalance*` là hậu giao dịch; dataset ghi rõ giao dịch fraud bị hủy nên các trường balance có thể chứa artifact của simulator. ID chỉ được dùng để tính rolling feature trước thời điểm hiện tại.
+- **Ảnh hưởng:** Loader vẫn giữ đủ 11 cột cho EDA, nhưng feature guard sẽ chặn các raw field không an toàn khỏi pipeline model realtime.
+
 ## Mẫu quyết định mới
 
 ```md

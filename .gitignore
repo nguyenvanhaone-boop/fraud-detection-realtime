@@ -46,8 +46,6 @@ yarn-error.log*
 !/data/processed/.gitkeep
 /ml/artifacts/*
 !/ml/artifacts/.gitkeep
-/ml/reports/figures/*
-!/ml/reports/figures/.gitkeep
 *.joblib
 *.pkl
 *.parquet
