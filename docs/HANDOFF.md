@@ -4,17 +4,17 @@
 
 - Project đã có kế hoạch 8 tuần tại `KE_HOACH_DU_AN_FRAUD_DETECTION.md`.
 - Đã thêm context dùng chung cho Codex: `AGENTS.md` và bộ tài liệu trong `docs/`.
-- Git repository local đã được khởi tạo nhưng chưa gắn remote chung.
-- Chưa có commit đầu tiên.
+- Repository private đã được tạo tại `https://github.com/nguyenvanhaone-boop/fraud-detection-realtime`.
+- Local repository đã gắn remote `origin`; branch `main` đang theo dõi `origin/main`.
+- Commit khởi tạo đã được push thành công.
 - Project web hiện là starter; chưa triển khai giao diện Fraud Detection.
 
 ## Việc tiếp theo
 
-1. Tạo hoặc cung cấp URL repository GitHub private.
-2. Gắn remote `origin`, tạo commit đầu tiên và push branch `main`.
-3. Mời thành viên còn lại làm collaborator.
-4. Thành viên còn lại clone repository và mở đúng thư mục đó trong Codex.
-5. Thay `Thành viên A/B` bằng tên thật trong tài liệu.
+1. Mời thành viên còn lại làm collaborator.
+2. Thành viên còn lại clone repository và mở đúng thư mục đó trong Codex.
+3. Xác nhận máy thứ hai pull và push được trên một branch thử nghiệm.
+4. Thay `Thành viên A/B` bằng tên thật trong tài liệu.
 
 ## Mẫu bàn giao sau mỗi phiên
 
