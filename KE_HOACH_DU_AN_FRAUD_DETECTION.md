@@ -73,6 +73,9 @@ Nếu máy yếu hoặc tiến độ chậm, có thể cho simulator và scoring
 
 ### 6. Phân công cố định
 
+- **Thành viên A:** Nguyễn Văn Hảo (`nguyenvanhaone-boop`) — AI/Data.
+- **Thành viên B:** Nguyễn Ngọc Thái (`NgocThai-source`) — Web/System.
+
 | Vai trò | Thành viên A | Thành viên B |
 |---|---|---|
 | Trách nhiệm chính | Dữ liệu, AI, feature engineering, scoring worker | Backend API, cơ sở dữ liệu, frontend dashboard |

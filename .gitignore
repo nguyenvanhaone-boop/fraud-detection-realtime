@@ -38,3 +38,22 @@ yarn-error.log*
 /.wrangler/
 /outputs/
 /work/
+
+# local ML datasets and generated artifacts
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/ml/artifacts/*
+!/ml/artifacts/.gitkeep
+/ml/reports/figures/*
+!/ml/reports/figures/.gitkeep
+*.joblib
+*.pkl
+*.parquet
+
+# Python local environment and caches
+/.venv/
+**/__pycache__/
+*.py[cod]
+/.pytest_cache/

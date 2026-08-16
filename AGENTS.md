@@ -26,10 +26,10 @@ Xây dựng web dashboard phát hiện giao dịch gian lận gần thời gian 
 - Không thêm tính năng P1/P2 khi chức năng P0 trong `docs/TASKS.md` chưa ổn định.
 - Không thay đổi API contract, schema hoặc threshold mà không ghi quyết định vào `docs/DECISIONS.md`.
 
-## Phân công mặc định
+## Phân công hiện tại
 
-- Thành viên A: `ml/`, `simulator/`, scoring worker và đánh giá mô hình.
-- Thành viên B: `backend/`, giao diện web, database và API/WebSocket.
+- Nguyễn Văn Hảo (`nguyenvanhaone-boop`) — AI/Data: `ml/`, `simulator/`, scoring worker và đánh giá mô hình.
+- Nguyễn Ngọc Thái (`NgocThai-source`) — Web/System: `backend/`, giao diện web, database và API/WebSocket.
 - Thay đổi liên quan cả hai phần phải cập nhật contract và được người còn lại review.
 
 ## Quy tắc kỹ thuật

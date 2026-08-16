@@ -8,31 +8,39 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 |---|---|---|---|---|
 | SETUP-01 | Tạo repository chung và mời thành viên còn lại | Cả hai | DOING | Đã gửi lời mời `NgocThai-source`; chờ chấp nhận và xác nhận máy hai clone/pull/push được |
 | SETUP-02 | Chuẩn hóa context cho Codex trong repository | Cả hai | DONE | Có `AGENTS.md` và bộ tài liệu trong `docs/` |
-| SETUP-03 | Chốt tên hai thành viên và trách nhiệm | Cả hai | TODO | Cập nhật owner A/B bằng tên thật |
+| SETUP-03 | Chốt tên hai thành viên và trách nhiệm | Cả hai | DONE | Hảo phụ trách AI/Data; Thái phụ trách Web/System |
 | SETUP-04 | Chốt API transaction schema v1 | Cả hai | TODO | Có request/response mẫu được review |
-| SETUP-05 | Chạy project hiện tại và xác nhận môi trường | B | TODO | Có hướng dẫn chạy tái lập được |
+| SETUP-05 | Chạy project hiện tại và xác nhận môi trường | Thái | TODO | Có hướng dẫn chạy tái lập được |
 
 ## P0 – MVP
 
 | ID | Công việc | Owner | Trạng thái |
 |---|---|---|---|
-| ML-01 | EDA PaySim và data dictionary | A | TODO |
-| ML-02 | Temporal split và preprocessing pipeline | A | TODO |
-| ML-03 | Logistic Regression baseline | A | TODO |
-| ML-04 | LightGBM model v1 | A | TODO |
-| ML-05 | Threshold và reason codes | A | TODO |
-| SIM-01 | Transaction simulator | A | TODO |
-| API-01 | Transaction ingestion API | B | TODO |
-| API-02 | Alert và feedback API | B | TODO |
-| DB-01 | Schema và migration | B | TODO |
-| RT-01 | Scoring worker | A | TODO |
-| RT-02 | WebSocket event stream | B | TODO |
-| WEB-01 | Dashboard KPI và biểu đồ | B | TODO |
-| WEB-02 | Bảng giao dịch và bộ lọc | B | TODO |
-| WEB-03 | Chi tiết cảnh báo và analyst workflow | B | TODO |
+| ML-01 | EDA PaySim và data dictionary | Hảo | DOING |
+| ML-02 | Temporal split và preprocessing pipeline | Hảo | TODO |
+| ML-03 | Logistic Regression baseline | Hảo | TODO |
+| ML-04 | LightGBM model v1 | Hảo | TODO |
+| ML-05 | Threshold và reason codes | Hảo | TODO |
+| SIM-01 | Transaction simulator | Hảo | TODO |
+| API-01 | Transaction ingestion API | Thái | TODO |
+| API-02 | Alert và feedback API | Thái | TODO |
+| DB-01 | Schema và migration | Thái | TODO |
+| RT-01 | Scoring worker | Hảo | TODO |
+| RT-02 | WebSocket event stream | Thái | TODO |
+| WEB-01 | Dashboard KPI và biểu đồ | Thái | TODO |
+| WEB-02 | Bảng giao dịch và bộ lọc | Thái | TODO |
+| WEB-03 | Chi tiết cảnh báo và analyst workflow | Thái | TODO |
 | QA-01 | End-to-end test | Cả hai | TODO |
-| QA-02 | Model evaluation và latency test | A | TODO |
+| QA-02 | Model evaluation và latency test | Hảo | TODO |
 | DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Cả hai | TODO |
+
+## Task đang làm — ML-01
+
+- **Owner:** Hảo
+- **Branch:** `feat/ml-01-paysim-eda`
+- **Đầu ra:** data dictionary, báo cáo EDA tái lập được và kiểm tra feature leakage.
+- **Không commit:** file PaySim CSV, dữ liệu đã xử lý và model artifact lớn.
+- **Hoàn thành khi:** đã mô tả schema, tỷ lệ fraud, phân bố theo thời gian/loại giao dịch/số tiền và danh sách feature hợp lệ tại thời điểm scoring.
 
 ## Quy tắc cập nhật
 
