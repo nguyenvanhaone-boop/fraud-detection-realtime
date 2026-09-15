@@ -7,8 +7,8 @@
 - Repository private đã được tạo tại `https://github.com/nguyenvanhaone-boop/fraud-detection-realtime`.
 - Local repository đã gắn remote `origin`; branch `main` đang theo dõi `origin/main`.
 - Commit khởi tạo đã được push thành công.
-- Đã gửi lời mời collaborator cho `NgocThai-source`; GitHub đang hiển thị `Pending Invite`.
-- Đã chốt phân công: Hảo làm AI/Data; Thái làm Web/System.
+- Đã gửi lời mời collaborator cho `thành viên cũ`; GitHub đang hiển thị `Pending Invite`.
+- Đã chốt phân công: Hảo làm AI/Data; thành viên cũ làm Web/System.
 - Hảo đã hoàn thành `ML-01` trên branch `feat/ml-01-paysim-eda`: loader, schema guard, data dictionary, báo cáo EDA và 6 biểu đồ.
 - Hảo đã hoàn thành `ML-02` trên branch `feat/ml-02-temporal-preprocessing`: temporal split, feature contract và fitted preprocessing v1.
 - Hảo đã hoàn thành `ML-03` trên branch `feat/ml-03-logistic-baseline`: Logistic Regression baseline, model JSON portable, báo cáo và biểu đồ.
@@ -20,7 +20,7 @@
 
 ## Việc tiếp theo
 
-1. `NgocThai-source` chấp nhận lời mời collaborator trên GitHub.
+1. `thành viên cũ` chấp nhận lời mời collaborator trên GitHub.
 2. Thành viên còn lại clone repository và mở đúng thư mục đó trong Codex.
 3. Xác nhận máy thứ hai pull và push được trên một branch thử nghiệm.
 4. Hảo mở `ML-04`: LightGBM model v1 dùng cùng split/preprocessor để so sánh công bằng với baseline.
@@ -45,7 +45,7 @@
 - Kiểm thử đã chạy: `23 passed`; full EDA trên 6.362.620 dòng.
 - Việc chưa xong: chưa làm temporal split/model.
 - Blocker: không có.
-- Người tiếp theo nên làm: Hảo mở ML-02; Thái review feature availability khi bắt đầu API schema.
+- Người tiếp theo nên làm: Hảo mở ML-02; thành viên cũ review feature availability khi bắt đầu API schema.
 
 ### 2026-08-16 — Hảo — `feat/ml-02-temporal-preprocessing`
 
@@ -54,7 +54,7 @@
 - Kiểm thử đã chạy: `43 passed`; pipeline full-data xác nhận train/validation/test/stress lần lượt 4.463.587 / 943.289 / 955.448 / 296 dòng.
 - Việc chưa xong: chưa huấn luyện Logistic Regression baseline.
 - Blocker: không có.
-- Người tiếp theo nên làm: Hảo mở ML-03; Thái tiếp tục SETUP-01/04/05 khi rảnh.
+- Người tiếp theo nên làm: Hảo mở ML-03; thành viên cũ tiếp tục SETUP-01/04/05 khi rảnh.
 
 ### 2026-08-16 — Hảo — `feat/ml-03-logistic-baseline`
 
@@ -64,7 +64,7 @@
 - Kết quả: validation AP 0,064035; test AP 0,110490. Ngưỡng recall 80% chỉ đạt precision validation 0,2974% với alert rate 16,00%, nên không dùng baseline làm threshold web.
 - Việc chưa xong: chưa huấn luyện LightGBM và chưa chốt risk score/threshold vận hành cuối.
 - Blocker: không có.
-- Người tiếp theo nên làm: Hảo mở ML-04; Thái có thể dùng feature order/model JSON làm dữ liệu tham khảo nhưng chưa tích hợp threshold này vào API.
+- Người tiếp theo nên làm: Hảo mở ML-04; thành viên cũ có thể dùng feature order/model JSON làm dữ liệu tham khảo nhưng chưa tích hợp threshold này vào API.
 
 ## Mẫu bàn giao sau mỗi phiên
 

@@ -7,7 +7,7 @@ Project: Real-time AI Fraud Detection for Digital Banking (Topic 14 - MLOps on L
 | Member | GitHub username | Role | Main paths |
 |---|---|---|---|
 | Nguyen Van Hao | `nguyenvanhaone-boop` | AI/Data | `ml/`, `data/`, model evaluation |
-| Nguyen Ngoc Thai | `NgocThai-source` | Web/System | `app/`, `db/`, dashboard |
+| Member 2 | `TODO` | Web/System | `app/`, `db/`, dashboard |
 | Member 3 | `TODO` | Backend/Real-time | `backend/`, `services/`, queue, API |
 | Member 4 | `TODO` | Linux/MLOps | `infra/`, `scripts/`, Docker, monitoring, CI |
 

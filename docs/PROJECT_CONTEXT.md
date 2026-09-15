@@ -8,7 +8,6 @@ Hệ thống AI phát hiện giao dịch gian lận theo thời gian thực cho 
 
 - 2 thành viên làm việc trên 2 máy khác nhau.
 - Nguyễn Văn Hảo (`nguyenvanhaone-boop`) phụ trách chính AI/Data.
-- Nguyễn Ngọc Thái (`NgocThai-source`) phụ trách chính Web/System.
 - Git repository là nguồn thông tin chung; lịch sử chat Codex của mỗi người không phải nguồn sự thật của dự án.
 
 ## Sản phẩm cần đạt

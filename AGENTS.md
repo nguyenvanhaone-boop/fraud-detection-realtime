@@ -29,7 +29,6 @@ Xây dựng web dashboard phát hiện giao dịch gian lận gần thời gian 
 ## Phân công hiện tại
 
 - Nguyễn Văn Hảo (`nguyenvanhaone-boop`) — AI/Data: `ml/`, `simulator/`, scoring worker và đánh giá mô hình.
-- Nguyễn Ngọc Thái (`NgocThai-source`) — Web/System: `backend/`, giao diện web, database và API/WebSocket.
 - Thay đổi liên quan cả hai phần phải cập nhật contract và được người còn lại review.
 
 ## Quy tắc kỹ thuật

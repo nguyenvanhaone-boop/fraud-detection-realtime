@@ -6,11 +6,11 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 
 | ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
 |---|---|---|---|---|
-| SETUP-01 | Tạo repository chung và mời thành viên còn lại | Cả hai | DOING | Đã gửi lời mời `NgocThai-source`; chờ chấp nhận và xác nhận máy hai clone/pull/push được |
+| SETUP-01 | Tạo repository chung và mời thành viên còn lại | Cả hai | DOING | Đã gửi lời mời `thành viên cũ`; chờ chấp nhận và xác nhận máy hai clone/pull/push được |
 | SETUP-02 | Chuẩn hóa context cho Codex trong repository | Cả hai | DONE | Có `AGENTS.md` và bộ tài liệu trong `docs/` |
-| SETUP-03 | Chốt tên hai thành viên và trách nhiệm | Cả hai | DONE | Hảo phụ trách AI/Data; Thái phụ trách Web/System |
+| SETUP-03 | Chốt tên hai thành viên và trách nhiệm | Cả hai | DONE | Hảo phụ trách AI/Data; thành viên cũ phụ trách Web/System |
 | SETUP-04 | Chốt API transaction schema v1 | Cả hai | TODO | Có request/response mẫu được review |
-| SETUP-05 | Chạy project hiện tại và xác nhận môi trường | Thái | TODO | Có hướng dẫn chạy tái lập được |
+| SETUP-05 | Chạy project hiện tại và xác nhận môi trường | thành viên cũ | TODO | Có hướng dẫn chạy tái lập được |
 
 ## P0 – MVP
 
@@ -22,14 +22,14 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 | ML-04 | LightGBM model v1 | Hảo | TODO |
 | ML-05 | Threshold và reason codes | Hảo | TODO |
 | SIM-01 | Transaction simulator | Hảo | TODO |
-| API-01 | Transaction ingestion API | Thái | TODO |
-| API-02 | Alert và feedback API | Thái | TODO |
-| DB-01 | Schema và migration | Thái | TODO |
+| API-01 | Transaction ingestion API | Member 2 | TODO |
+| API-02 | Alert và feedback API | Member 2 | TODO |
+| DB-01 | Schema và migration | Member 2 | TODO |
 | RT-01 | Scoring worker | Hảo | TODO |
-| RT-02 | WebSocket event stream | Thái | TODO |
-| WEB-01 | Dashboard KPI và biểu đồ | Thái | TODO |
-| WEB-02 | Bảng giao dịch và bộ lọc | Thái | TODO |
-| WEB-03 | Chi tiết cảnh báo và analyst workflow | Thái | TODO |
+| RT-02 | WebSocket event stream | Member 2 | TODO |
+| WEB-01 | Dashboard KPI và biểu đồ | Member 2 | TODO |
+| WEB-02 | Bảng giao dịch và bộ lọc | Member 2 | TODO |
+| WEB-03 | Chi tiết cảnh báo và analyst workflow | Member 2 | TODO |
 | QA-01 | End-to-end test | Cả hai | TODO |
 | QA-02 | Model evaluation và latency test | Hảo | TODO |
 | DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Cả hai | TODO |
