@@ -28,8 +28,11 @@ Xây dựng web dashboard phát hiện giao dịch gian lận gần thời gian 
 
 ## Phân công hiện tại
 
-- Nguyễn Văn Hảo (`nguyenvanhaone-boop`) — AI/Data: `ml/`, `simulator/`, scoring worker và đánh giá mô hình.
-- Thay đổi liên quan cả hai phần phải cập nhật contract và được người còn lại review.
+- Nguyễn Văn Hảo (`nguyenvanhaone-boop`) — leader, phần chung và tích hợp: `docs/`, `simulator/`, contract và end-to-end.
+- `BauThai04` — AI/Data: `ml/`, preprocessing, training, scoring và đánh giá mô hình.
+- `hiep-hiep186` — Backend/Realtime: API, Redis Streams, worker, database và WebSocket.
+- `Hoanglv253` — Linux/MLOps/Graph: Docker, Compose, scripts, monitoring và graph module.
+- Thay đổi liên quan contract, schema hoặc threshold phải được leader và owner affected area review.
 
 ## Quy tắc kỹ thuật
 

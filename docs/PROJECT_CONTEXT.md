@@ -6,8 +6,11 @@ Hệ thống AI phát hiện giao dịch gian lận theo thời gian thực cho 
 
 ## Nhóm
 
-- 2 thành viên làm việc trên 2 máy khác nhau.
-- Nguyễn Văn Hảo (`nguyenvanhaone-boop`) phụ trách chính AI/Data.
+- 4 thành viên làm việc trên các máy khác nhau.
+- Nguyễn Văn Hảo (`nguyenvanhaone-boop`) là leader, phụ trách phần chung và tích hợp.
+- `BauThai04` phụ trách AI/Data.
+- `hiep-hiep186` phụ trách Backend/Realtime.
+- `Hoanglv253` phụ trách Linux/MLOps/Graph.
 - Git repository là nguồn thông tin chung; lịch sử chat Codex của mỗi người không phải nguồn sự thật của dự án.
 
 ## Sản phẩm cần đạt

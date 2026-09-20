@@ -6,10 +6,10 @@ Project: Real-time AI Fraud Detection for Digital Banking (Topic 14 - MLOps on L
 
 | Member | GitHub username | Role | Main paths |
 |---|---|---|---|
-| Nguyen Van Hao | `nguyenvanhaone-boop` | AI/Data | `ml/`, `data/`, model evaluation |
-| Member 2 | `TODO` | Web/System | `app/`, `db/`, dashboard |
-| Member 3 | `TODO` | Backend/Real-time | `backend/`, `services/`, queue, API |
-| Member 4 | `TODO` | Linux/MLOps | `infra/`, `scripts/`, Docker, monitoring, CI |
+| Nguyen Van Hao | `nguyenvanhaone-boop` | Leader, integration and shared work | `docs/`, `simulator/`, integration |
+| Member 1 | `BauThai04` | AI/Data | `ml/`, `data/`, model evaluation |
+| Member 2 | `hiep-hiep186` | Backend/Real-time | `backend/`, `services/`, queue, API |
+| Member 3 | `Hoanglv253` | Linux/MLOps/Graph | `infra/`, `scripts/`, Docker, monitoring |
 
 ## First-day checklist
 
