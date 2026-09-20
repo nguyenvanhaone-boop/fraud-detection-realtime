@@ -4,6 +4,10 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 
 ## Mốc hiện tại: Kế hoạch nhóm 4 người
 
+- `FIX-ML-01` (DONE): chuẩn hóa JSON contract về LF và sửa hash baseline đã xác minh chỉ khác CRLF/LF; giữ kiểm tra SHA-256 nghiêm ngặt.
+
+- `SETUP-06` (DONE, leader): lập danh sách công cụ/thư viện và hướng dẫn macOS, Ubuntu, Windows WSL tại `docs/SETUP.md`. Việc xác minh trên máy từng thành viên vẫn thuộc `SETUP-05`.
+
 | ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
 |---|---|---|---|---|
 | SETUP-01 | Xác nhận 4 thành viên và quyền repository | Leader | DOING | Hảo, BauThai04, hiep-hiep186 và Hoanglv253 clone/pull/push được |

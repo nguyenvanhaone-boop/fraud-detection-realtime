@@ -54,6 +54,13 @@ Các quyết định đã chấp nhận không được thay đổi âm thầm. 
 - **Lý do:** Train có 4,46 triệu dòng nhưng chỉ 10 feature; solver này phù hợp trường hợp số mẫu lớn hơn nhiều số feature và chạy được trên máy 16 GB. JSON nhỏ dễ kiểm tra, version hóa và tích hợp worker hơn artifact nhị phân.
 - **Ảnh hưởng:** Score của model có class weight dùng để xếp hạng rủi ro, chưa được tuyên bố là xác suất đã hiệu chỉnh. `ML-05` sẽ chốt risk score và ngưỡng vận hành cuối; mọi đánh giá ML-03 vẫn dùng split/preprocessor v1 và không tune trên test/stress.
 
+## DEC-008 - JSON contract dùng LF trên mọi hệ điều hành
+
+- Ngày: 2026-09-20
+- Trạng thái: Accepted
+- Quyết định: Git checkout `ml/config/*.json` dùng LF; các writer JSON của ML-02/03 và preprocessor ghi UTF-8 với newline LF tường minh. SHA-256 vẫn tính theo byte, không bỏ qua kiểm tra contract.
+- Bằng chứng: đổi LF sang CRLF của hai file hiện tại tái tạo chính xác cả hai hash cũ trong baseline: temporal `64C2545A...` và preprocessor `BE297B8A...`. Cập nhật metadata sang hash LF `6EB7A12E...` và `5070F61D...`.
+- Ảnh hưởng: không thay nội dung split/preprocessor, hệ số model, threshold hoặc metrics; không huấn luyện lại. Quy ước áp dụng cho JSON contract, không thay cách hash dataset CSV.
 ## Mẫu quyết định mới
 
 ```md

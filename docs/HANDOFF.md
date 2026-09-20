@@ -1,5 +1,19 @@
 # Team Handoff
 
+## Bàn giao 2026-09-20 - Sửa hash contract ML-03
+
+- Nguyên nhân: artifact lưu hash CRLF từ Windows; file trong Git dùng LF. Đã xác minh cả hai hash cũ khớp chính xác khi chuyển newline, không có thay đổi nội dung JSON.
+- Sửa cả temporal split và preprocessor hash trong artifact; thêm `.gitattributes` và ghi LF tường minh trong các JSON writer để tránh tái phát.
+- Giữ nguyên kiểm tra hash và model/metrics; không cần cài lại Python hoặc train lại. Kiểm thử `.venv/bin/python -m pytest ml/tests -q`: **54 passed** (26.57s) trên macOS; chưa chạy trên Windows. `git diff --check` đạt, Git attributes xác nhận LF cho hai contract.
+
+## Bàn giao 2026-09-20 - Hướng dẫn setup nhóm
+
+- Thêm `docs/SETUP.md`, liên kết từ README và PLAN: công cụ chung, lệnh cài frontend/AI hiện có, phần bổ sung theo vai trò và dịch vụ Docker dự kiến.
+- Dùng Node 22.x (>=22.13.0), đề xuất Python 3.12.x; Windows dùng WSL2 Ubuntu do npm scripts hiện dùng shell Linux.
+- Đã đối chiếu package.json, package-lock.json và ml/requirements.txt; chưa cài dependency hoặc chạy build/test trên máy các thành viên.
+- Backend manifest, Compose và image version chưa có; owner cần bổ sung và kiểm chứng trước khi yêu cầu nhóm cài phần dự kiến.
+- Phân công hiện hành xem PLAN.md; các mục bàn giao cũ bên dưới là lịch sử và có thể còn mô tả nhóm trước.
+
 ## Trạng thái hiện tại
 
 - Project đã có kế hoạch 8 tuần tại `KE_HOACH_DU_AN_FRAUD_DETECTION.md`.

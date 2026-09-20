@@ -165,6 +165,7 @@ def test_preprocessor_json_round_trip(tmp_path: Path) -> None:
     expected = StreamingPreprocessor().partial_fit(train).finalize()
     state_path = tmp_path / "preprocessor.json"
     expected.save_json(state_path)
+    assert b"\r" not in state_path.read_bytes()
 
     loaded = StreamingPreprocessor.load_json(state_path)
 

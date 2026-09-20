@@ -220,6 +220,7 @@ class StreamingPreprocessor:
         output_path.write_text(
             json.dumps(self.to_dict(), ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
+            newline="\n",
         )
 
     @classmethod

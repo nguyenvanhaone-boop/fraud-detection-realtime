@@ -1,5 +1,12 @@
 # vinext-starter
 
+## Fraud Detection Project
+
+- [Kế hoạch và phân công nhóm](PLAN.md)
+- [Công cụ, thư viện và hướng dẫn setup cho thành viên](docs/SETUP.md)
+
+Phần bên dưới mô tả web starter. Backend FastAPI và Docker Compose của hệ thống fraud detection chưa được triển khai.
+
 A clean full-stack starter running on
 [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
 Drizzle support.

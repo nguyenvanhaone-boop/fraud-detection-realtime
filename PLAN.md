@@ -1,5 +1,7 @@
 # Kế hoạch phát triển đề tài
 
+Trước khi nhận task, mỗi thành viên làm theo [danh sách công cụ và hướng dẫn setup](docs/SETUP.md), gồm môi trường chung, thư viện theo vai trò và checklist xác nhận máy.
+
 ## 1. Thông tin chung
 
 - **Tên đề tài:** Mô hình AI phát hiện giao dịch gian lận theo thời gian thực cho các hệ thống ngân hàng số.
