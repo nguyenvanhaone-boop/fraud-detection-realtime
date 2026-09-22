@@ -3,6 +3,11 @@
 Ubuntu 24.04 LTS là đích nghiệm thu Topic 14. AI cung cấp workload; dashboard
 là công cụ quan sát. Ưu tiên vận hành, script cấu hình, log và khả năng phục hồi.
 
+Lần đầu dựng máy ảo trên Mac: xem [Ubuntu VM](UBUNTU_VM.md).
+Trong Ubuntu có thể chạy `sudo bash scripts/ubuntu-bootstrap.sh` để cài
+Git, SSH, Docker và Compose. Nếu user chưa có quyền Docker, thêm `sudo`
+trước các lệnh `bash scripts/...` bên dưới.
+
 ## Chạy phần hiện có
 
 Cài Git, Docker Engine và Compose plugin theo SETUP.md, clone repo bằng user

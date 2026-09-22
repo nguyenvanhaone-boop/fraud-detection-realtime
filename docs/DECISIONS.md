@@ -70,6 +70,13 @@ Các quyết định đã chấp nhận không được thay đổi âm thầm. 
 - Ưu tiên: triển khai, shell script cấu hình, healthcheck, log, phục hồi và model lifecycle trước graph/đồ họa nâng cao. Test HTTP dùng build handler trực tiếp; smoke container cần chạy trên Linux.
 - Giới hạn: Docker build và cài sạch dependency chưa xác minh do giới hạn mạng/socket và lỗi duyệt quyền tự động; không đánh dấu full stack hoàn thành.
 
+## DEC-010 - Bootstrap Ubuntu VM cho dashboard
+
+- Ngày: 2026-09-22
+- Trạng thái: Accepted
+- Quyết định: script bootstrap dành cho Ubuntu 24.04 VM sử dụng Git, OpenSSH và gói Ubuntu `docker.io`/`docker-compose-v2`; nếu Docker và Compose đã có thì giữ nguyên. Không trộn Docker CE với gói Ubuntu. Node/Python trên host không bắt buộc khi chỉ chạy dashboard container.
+- Ảnh hưởng: không tự thay đổi firewall, quyền Docker socket hoặc nhóm của user; dùng sudo cho thao tác Docker khi cần. Truy cập dashboard từ Mac qua SSH tunnel, giữ bind loopback.
+
 ## Mẫu quyết định mới
 
 ```md

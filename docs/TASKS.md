@@ -22,7 +22,7 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 
 | ID | Công việc | Owner | Trạng thái |
 |---|---|---|---|
-| OPS-01 | VM Ubuntu, tài khoản vận hành, SSH và cổng dịch vụ | Hoanglv253 | TODO |
+| OPS-01 | VM Ubuntu, tài khoản vận hành, SSH và cổng dịch vụ | Hoanglv253 | DOING (leader hỗ trợ bootstrap; chờ khởi động/xác nhận OS của VM UTM) |
 | OPS-02 | Cấu hình full stack API/worker/PostgreSQL/Redis/MLflow | Hảo + các owner | TODO |
 | OPS-03 | Log, healthcheck, restart, lưu dữ liệu và rollback model | Hoanglv253 + các owner | TODO |
 | OPS-04 | Tái triển khai trên Ubuntu sạch, ghi số liệu và minh chứng | Hảo | TODO |

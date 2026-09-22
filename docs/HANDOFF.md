@@ -1,5 +1,13 @@
 # Team Handoff
 
+## Bàn giao 2026-09-22 - Chuẩn bị Ubuntu VM
+
+- Dependency web hiện đã đầy đủ; `npm ls --depth=0` và `npm test` đạt trên macOS (Node 24.20.0). Test render kiểm tra năm route, static assets và 404; chưa phải kiểm thử container.
+- Máy có UTM/Parallels; tìm thấy VM UTM tên `Virtual Machine`, ARM64, RAM 4 GB, Shared Network. Chưa xác định OS bên trong, không sửa disk/cấu hình VM.
+- Thêm `scripts/ubuntu-bootstrap.sh` và `docs/UBUNTU_VM.md`: cài host packages trong Ubuntu 24.04, chuyển source bằng Git bundle/SSH và chạy dashboard qua tunnel.
+- Đã kiểm tra cú pháp Bash và guard từ chối chạy bootstrap trên macOS. Chưa chạy apt/systemd/container trên Ubuntu. Docker daemon trên Mac chưa khả dụng.
+- Lệnh mở UTM ngoài sandbox không được thực thi do lỗi xác thực dịch vụ duyệt quyền tự động. Cần người dùng mở UTM, khởi động VM và xác nhận OS/IP để tiếp tục triển khai.
+
 ## Bàn giao 2026-09-20 - Sửa hash contract ML-03
 
 - Nguyên nhân: artifact lưu hash CRLF từ Windows; file trong Git dùng LF. Đã xác minh cả hai hash cũ khớp chính xác khi chuyển newline, không có thay đổi nội dung JSON.
