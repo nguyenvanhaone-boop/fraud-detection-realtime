@@ -2,6 +2,10 @@
 
 ## Kiến trúc mục tiêu
 
+Môi trường triển khai chuẩn là Ubuntu 24.04 LTS. macOS và Windows/WSL2 chỉ là
+môi trường phát triển; mọi service vận hành và minh chứng Topic 14 phải được
+kiểm tra lại trên Linux.
+
 ```text
 PaySim/CSV
     ↓

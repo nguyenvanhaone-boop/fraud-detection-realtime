@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FraudShield — Realtime Fraud Detection",
+  title: "FraudShield — MLOps on Linux",
   description:
     "Hệ thống AI phát hiện giao dịch gian lận theo thời gian thực cho ngân hàng số.",
   icons: {

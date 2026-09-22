@@ -14,6 +14,18 @@
 - Backend manifest, Compose và image version chưa có; owner cần bổ sung và kiểm chứng trước khi yêu cầu nhóm cài phần dự kiến.
 - Phân công hiện hành xem PLAN.md; các mục bàn giao cũ bên dưới là lịch sử và có thể còn mô tả nhóm trước.
 
+## Bàn giao 2026-09-20 - Chuyển sang Linux-first
+
+- Đổi tên package ứng dụng thành `fraud-detection-mlops-linux`, thêm alias `dev:web`, `build:web`, `start:web` và lệnh `npm run check:linux`.
+- Thêm `scripts/linux-check.sh` và `infra/README.md`; Ubuntu 24.04 là môi trường triển khai chuẩn, macOS/WSL2 là môi trường phát triển hoặc kiểm tra.
+- README đã chuyển trọng tâm sang Linux MLOps và ghi rõ backend FastAPI, PostgreSQL, Redis Streams, MLflow, Compose còn là module kế tiếp.
+- Đổi hồ sơ analyst trong giao diện mẫu sang leader Nguyễn Văn Hảo; dữ liệu mock vẫn được đánh dấu mô phỏng.
+- Runtime web đã chuyển sang Node standalone; các file Cloudflare/D1 cũ không nằm trong runtime hiện hành, xem `docs/LEGACY.md`.
+- Thêm `Dockerfile.web`, `infra/compose.web.yaml` và test server standalone; cần xác minh image trên Ubuntu trước khi nghiệm thu, còn full stack AI/API/queue/database là bước kế tiếp.
+- Khóa Node major bằng `.nvmrc`, thêm `infra/.env.example` và GitHub Actions Ubuntu 24.04 để chạy build, test và kiểm tra Compose trên Linux.
+- Máy agent hiện không có npm registry hoặc Docker daemon: `npm ci` chưa hoàn tất do lỗi DNS tới `registry.npmjs.org`, Docker smoke chưa chạy. ML test vẫn đạt **54 passed**; manifest/lockfile đã được kiểm tra nhất quán.
+- Kiểm tra cuối: 54 test ML đạt trong 52,04 giây; `bash -n`, `git diff --check` và Compose config đạt. CI Ubuntu mới chỉ được viết, chưa chạy. Build/test web và lint chưa chạy lại vì `node_modules` hiện trống; lần xin quyền mạng bị lỗi hệ thống duyệt tự động, không được thực thi. Khôi phục bằng `npm ci`, sau đó `npm test` và `npm run lint` khi registry truy cập được; lint cũ còn lỗi hooks/accessibility cần xử lý ở WEB-QA.
+
 ## Trạng thái hiện tại
 
 - Project đã có kế hoạch 8 tuần tại `KE_HOACH_DU_AN_FRAUD_DETECTION.md`.
@@ -22,7 +34,7 @@
 - Local repository đã gắn remote `origin`; branch `main` đang theo dõi `origin/main`.
 - Commit khởi tạo đã được push thành công.
 - Đã gửi lời mời collaborator cho `thành viên cũ`; GitHub đang hiển thị `Pending Invite`.
-- Đã chốt phân công: Hảo làm AI/Data; thành viên cũ làm Web/System.
+- Phân công hiện hành là nhóm 4 người theo `PLAN.md`; các dòng lịch sử về nhóm cũ không còn áp dụng.
 - Hảo đã hoàn thành `ML-01` trên branch `feat/ml-01-paysim-eda`: loader, schema guard, data dictionary, báo cáo EDA và 6 biểu đồ.
 - Hảo đã hoàn thành `ML-02` trên branch `feat/ml-02-temporal-preprocessing`: temporal split, feature contract và fitted preprocessing v1.
 - Hảo đã hoàn thành `ML-03` trên branch `feat/ml-03-logistic-baseline`: Logistic Regression baseline, model JSON portable, báo cáo và biểu đồ.
@@ -30,7 +42,7 @@
 - Artifact cần xử lý ở ML-02: step 719–743 chỉ chứa 296 fraud vì luồng legitimate kết thúc ở step 718; riêng ngày 31 (step 721–743) có 272/272 fraud. Không dùng phần đuôi này một cách ngây thơ khi chốt temporal split.
 - Quyết định ML-02: train step 1–323, validation 324–377, test 378–718; giữ 719–743 thành stress/artifact slice riêng và không bao giờ cắt đôi các giao dịch cùng một step.
 - File CSV/ZIP nằm trong `data/raw/` và được Git ignore; không được push lên GitHub.
-- Project web hiện là starter; chưa triển khai giao diện Fraud Detection.
+- Dashboard hiện là lớp quan sát mock; backend Fraud Detection thật chưa tích hợp.
 
 ## Việc tiếp theo
 

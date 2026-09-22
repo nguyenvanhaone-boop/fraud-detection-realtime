@@ -1,5 +1,7 @@
 # KẾ HOẠCH ĐỒ ÁN
 
+> Bản lịch sử của nhóm cũ. Phân công, ưu tiên và lịch hiện hành xem [PLAN.md](PLAN.md); triển khai Linux xem [docs/LINUX.md](docs/LINUX.md).
+
 ## Hệ thống AI phát hiện giao dịch gian lận theo thời gian thực cho ngân hàng số
 
 ### 1. Thông tin chung

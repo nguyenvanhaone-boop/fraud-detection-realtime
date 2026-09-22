@@ -118,7 +118,7 @@ export default function AlertDetailPage({ params }: { params: { id: string } }) 
                 <h2 className="text-sm font-semibold text-text-primary">Người xử lý</h2>
               </div>
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm">NNT</div>
+                <div className="w-9 h-9 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm">NVH</div>
                 <div className="flex flex-col">
                   <span className="text-xs font-semibold text-text-primary">{alert.assigned_to}</span>
                   <span className="text-[11px] text-text-muted">Đã nhận xử lý</span>

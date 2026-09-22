@@ -1,0 +1,17 @@
+**/node_modules
+.git
+.venv
+.env*
+dist
+.next
+.vinext
+.wrangler
+.openai
+.claude
+data
+ml
+deliverables
+*.log
+.DS_Store
+coverage
+.pytest_cache

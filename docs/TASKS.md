@@ -7,6 +7,8 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 - `FIX-ML-01` (DONE): chuẩn hóa JSON contract về LF và sửa hash baseline đã xác minh chỉ khác CRLF/LF; giữ kiểm tra SHA-256 nghiêm ngặt.
 
 - `SETUP-06` (DONE, leader): lập danh sách công cụ/thư viện và hướng dẫn macOS, Ubuntu, Windows WSL tại `docs/SETUP.md`. Việc xác minh trên máy từng thành viên vẫn thuộc `SETUP-05`.
+- `LINUX-01` (DONE, leader + Linux/MLOps): chuyển repo sang Linux-first; có host check, runbook và ranh giới triển khai tại `scripts/linux-check.sh`, `docs/LINUX.md` và `infra/README.md`.
+- `LINUX-02` (DOING, leader): self-host dashboard bằng Node standalone và Docker Compose; có `Dockerfile.web`, `infra/compose.web.yaml`, healthcheck, env mẫu và Ubuntu CI; chờ Docker build/smoke test trên Ubuntu.
 
 | ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
 |---|---|---|---|---|
@@ -15,6 +17,16 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 | SETUP-03 | Chốt tên 4 thành viên và trách nhiệm | Leader | DONE | Có trong `PLAN.md` và `docs/TEAM.md` |
 | SETUP-04 | Chốt API transaction schema v1 | Leader + Backend | TODO | Có request/response mẫu được review |
 | SETUP-05 | Chạy project hiện tại và xác nhận môi trường | Linux/MLOps | TODO | Có hướng dẫn chạy tái lập được |
+
+## P0 - Nghiệm thu Linux
+
+| ID | Công việc | Owner | Trạng thái |
+|---|---|---|---|
+| OPS-01 | VM Ubuntu, tài khoản vận hành, SSH và cổng dịch vụ | Hoanglv253 | TODO |
+| OPS-02 | Cấu hình full stack API/worker/PostgreSQL/Redis/MLflow | Hảo + các owner | TODO |
+| OPS-03 | Log, healthcheck, restart, lưu dữ liệu và rollback model | Hoanglv253 + các owner | TODO |
+| OPS-04 | Tái triển khai trên Ubuntu sạch, ghi số liệu và minh chứng | Hảo | TODO |
+| WEB-QA | Sửa các lỗi hooks/accessibility cũ của giao diện | Owner từng module | TODO |
 
 ## P0 – MVP
 

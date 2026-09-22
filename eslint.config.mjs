@@ -9,6 +9,9 @@ import tseslint from "typescript-eslint";
 
 const eslintConfig = defineConfig([
   globalIgnores([
+    ".venv/**",
+    ".wrangler/**",
+    "deliverables/**",
     ".next/**",
     "dist/**",
     "out/**",

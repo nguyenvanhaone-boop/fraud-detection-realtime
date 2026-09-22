@@ -10,6 +10,14 @@ Trước khi nhận task, mỗi thành viên làm theo [danh sách công cụ v�
 - **Dữ liệu:** PaySim và dữ liệu mô phỏng bổ sung cho các kịch bản demo. Không sử dụng dữ liệu khách hàng hoặc giao dịch ngân hàng thật.
 - **Kết quả phân loại:** `APPROVE`, `REVIEW`, `BLOCK_SIMULATED`.
 
+## Ưu tiên môn Linux
+
+Linux là trọng tâm nghiệm thu: Ubuntu, user/quyền truy cập, process/service, network/port, shell script cấu hình, log, healthcheck, phục hồi và tái triển khai. AI cung cấp workload; dashboard là công cụ quan sát. Tích hợp 5 môn vẫn giữ nhưng graph/đồ họa nâng cao thực hiện sau luồng xử lý và vận hành Linux ổn định.
+
+Đầu việc chung của leader: contract, cấu hình triển khai, điều phối và minh chứng. Mỗi thành viên chịu trách nhiệm module của mình chạy trên Linux, cung cấp lệnh kiểm tra và log.
+
+Xem [docs/LINUX.md](docs/LINUX.md) cho các mốc kiểm tra. Hiện có cấu hình Compose **chỉ cho dashboard**, backend/MLflow chưa triển khai.
+
 ## 2. Phạm vi sản phẩm
 
 ### 2.1. Chức năng bắt buộc
@@ -158,7 +166,7 @@ Các service -------> Prometheus/Grafana hoặc log metrics
 - Viết `setup`, `start`, `stop`, `healthcheck` và `smoke-test` scripts.
 - Cấu hình MLflow artifact store, PostgreSQL, Redis và monitoring.
 - Theo dõi CPU, RAM, disk, queue backlog, error rate và p95 latency.
-- Xây dựng module phân tích đồ thị tài khoản - giao dịch ở mức MVP.
+- Xây dựng module phân tích đồ thị tài khoản - giao dịch sau khi P0 Linux và luồng end-to-end ổn định.
 - Tính bậc vào/ra, số đối tác, đường đi hoặc thành phần liên thông cho đồ thị con.
 - Cung cấp API truy vấn đồ thị và dữ liệu cho dashboard.
 
@@ -244,7 +252,7 @@ Mỗi thành viên phải bàn giao một hoặc nhiều Pull Request có đủ:
 1. Leader khởi động toàn hệ thống bằng Docker Compose.
 2. Simulator phát giao dịch bình thường; dashboard cập nhật KPI.
 3. Simulator phát giao dịch bất thường; worker chấm điểm và tạo cảnh báo.
-4. Dashboard hiển thị score, reason codes, timeline và graph liên quan.
+4. Dashboard hiển thị score, reason codes và timeline; graph chỉ bổ sung sau khi P0 ổn định.
 5. Analyst xác nhận `FRAUD` hoặc `LEGITIMATE`; hệ thống ghi audit log.
 6. Gửi lại cùng `transaction_id` để chứng minh idempotency.
 7. Dừng worker rồi khởi động lại; kiểm tra Redis stream và xử lý tiếp.

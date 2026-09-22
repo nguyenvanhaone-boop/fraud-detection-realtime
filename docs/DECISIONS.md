@@ -61,6 +61,15 @@ Các quyết định đã chấp nhận không được thay đổi âm thầm. 
 - Quyết định: Git checkout `ml/config/*.json` dùng LF; các writer JSON của ML-02/03 và preprocessor ghi UTF-8 với newline LF tường minh. SHA-256 vẫn tính theo byte, không bỏ qua kiểm tra contract.
 - Bằng chứng: đổi LF sang CRLF của hai file hiện tại tái tạo chính xác cả hai hash cũ trong baseline: temporal `64C2545A...` và preprocessor `BE297B8A...`. Cập nhật metadata sang hash LF `6EB7A12E...` và `5070F61D...`.
 - Ảnh hưởng: không thay nội dung split/preprocessor, hệ số model, threshold hoặc metrics; không huấn luyện lại. Quy ước áp dụng cho JSON contract, không thay cách hash dataset CSV.
+## DEC-009 - Linux là đích triển khai chính
+
+- Ngày: 2026-09-20
+- Trạng thái: Accepted
+- Quyết định: Ubuntu 24.04 là host nghiệm thu; web dùng vinext Node standalone, Vite không nạp Cloudflare/Sites plugin. Có Compose riêng cho dashboard, user node, loopback mặc định, restart policy và log rotation.
+- Phạm vi: API/model contract, mô hình và threshold không đổi. File Cloudflare/D1 cũ không được runtime web sử dụng; còn lưu để tham khảo theo `docs/LEGACY.md`, không phải PostgreSQL nghiệp vụ.
+- Ưu tiên: triển khai, shell script cấu hình, healthcheck, log, phục hồi và model lifecycle trước graph/đồ họa nâng cao. Test HTTP dùng build handler trực tiếp; smoke container cần chạy trên Linux.
+- Giới hạn: Docker build và cài sạch dependency chưa xác minh do giới hạn mạng/socket và lỗi duyệt quyền tự động; không đánh dấu full stack hoàn thành.
+
 ## Mẫu quyết định mới
 
 ```md

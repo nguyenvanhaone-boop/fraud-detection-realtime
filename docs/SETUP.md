@@ -4,6 +4,9 @@ Tài liệu dành cho nhóm 4 người, đi cùng [PLAN.md](../PLAN.md). Cập n
 
 ## 1. Những gì cần cài ngay
 
+Ubuntu 24.04 LTS là môi trường triển khai chuẩn. macOS dùng để phát triển; Windows
+dùng WSL2 Ubuntu khi cần chạy script Linux.
+
 | Công cụ | Phiên bản/khuyến nghị | Ai cần | Mục đích |
 |---|---|---|---|
 | Git | Bản ổn định | Cả nhóm | Clone, branch, commit, pull và push |
@@ -42,7 +45,7 @@ Khởi động lại nếu Windows yêu cầu, mở Ubuntu và tạo user Linux.
 
 Sau đó chạy các lệnh Ubuntu bên dưới **trong terminal WSL**. Clone vào `~/projects`, giữ Node, Python, `.venv` và `node_modules` trong cùng môi trường Linux. Mở repo bằng `code .` nếu dùng VS Code.
 
-Các npm scripts hiện dùng `WRANGLER_LOG_PATH=...`, nên chạy bằng WSL thay vì PowerShell native. Không cài thêm Docker Engine trong WSL nếu đã dùng Docker Desktop integration.
+Các script vận hành hiện dùng Bash cho kiểm tra/vận hành, nên dùng WSL cho quy trình Linux. Không cài thêm Docker Engine trong WSL nếu đã dùng Docker Desktop integration.
 
 ### Ubuntu 24.04 hoặc Ubuntu trong WSL
 
@@ -117,7 +120,7 @@ Chạy từ thư mục gốc repo:
 
 ```bash
 npm ci
-npm run dev
+npm run dev:web
 ```
 
 Mở URL terminal in ra. Dừng dev server bằng Ctrl+C. Các lệnh kiểm tra có sẵn:
@@ -130,7 +133,7 @@ npm test
 
 `npm test` đã bao gồm build. Chạy nó khi cần kiểm tra render; không cần build lặp lại ngay trước đó. Chưa xác nhận toàn bộ các lệnh đều thành công trên máy mới.
 
-`npm ci` dùng `package-lock.json`, tự cài React, TypeScript, vinext/Vite, Tailwind CSS, Recharts, Lucide React, ESLint và các dependency khác. Không cài riêng từng thư viện hoặc cài global Vite/TypeScript/Wrangler.
+`npm ci` dùng `package-lock.json`, tự cài React, TypeScript, vinext/Vite, Tailwind CSS, Recharts, Lucide React và ESLint. Không cài riêng từng thư viện hoặc cài global Vite/TypeScript.
 
 Canvas 2D, SVG và WebSocket client có sẵn trong trình duyệt. Không cần cài package để dùng chúng; Recharts đã có cho biểu đồ. Thêm Three.js/D3 chỉ khi chức năng thực sự cần và được review.
 
@@ -196,9 +199,9 @@ Với môn thuật toán, tự cài đặt phần BFS/DFS/sliding window cần �
 | Prometheus + Grafana | Thu thập metrics và dashboard vận hành | Hoanglv253 |
 | API/worker/frontend | Chạy các module ứng dụng | Mỗi owner viết Dockerfile; leader tích hợp |
 
-Chưa có `compose.yaml`, Dockerfile hoặc cấu hình dịch vụ trong repo tại thời điểm viết tài liệu. Vì vậy **chưa thể chạy toàn hệ thống bằng `docker compose up`**. Khi Compose được bàn giao, thành viên dùng nó thay vì cài riêng PostgreSQL/Redis/MLflow server lên hệ điều hành.
+Đã có `Dockerfile.web` và `infra/compose.web.yaml` để build/chạy dashboard bằng Node standalone. Backend, PostgreSQL, Redis, MLflow chưa được tích hợp; không coi Compose web là full stack. Docker build cần được kiểm chứng trên máy có Docker engine. Xem [quy trình vận hành Linux](LINUX.md).
 
-Leader và owner hạ tầng cần chốt image tag cụ thể, volume lưu dữ liệu, healthcheck, cổng dịch vụ và `.env.example`. MLflow client/server dùng phiên bản tương thích. Không dùng tag `latest` làm mốc demo. Cấu hình D1/Drizzle hiện có thuộc web starter, chưa phải PostgreSQL nghiệp vụ.
+Leader và owner hạ tầng cần chốt image tag cụ thể, volume lưu dữ liệu, healthcheck, cổng dịch vụ và `.env.example`. MLflow client/server dùng phiên bản tương thích. Không dùng tag `latest` làm mốc demo. Các file legacy D1/Drizzle chỉ còn để tham khảo; chưa phải PostgreSQL nghiệp vụ và không được dùng làm backend Linux.
 
 ## 7. Checklist mỗi người gửi lại leader
 

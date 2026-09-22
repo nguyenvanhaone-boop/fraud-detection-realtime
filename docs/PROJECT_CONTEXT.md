@@ -4,6 +4,12 @@
 
 Hệ thống AI phát hiện giao dịch gian lận theo thời gian thực cho ngân hàng số.
 
+## Môi trường chuẩn
+
+- Ubuntu 24.04 LTS là môi trường triển khai và là nơi thu thập minh chứng cho Topic 14.
+- macOS và Windows/WSL2 chỉ là môi trường phát triển hoặc kiểm tra cục bộ.
+- Dịch vụ mục tiêu chạy bằng Docker Compose; không cài PostgreSQL/Redis/MLflow thủ công khi Compose tương ứng đã được bàn giao.
+
 ## Nhóm
 
 - 4 thành viên làm việc trên các máy khác nhau.
@@ -51,4 +57,4 @@ Một web dashboard dành cho nhân viên giám sát giao dịch, có khả năn
 - Chặn tiền thật, SMS/email thật.
 - Kubernetes, GNN, tự động retrain hoặc bảo mật chuẩn ngân hàng.
 
-Kế hoạch chi tiết nằm tại `KE_HOACH_DU_AN_FRAUD_DETECTION.md`.
+Kế hoạch hiện hành nằm tại `PLAN.md`; vận hành theo `docs/LINUX.md`. `KE_HOACH_DU_AN_FRAUD_DETECTION.md` là kế hoạch cũ để tham khảo.

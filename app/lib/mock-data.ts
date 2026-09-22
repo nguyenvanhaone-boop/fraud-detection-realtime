@@ -136,7 +136,7 @@ export function generateAlert(riskOverride?: number): Alert {
     transaction: tx,
     created_at: isoNow(Math.floor(Math.random() * 3600)),
     updated_at: isoNow(Math.floor(Math.random() * 1800)),
-    assigned_to: status !== "NEW" ? "Nguyễn Ngọc Thái" : null,
+    assigned_to: status !== "NEW" ? "Nguyễn Văn Hảo" : null,
     analyst_note: status === "CLOSED" || status === "FRAUD" ? "Đã xác minh qua hệ thống nội bộ, phát hiện bất hợp lệ." : null,
   };
 }

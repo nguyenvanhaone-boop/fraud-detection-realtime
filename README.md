@@ -1,107 +1,63 @@
-# vinext-starter
+# Fraud Detection MLOps on Linux
 
-## Fraud Detection Project
+Hệ thống mô phỏng phát hiện giao dịch gian lận gần thời gian thực cho ngân
+hàng số, theo Topic 14: triển khai dịch vụ MLOps trên Linux.
 
-- [Kế hoạch và phân công nhóm](PLAN.md)
-- [Công cụ, thư viện và hướng dẫn setup cho thành viên](docs/SETUP.md)
+## Trạng thái hiện tại
 
-Phần bên dưới mô tả web starter. Backend FastAPI và Docker Compose của hệ thống fraud detection chưa được triển khai.
+- Dashboard React/TypeScript chạy được bằng Node.js.
+- Pipeline PaySim, temporal split, preprocessing và Logistic Regression baseline
+  đã có; bộ test ML đạt 54/54.
+- Ubuntu 24.04 LTS là môi trường triển khai chuẩn.
+- Có cấu hình Docker Compose cho dashboard. FastAPI, PostgreSQL, Redis Streams
+  và MLflow là các module kế tiếp; chưa gọi hệ thống là deployable cho tới khi các module này có code và
+  smoke test.
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+## Tài liệu bắt đầu
 
-## Prerequisites
+- [PLAN.md](PLAN.md): mục tiêu, phân công 4 người và lộ trình.
+- [docs/SETUP.md](docs/SETUP.md): cài công cụ trên macOS, Ubuntu và Windows WSL2.
+- [infra/README.md](infra/README.md): ranh giới triển khai Linux và bằng chứng cần thu thập.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): kiến trúc và API contract.
+- [docs/TASKS.md](docs/TASKS.md): bảng công việc.
 
-- Node.js `>=22.13.0`
-
-## Quick Start
+## Chạy dashboard phát triển
 
 ```bash
-npm install
-npm run dev
-npm run build
+npm ci
+npm run dev:web
 ```
 
-This starter does not use `wrangler.jsonc`.
+Mở URL local được in trong terminal. Dữ liệu hiện tại là mô phỏng ở frontend;
+chưa kết nối API ngân hàng hoặc backend scoring thật.
 
-## Included Shape
+Self-host dashboard trên Linux bằng Docker:
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-Signed-in visitors receive both `oai-authenticated-user-id` and `oai-authenticated-user-email`. Private Sites require every visitor to sign in; public Sites may also have anonymous visitors, for whom neither header is present.
-
-The user ID is stable for the same user on the same Site and different across Sites. Email and name are intended for display or contact purposes.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const userId = requestHeaders.get("oai-authenticated-user-id");
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```bash
+bash scripts/web-service.sh up
+bash scripts/web-service.sh smoke
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+## Kiểm tra host Linux/macOS
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
+```bash
+./scripts/linux-check.sh
+```
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
+Trên macOS, kết quả chỉ xác nhận môi trường phát triển. Khi triển khai theo
+Topic 14, chạy lại lệnh trên Ubuntu 24.04 và lưu phiên bản OS, Docker/Compose,
+healthcheck, log và kết quả smoke test.
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
+## Kiểm tra code
 
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
+```bash
+npm run lint
+npm test
+source .venv/bin/activate
+python -m pytest ml/tests -q
+```
 
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
+Không commit dữ liệu PaySim, credential, `.env`, `.venv`, `node_modules` hoặc
+model artifact lớn.
 
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+Xem [quy trình vận hành Linux](docs/LINUX.md). Docker build và chạy container còn cần xác nhận trên máy có quyền truy cập Docker.

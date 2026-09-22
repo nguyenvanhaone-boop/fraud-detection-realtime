@@ -1,2 +1,4 @@
 # Model contract hashes require identical JSON bytes on every platform.
 /ml/config/*.json text eol=lf
+
+/scripts/*.sh text eol=lf

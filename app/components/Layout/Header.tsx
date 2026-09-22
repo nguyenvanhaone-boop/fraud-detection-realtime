@@ -1,22 +1,20 @@
 "use client";
 
-import { Search, Bell, ChevronDown, Radio } from "lucide-react";
+import { Search, Bell, ChevronDown } from "lucide-react";
 import { PulseDot } from "@/components/ui/PulseDot";
 import { Input } from "@/components/ui/Input";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 
 const PAGE_META: Record<string, { title: string; sub: string; session?: string }> = {
   "/": { title: "Trung tâm giám sát gian lận", sub: "Dashboard realtime", session: "Phiên demo #FD-0817" },
   "/transactions": { title: "Giao dịch", sub: "Lịch sử xử lý", session: "Phiên demo #FD-0817" },
   "/alerts": { title: "Cảnh báo gian lận", sub: "Bảng điều phối", session: "Phiên demo #FD-0817" },
-  "/metrics": { title: "Đánh giá mô hình", sub: "Temporal split v1", session: "Artifact đã xác minh hash" },
+  "/metrics": { title: "Đánh giá mô hình", sub: "Temporal split v1", session: "Số liệu minh họa" },
 };
 
 export function Header() {
   const pathname = usePathname();
-  const [connected] = useState(true);
   const meta = PAGE_META[pathname] ?? PAGE_META["/"];
 
   return (
@@ -41,10 +39,10 @@ export function Header() {
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-success-soft">
-          <PulseDot status={connected ? "live" : "offline"} />
-          <span className="text-[11px] font-semibold text-success whitespace-nowrap">
-            {connected ? "Đã kết nối" : "Mất kết nối"}
+        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-warning-soft">
+          <PulseDot status="warning" />
+          <span className="text-[11px] font-semibold text-warning whitespace-nowrap">
+            Chế độ demo
           </span>
         </div>
 
@@ -60,7 +58,7 @@ export function Header() {
 
         <div className="flex items-center gap-2 pl-2 ml-1 border-l border-border-default cursor-pointer hover:bg-bg-hover rounded-lg pr-2 py-1 transition-colors">
           <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm">
-            NNT
+            NVH
           </div>
           <ChevronDown className="w-4 h-4 text-text-muted" strokeWidth={2} />
         </div>

@@ -2,12 +2,13 @@
 
 ## Roles
 
-- **Member 1 - AI/Data:** `ml/`, dataset, features, training, evaluation and MLflow experiments.
-- **Member 2 - Web/System:** `app/`, dashboard, database schema and user-facing API.
-- **Member 3 - Backend/Real-time:** `backend/` or `services/`, ingestion API, queue, worker and WebSocket events.
-- **Member 4 - Linux/MLOps:** `infra/`, `scripts/`, Docker Compose, Ubuntu setup, monitoring and CI/CD.
+- **Hao (`nguyenvanhaone-boop`):** leader, shared contracts, simulator and integration.
+- **`BauThai04`:** transaction scoring, AI/Data and model evaluation.
+- **`hiep-hiep186`:** backend, realtime processing and related visualizations.
+- **`Hoanglv253`:** Linux/MLOps and graph analysis.
 
-Replace the role labels with names and GitHub usernames in `docs/TEAM.md` before the first sprint.
+Each member supplies tests, Linux run instructions and documentation for their module.
+The leader integrates the shared deployment. See `PLAN.md` and `docs/TEAM.md`.
 
 ## Branches
 

@@ -161,17 +161,17 @@ export function Sidebar() {
           {!collapsed ? (
             <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-bg-hover transition-colors cursor-pointer">
               <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm shrink-0">
-                NNT
+                NVH
               </div>
               <div className="flex flex-col leading-tight min-w-0 flex-1">
-                <span className="text-xs font-semibold text-text-primary truncate">Nguyễn Ngọc Thái</span>
-                <span className="text-[10px] text-text-muted">Analyst · Web/System</span>
+                <span className="text-xs font-semibold text-text-primary truncate">Nguyễn Văn Hảo</span>
+                <span className="text-[10px] text-text-muted">Leader · Linux/MLOps</span>
               </div>
             </div>
           ) : (
             <div className="flex justify-center">
               <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm">
-                NNT
+                NVH
               </div>
             </div>
           )}
