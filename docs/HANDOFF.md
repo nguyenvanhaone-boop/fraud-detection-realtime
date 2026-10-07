@@ -1,5 +1,15 @@
 # Team Handoff
 
+## Bàn giao 2026-10-07 - Mở rộng CI cho đủ lớp MVP
+
+- `.github/workflows/linux.yml` thêm job Python trên Ubuntu 24.04, cài từ
+  `ml/requirements.txt`, chạy toàn bộ ML tests và simulator tests; thêm lint web.
+  Simulator vốn đã được kiểm trong image test của job API; job Python kiểm thêm
+  độc lập trên Python 3.12 để tách lỗi khỏi Docker/PostgreSQL.
+- Kiểm thử local trước khi đổi workflow: ML **124 passed**, simulator **24/24**;
+  YAML parse và `git diff --check` đạt. Không thêm dataset PaySim hay model
+  artifact vào CI; các test dùng fixture nhỏ và contract đã có trong repo.
+
 ## Bàn giao 2026-10-07 - Tài liệu chốt mục tiêu và demo MVP
 
 - Thêm `docs/PROJECT_REPORT.md` làm tài liệu trình bày ngắn: mục tiêu sản phẩm,
