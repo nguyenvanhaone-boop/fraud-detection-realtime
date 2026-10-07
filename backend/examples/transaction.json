@@ -1,0 +1,6 @@
+{
+  "transaction_id": "demo-0001",
+  "step": 1,
+  "type": "TRANSFER",
+  "amount": "1000.00"
+}

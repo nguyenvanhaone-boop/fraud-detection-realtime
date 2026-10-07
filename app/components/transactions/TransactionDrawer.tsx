@@ -36,7 +36,7 @@ export function TransactionDrawer({ tx, onClose }: { tx: Transaction | null; onC
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm fade-in" onClick={onClose} />
+      <button type="button" aria-label="Đóng chi tiết giao dịch" className="absolute inset-0 bg-black/30 backdrop-blur-sm fade-in" onClick={onClose} />
       <aside className="relative w-full max-w-md h-full bg-bg-surface border-l border-border-default slide-in-right overflow-y-auto shadow-xl">
         <div className="sticky top-0 flex items-center justify-between px-5 py-4 border-b border-border-default bg-bg-surface/95 backdrop-blur">
           <h2 className="text-base font-semibold text-text-primary">Chi tiết giao dịch</h2>

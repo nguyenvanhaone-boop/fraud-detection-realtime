@@ -37,3 +37,26 @@ Kết quả nằm tại:
 ML-02 chỉ dùng stateless feature có thể tạo giống nhau offline/online. Rolling behavioral feature sẽ được thêm cùng scoring worker, với state chỉ chứa giao dịch quá khứ.
 
 Logistic baseline đạt PR-AUC 0,0640 trên validation và 0,1105 trên test, nhưng ngưỡng recall 80% có precision validation chỉ 0,2974% và alert rate 16,00%. Vì vậy model này chỉ là mốc so sánh cho ML-04, không dùng làm ngưỡng web cuối cùng.
+
+ML-05 đã được người dùng xác nhận hoàn tất trong phạm vi offline: threshold
+validation của ML-04, risk score/policy utility tại `src/fraud_ml/reasons.py`
+và TreeSHAP explainer tại `src/fraud_ml/lightgbm_scoring.py`. Score hiển thị
+0–100 vẫn chưa calibration. Tích hợp API và review operational/block threshold
+trước khi bật quyết định tiếp tục trong RT-01/API-02.
+
+Để kiểm tra readiness cho ML-04 trên máy mới, dùng Python trong môi trường ML:
+`.venv/bin/python ml/scripts/check_ml04_ready.py`. Lệnh kiểm tra runtime
+LightGBM 4.7.0, hash CSV và contract split/preprocessor/baseline; không train.
+
+ML-04 đã hoàn thành bằng:
+
+```bash
+.venv/bin/python -m pip install -r ml/requirements.txt
+.venv/bin/python ml/scripts/check_ml04_ready.py
+.venv/bin/python ml/scripts/train_lightgbm.py
+```
+
+Kết quả nằm tại `ml/reports/ml04_lightgbm.md`; model text/JSON nằm trong
+`ml/artifacts/` và bị Git ignore. LightGBM dùng `scale_pos_weight=1` vì đây là
+cấu hình tốt hơn trong validation so với class-weight cân bằng; lựa chọn này
+được ghi trong báo cáo và không được hiểu là calibration.

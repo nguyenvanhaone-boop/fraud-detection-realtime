@@ -29,14 +29,6 @@ const TONE_ICON_BG: Record<KPI["tone"], string> = {
   info: "bg-[var(--info-soft)] text-info",
 };
 
-const TONE_ACCENT: Record<KPI["tone"], string> = {
-  default: "border-l-primary",
-  success: "border-l-success",
-  warning: "border-l-warning",
-  danger: "border-l-danger",
-  info: "border-l-info",
-};
-
 export function KPICard({ kpi }: { kpi: KPI }) {
   const Icon = ICON_MAP[kpi.icon] ?? Activity;
   const DeltaIcon = kpi.deltaDirection === "up" ? TrendingUp : kpi.deltaDirection === "down" ? TrendingDown : Minus;

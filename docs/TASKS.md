@@ -8,25 +8,33 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 
 - `SETUP-06` (DONE, leader): lập danh sách công cụ/thư viện và hướng dẫn macOS, Ubuntu, Windows WSL tại `docs/SETUP.md`. Việc xác minh trên máy từng thành viên vẫn thuộc `SETUP-05`.
 - `LINUX-01` (DONE, leader + Linux/MLOps): chuyển repo sang Linux-first; có host check, runbook và ranh giới triển khai tại `scripts/linux-check.sh`, `docs/LINUX.md` và `infra/README.md`.
-- `LINUX-02` (DOING, leader): self-host dashboard bằng Node standalone và Docker Compose; có `Dockerfile.web`, `infra/compose.web.yaml`, healthcheck, env mẫu và Ubuntu CI; chờ Docker build/smoke test trên Ubuntu.
+- `LINUX-02` (DONE, leader): dashboard Node standalone/Compose đã build và healthy trên Ubuntu; smoke 3 route đạt. Ngày 2026-10-07 xác nhận lại web healthy sau VM resume, cấu hình `PUBLIC_API_URL=http://127.0.0.1:8100` và LightGBM API healthy qua SSH/Guest Tools.
 
 | ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
 |---|---|---|---|---|
 | SETUP-01 | Xác nhận 4 thành viên và quyền repository | Leader | DOING | Hảo, BauThai04, hiep-hiep186 và Hoanglv253 clone/pull/push được |
 | SETUP-02 | Chuẩn hóa context cho Codex trong repository | Cả hai | DONE | Có `AGENTS.md` và bộ tài liệu trong `docs/` |
 | SETUP-03 | Chốt tên 4 thành viên và trách nhiệm | Leader | DONE | Có trong `PLAN.md` và `docs/TEAM.md` |
-| SETUP-04 | Chốt API transaction schema v1 | Leader + Backend | TODO | Có request/response mẫu được review |
+| SETUP-04 | Chốt API transaction schema v1 | Leader + Backend | DOING | Có contract demo trong backend/README.md và DEC-011; chờ review |
 | SETUP-05 | Chạy project hiện tại và xác nhận môi trường | Linux/MLOps | TODO | Có hướng dẫn chạy tái lập được |
 
 ## P0 - Nghiệm thu Linux
 
+Minh chứng người dùng ngày 2026-09-24: Ubuntu đã replay 12/12 giao dịch sau
+restart API; web healthy và smoke 3 route đạt. Bản web mới đã trả /api/config
+đúng API 8100; kiểm tra trực tiếp Chrome xác nhận hao2, realtime và đủ 12 ID
+sim-ubuntu-01 qua SSH tunnel 3100/8100. API health live/ready đều đạt.
+Sau bước restart PostgreSQL/API do người dùng thực hiện và báo ready, agent
+kiểm tra health và tải lại dashboard: đủ 12 giao dịch, dữ liệu hiển thị không
+đổi, phiên hao2 và realtime hoạt động. Chưa nghiệm thu reboot VM hoặc full MVP.
+
 | ID | Công việc | Owner | Trạng thái |
 |---|---|---|---|
-| OPS-01 | VM Ubuntu, tài khoản vận hành, SSH và cổng dịch vụ | Hoanglv253 | DOING (leader hỗ trợ bootstrap; chờ khởi động/xác nhận OS của VM UTM) |
-| OPS-02 | Cấu hình full stack API/worker/PostgreSQL/Redis/MLflow | Hảo + các owner | TODO |
-| OPS-03 | Log, healthcheck, restart, lưu dữ liệu và rollback model | Hoanglv253 + các owner | TODO |
-| OPS-04 | Tái triển khai trên Ubuntu sạch, ghi số liệu và minh chứng | Hảo | TODO |
-| WEB-QA | Sửa các lỗi hooks/accessibility cũ của giao diện | Owner từng module | TODO |
+| OPS-01 | VM Ubuntu, tài khoản vận hành, SSH và cổng dịch vụ | Hoanglv253 | DOING (SSH alias/tunnel xác nhận; reboot acceptance 2026-10-07 đạt, chờ team review) |
+| OPS-02 | Cấu hình full stack API/worker/PostgreSQL/Redis/MLflow | Hảo + các owner | DOING (API/PostgreSQL chạy; worker/Redis/MLflow chưa có) |
+| OPS-03 | Log, healthcheck, restart, lưu dữ liệu và rollback model | Hoanglv253 + các owner | DOING (backup, rollback, healthcheck và reboot persistence đạt; operator/team review còn lại) |
+| OPS-04 | Tái triển khai trên Ubuntu sạch, ghi số liệu và minh chứng | Hảo | DOING (fresh tmpfs Compose acceptance + model switch đạt; clean physical machine ngoài VM chưa nghiệm thu) |
+| WEB-QA | Sửa các lỗi hooks/accessibility cũ của giao diện | Owner từng module | DONE (2026-09-30: AlertCard time updates moved out of render; WebSocket cleanup/reconnect hardened; form labels, overlay, cards and theme toggle accessibility/purity fixed; lint/typecheck/build pass) |
 
 ## P0 – MVP
 
@@ -35,20 +43,20 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 | ML-01 | EDA PaySim và data dictionary | Hảo | DONE |
 | ML-02 | Temporal split và preprocessing pipeline | Hảo | DONE |
 | ML-03 | Logistic Regression baseline | Hảo | DONE |
-| ML-04 | LightGBM model v1 | Hảo | TODO |
-| ML-05 | Threshold và reason codes | Hảo | TODO |
-| SIM-01 | Transaction simulator | Hảo | TODO |
-| API-01 | Transaction ingestion API | hiep-hiep186 | TODO |
-| API-02 | Alert và feedback API | hiep-hiep186 | TODO |
-| DB-01 | Schema và migration | hiep-hiep186 | TODO |
-| RT-01 | Scoring worker | BauThai04 + hiep-hiep186 | TODO |
-| RT-02 | WebSocket event stream | hiep-hiep186 | TODO |
-| WEB-01 | Dashboard KPI và biểu đồ | Hảo + hiep-hiep186 | TODO |
-| WEB-02 | Bảng giao dịch và bộ lọc | hiep-hiep186 | TODO |
-| WEB-03 | Chi tiết cảnh báo và analyst workflow | hiep-hiep186 | TODO |
-| QA-01 | End-to-end test | Hảo + cả nhóm | TODO |
-| QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | TODO |
-| DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Hảo + cả nhóm | TODO |
+| ML-04 | LightGBM model v1 | Hảo | DONE (LightGBM v1 đạt PR-AUC validation/test 0,3401/0,2385; artifact local và báo cáo đã tạo; model file không commit) |
+| ML-05 | Threshold và reason codes | Hảo | DONE (người dùng xác nhận hoàn tất phạm vi ML offline: threshold validation, risk policy utility và TreeSHAP; calibration/operational threshold và tích hợp API còn riêng) |
+| SIM-01 | Transaction simulator | Hảo | DONE (local và Ubuntu simulator 23/23; PaySim live 12/12 created trên Ubuntu và replay cùng run-id đạt 0 created, 12 replayed; payload chỉ whitelist step/type/amount) |
+| API-01 | Transaction ingestion API | hiep-hiep186 | DOING (baseline ingest/idempotency/auth và reason codes đã tích hợp; 91 Docker tests + 48 subtests đạt; chờ review contract) |
+| API-02 | Alert và feedback API | hiep-hiep186 | DOING (feedback/audit và alert persisted REVIEW/BLOCK_SIMULATED đã có; contract/schema review còn chờ) |
+| DB-01 | Schema và migration | hiep-hiep186 | DOING (001 transactions, 002 feedback/audit, 003 auth, 004 alert index; chờ review schema) |
+| RT-01 | Scoring worker | BauThai04 + hiep-hiep186 | DOING (synchronous baseline/LightGBM runtime switch; explicit demo policy and persisted decisions; chưa Redis worker/queue) |
+| RT-02 | WebSocket event stream | hiep-hiep186 | DOING (snapshot 2 giây, origin guard, reconnect và đóng frame client/DB lỗi đã có) |
+| WEB-01 | Dashboard KPI và biểu đồ | Hảo + hiep-hiep186 | DOING (Tổng quan/Giao dịch/Alerts/Metrics nối API; web qua tunnel trả đúng API URL; UX review còn chờ) |
+| WEB-02 | Bảng giao dịch và bộ lọc | hiep-hiep186 | DOING (lọc ID/loại trên snapshot API, cần review UX) |
+| WEB-03 | Chi tiết cảnh báo và analyst workflow | hiep-hiep186 | DOING (UI Ubuntu ingest → alert/TreeSHAP → nhận xử lý v1 → kết luận v2 → audit #3/#4 và reload đạt ngày 2026-10-07; chờ team review) |
+| QA-01 | End-to-end test | Hảo + cả nhóm | DOING (Ubuntu Docker 111 passed + 48 subtests, ML 124, simulator 24, web lint/typecheck/build/render; live UI và reboot/fresh-db acceptance đạt; contract/schema team review còn TODO) |
+| QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | DOING (bounded concurrent smoke: 8 clients, 80 created + 80 replayed, same-ID race 1 created/7 replayed; HTTP p95 115.23 ms; 3 WS delivery samples ~2.04 s; còn sustained load/capacity, xem docs/reports/2026-10-07-performance.md) |
+| DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Hảo + cả nhóm | DOING (DEMO_RUNBOOK, PROJECT_REPORT, RELEASE_HANDOFF, decision/alert/latency contract và handoff cập nhật; source/model archive đã tạo, cần review nhóm) |
 
 ## Task vừa hoàn thành — ML-01
 
@@ -79,9 +87,19 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 - **Ràng buộc:** không random split, không fit lại preprocessing, không dùng stress slice để chọn model/ngưỡng và không báo Accuracy làm KPI chính.
 - **Kết quả:** PR-AUC validation/test 0,0640/0,1105. Tại ngưỡng validation recall ≥80%, precision 0,2974% và alert rate 16,00%, nên baseline chưa phù hợp vận hành.
 - **Kiểm thử:** tổng 54 test đạt; scorer JSON khớp scikit-learn trong sai số dưới mức micro, artifact/contract fail-closed và CLI smoke test đạt.
-- **Task tiếp theo:** `ML-04` — LightGBM model v1 phải được đánh giá trên cùng split và cải thiện rõ PR-AUC/khả năng xếp hạng.
+- **Bước tiếp theo:** `RT-01`/`API-02` tiếp tục tích hợp scoring/alert; review calibration và operational threshold trước khi bật quyết định.
 
 ## Quy tắc cập nhật
+
+### Phần tích hợp local hoàn thành 2026-09-24 - Đăng nhập
+
+- Đã áp dụng skill FastAPI, React và Test Master sau khi đọc SKILL.md.
+- Migration 003, cookie session 8 giờ, login/logout/me, quyền viewer/analyst,
+  danh tính audit từ phiên và giới hạn đăng nhập đã chạy local. DEC-015 Proposed
+  chờ leader/owner review, không tự đánh dấu contract được chấp nhận.
+- 55 kiểm thử API container, build/render 6 route, TypeScript strict và ESLint
+  phần thay đổi đạt. Kiểm thử browser lưu giao dịch/feedback và audit xác thực đạt.
+- Ubuntu VM, CI remote và toàn bộ MVP chưa nghiệm thu.
 
 - Chỉ một người giữ một task ở trạng thái `DOING`.
 - Khi bắt đầu, ghi branch hoặc pull request vào task nếu có.

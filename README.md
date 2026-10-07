@@ -6,12 +6,14 @@ hàng số, theo Topic 14: triển khai dịch vụ MLOps trên Linux.
 ## Trạng thái hiện tại
 
 - Dashboard React/TypeScript chạy được bằng Node.js.
-- Pipeline PaySim, temporal split, preprocessing và Logistic Regression baseline
-  đã có; bộ test ML đạt 54/54.
+- Pipeline PaySim, temporal split, preprocessing, Logistic Regression baseline
+  và LightGBM v1 đã có; bộ test ML đạt 124 tests.
 - Ubuntu 24.04 LTS là môi trường triển khai chuẩn.
-- Có cấu hình Docker Compose cho dashboard. FastAPI, PostgreSQL, Redis Streams
-  và MLflow là các module kế tiếp; chưa gọi hệ thống là deployable cho tới khi các module này có code và
-  smoke test.
+- Có Docker Compose cho dashboard và API FastAPI/PostgreSQL riêng. API đã
+  nhận giao dịch, chấm điểm LightGBM demo và lưu kết quả idempotent. Dashboard
+  nối REST/WebSocket, metrics offline, cảnh báo mô phỏng, phản hồi analyst và
+  audit log. Redis Streams, worker riêng và MLflow là phần mở rộng; policy demo
+  không chặn tiền thật. Trang `/settings` giải thích mục tiêu, pipeline và giới hạn.
 
 ## Tài liệu bắt đầu
 
@@ -20,6 +22,9 @@ hàng số, theo Topic 14: triển khai dịch vụ MLOps trên Linux.
 - [infra/README.md](infra/README.md): ranh giới triển khai Linux và bằng chứng cần thu thập.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): kiến trúc và API contract.
 - [docs/TASKS.md](docs/TASKS.md): bảng công việc.
+- [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md): mục tiêu, luồng demo, bằng chứng và giới hạn để thuyết trình.
+- [docs/RELEASE_HANDOFF.md](docs/RELEASE_HANDOFF.md): nhận gói source/model, kiểm checksum và chạy trên Ubuntu khác.
+- [backend/README.md](backend/README.md): chạy API, contract demo và kiểm thử PostgreSQL.
 
 ## Chạy dashboard phát triển
 
@@ -28,8 +33,11 @@ npm ci
 npm run dev:web
 ```
 
-Mở URL local được in trong terminal. Dữ liệu hiện tại là mô phỏng ở frontend;
-chưa kết nối API ngân hàng hoặc backend scoring thật.
+Mở URL local được in trong terminal. Chạy API demo ở port 8000 theo
+`backend/README.md` để xem giao dịch được chấm điểm và lưu trong PostgreSQL.
+Tạo tài khoản bằng `bash scripts/api-service.sh create-user your_name analyst`
+(hoặc role `viewer` chỉ xem), rồi đăng nhập dashboard. Lệnh hỏi mật khẩu kín.
+Chỉ dùng dữ liệu demo, không kết nối ngân hàng thật.
 
 Self-host dashboard trên Linux bằng Docker:
 
@@ -37,6 +45,17 @@ Self-host dashboard trên Linux bằng Docker:
 bash scripts/web-service.sh up
 bash scripts/web-service.sh smoke
 ```
+
+## Phát luồng giao dịch mô phỏng
+
+```bash
+python3 -m simulator.run --dry-run --run-id bai-hoc-01 --count 12
+python3 -m simulator.run --username your_analyst --run-id bai-hoc-01 --count 20 --interval 1
+```
+
+Lệnh đầu chỉ xem trước; lệnh sau hỏi mật khẩu và gửi một giao dịch mỗi khoảng
+một giây. Cùng run-id và cấu hình giúp gửi lại không tạo trùng. Xem
+[hướng dẫn simulator và thuật ngữ](simulator/README.md). Chưa phải replay CSV.
 
 ## Kiểm tra host Linux/macOS
 
@@ -52,6 +71,7 @@ healthcheck, log và kết quả smoke test.
 
 ```bash
 npm run lint
+npm run typecheck
 npm test
 source .venv/bin/activate
 python -m pytest ml/tests -q
@@ -60,4 +80,5 @@ python -m pytest ml/tests -q
 Không commit dữ liệu PaySim, credential, `.env`, `.venv`, `node_modules` hoặc
 model artifact lớn.
 
-Xem [quy trình vận hành Linux](docs/LINUX.md). Docker build và chạy container còn cần xác nhận trên máy có quyền truy cập Docker.
+Xem [quy trình vận hành Linux](docs/LINUX.md) và [runbook demo](docs/DEMO_RUNBOOK.md).
+API/web đã build và nghiệm thu luồng analyst trên Ubuntu qua SSH tunnel.

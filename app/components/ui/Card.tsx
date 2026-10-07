@@ -24,6 +24,14 @@ export function Card({ children, className = "", hover = false, onClick, accent 
     <div
       className={`glass-card p-5 ${hover ? "glass-card-hover" : ""} ${accentClass} ${className}`}
       onClick={onClick}
+      onKeyDown={onClick ? (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      } : undefined}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
     >
       {children}
     </div>

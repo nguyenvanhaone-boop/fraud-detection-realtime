@@ -1,6 +1,10 @@
 # Công cụ và hướng dẫn chuẩn bị môi trường
 
-Tài liệu dành cho nhóm 4 người, đi cùng [PLAN.md](../PLAN.md). Cập nhật: 2026-09-20.
+Tài liệu dành cho nhóm 4 người, đi cùng [PLAN.md](../PLAN.md). Cập nhật: 2026-10-07.
+
+Để chạy bản MVP đã nghiệm thu, bắt đầu với [runbook demo](DEMO_RUNBOOK.md)
+và [hướng dẫn nhận bản bàn giao](RELEASE_HANDOFF.md). Phần dưới dành cho setup
+môi trường phát triển; các dịch vụ mở rộng không bắt buộc để chạy MVP.
 
 ## 1. Những gì cần cài ngay
 
@@ -170,17 +174,21 @@ Các dependency hiện có:
 | pandas | >=2.2, <3.0 | Đọc, xử lý dữ liệu |
 | matplotlib | >=3.9, <4.0 | Vẽ kết quả EDA/đánh giá |
 | scikit-learn | >=1.8, <2.0 | Baseline và metrics |
+| lightgbm | ==4.7.0 | Model chính và TreeSHAP |
 | pytest | >=8.0, <9.0 | Kiểm thử Python |
 
 Chạy test trước; các script EDA/train toàn bộ cần PaySim đặt theo [data/README.md](../data/README.md). Dữ liệu CSV không đi kèm clone. Không commit `.venv`, dữ liệu thô hoặc model lớn. Không dùng `sudo pip install` vào Python hệ thống.
 
 ## 5. Phần bổ sung theo người và nhiệm vụ
 
-Các thư viện trong bảng sau là **dự kiến cho module chưa triển khai**, chưa có trong dependency manifest hiện tại. Owner thêm vào manifest của module, kiểm thử, khóa phiên bản và gửi PR trước khi cả nhóm cài. Không có lệnh cài backend chính thức cho tới khi manifest đó tồn tại.
+API baseline đã có dependency khóa phiên bản trong `backend/requirements.txt`
+và chạy bằng Docker, không cần cài Python trên host. Xem [API runbook](../backend/README.md).
+Các thư viện trong bảng sau là dự kiến cho phạm vi hoàn chỉnh; chỉ cài những
+gì manifest của module hiện tại yêu cầu. Owner kiểm thử và gửi PR khi bổ sung.
 
 | Người | Công cụ/thư viện bổ sung khi làm task | Phần cần bàn giao |
 |---|---|---|
-| Hảo - leader | `httpx` cho simulator; GitHub CLI tùy chọn; MLflow client khi tích hợp | Contract, simulator, cấu hình chung và kiểm thử tích hợp |
+| Hảo - leader | Simulator hiện dùng Python standard library, không cần httpx; GitHub CLI tùy chọn; MLflow client khi tích hợp | Contract, simulator, cấu hình chung và kiểm thử tích hợp |
 | BauThai04 | `lightgbm`, `mlflow`; `jupyterlab` tùy chọn | Training/scoring, experiment, dependency có phiên bản và model metadata |
 | hiep-hiep186 | `fastapi`, `uvicorn[standard]`, `pydantic-settings`, `sqlalchemy`, `alembic`, `psycopg[binary]`, `redis`, `httpx`, `pytest-asyncio` | API, PostgreSQL migration, Redis consumer, kiểm thử mạng và manifest backend |
 | Hoanglv253 | `prometheus-client` khi bổ sung metrics; `networkx` nếu cần đối chiếu thuật toán graph; Docker/Compose | Hạ tầng, monitoring và graph module; phối hợp leader về Compose chung |
@@ -199,7 +207,13 @@ Với môn thuật toán, tự cài đặt phần BFS/DFS/sliding window cần �
 | Prometheus + Grafana | Thu thập metrics và dashboard vận hành | Hoanglv253 |
 | API/worker/frontend | Chạy các module ứng dụng | Mỗi owner viết Dockerfile; leader tích hợp |
 
-Đã có `Dockerfile.web` và `infra/compose.web.yaml` để build/chạy dashboard bằng Node standalone. Backend, PostgreSQL, Redis, MLflow chưa được tích hợp; không coi Compose web là full stack. Docker build cần được kiểm chứng trên máy có Docker engine. Xem [quy trình vận hành Linux](LINUX.md).
+Đã có `Dockerfile.web`/`infra/compose.web.yaml` cho dashboard và
+`Dockerfile.api`/`infra/compose.api.yaml` cho API baseline + PostgreSQL.
+MVP demo dùng thêm `infra/compose.lightgbm.yaml` và `infra/compose.demo.yaml`:
+API LightGBM/PostgreSQL và dashboard REST/WebSocket đã nghiệm thu trên Ubuntu VM,
+gồm luồng analyst/audit và giữ dữ liệu qua reboot. Redis, worker riêng, MLflow
+và Prometheus/Grafana trong bảng là hướng mở rộng, chưa được triển khai.
+Xem [quy trình vận hành Linux](LINUX.md).
 
 Leader và owner hạ tầng cần chốt image tag cụ thể, volume lưu dữ liệu, healthcheck, cổng dịch vụ và `.env.example`. MLflow client/server dùng phiên bản tương thích. Không dùng tag `latest` làm mốc demo. Các file legacy D1/Drizzle chỉ còn để tham khảo; chưa phải PostgreSQL nghiệp vụ và không được dùng làm backend Linux.
 

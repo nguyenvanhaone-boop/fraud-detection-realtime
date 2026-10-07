@@ -1,5 +1,540 @@
 # Team Handoff
 
+## Bàn giao 2026-10-07 - Tài liệu chốt mục tiêu và demo MVP
+
+- Thêm `docs/PROJECT_REPORT.md` làm tài liệu trình bày ngắn: mục tiêu sản phẩm,
+  luồng simulator -> API -> LightGBM -> policy demo -> PostgreSQL -> dashboard,
+  quy trình analyst, bằng chứng nghiệm thu và giới hạn còn lại.
+- `README.md` đã liên kết tới báo cáo này để người mới vào repo nắm hướng đi
+  trước khi chạy hệ thống. Báo cáo và README đã đồng bộ sang Ubuntu.
+- MVP vận hành end-to-end; các mục còn DOING trong `docs/TASKS.md` chủ yếu là
+  review contract/schema của nhóm và capacity test sustained, không phải lỗi
+  đang chặn demo hiện tại.
+- Kiểm tra lượt chốt tài liệu: `git diff --check` đạt; API qua tunnel trả
+  `status=ready`, model `paysim-lightgbm-v1`; web trả API URL cổng 8100.
+  Web lint/typecheck/build/render chạy lại đều đạt. Không chạy lại suite API/ML/
+  simulator vì lượt này chỉ sửa tài liệu; kết quả gần nhất nằm ngay bên dưới.
+  Chưa nghiệm thu trên máy Ubuntu sạch khác VM.
+- Tạo gói bàn giao cục bộ trong `outputs/handoff-20261007/`: source snapshot,
+  model LightGBM, manifest và `SHA256SUMS`. Quy trình nhận gói nằm ở
+  `docs/RELEASE_HANDOFF.md`; credential, dataset và database dump không nằm trong
+  archive.
+
+## Bàn giao 2026-10-07 - Chốt nghiệm thu MVP trên Ubuntu
+
+- Web cuối đã build/healthy sau khi cập nhật nhãn runtime; `/settings` giải thích
+  mục tiêu và pipeline end-to-end. Local web lint/typecheck/build/render đạt; API
+  Docker **111 passed + 48 subtests**, ML **124 passed**, simulator **24/24**.
+- Reboot acceptance đạt: boot ID đổi, SSH/tunnel nối lại; API, PostgreSQL và web
+  tự khởi động healthy. Fingerprint trước/sau khớp: **86 transactions, 3 feedback,
+  4 audit**. Dump trước reboot ở `/home/NguyenVanHao/fraud-before-reboot-20261007.dump`.
+- `scripts/demo-isolated-check.sh` đạt trên Ubuntu với database tmpfs riêng:
+  acceptance 60 created/60 replayed, 20 APPROVE/20 REVIEW/20 BLOCK_SIMULATED;
+  đổi LightGBM -> baseline -> LightGBM giữ nguyên fingerprints và dọn container.
+- MVP hiện có luồng simulator -> API/auth -> LightGBM -> policy demo -> PostgreSQL
+  -> REST/WS dashboard -> alert/TreeSHAP -> feedback/audit. Redis worker, MLflow,
+  calibration production và sustained capacity là phần mở rộng/giới hạn đã ghi rõ.
+
+## Bàn giao 2026-10-07 - Nghiệm thu UI qua SSH tunnel
+
+- Browser hoạt động lại; người dùng đăng nhập `hao2` (analyst). Đã kiểm tra UI
+  ingest CASH_OUT 10000000 tại step 350, ID
+  `demo-2ec19250-a118-4e53-b9ba-4fb408f6566d`: score 0.9354559344961768,
+  BLOCK_SIMULATED, TreeSHAP hiển thị. Dashboard tăng 85 → 86 giao dịch và
+  40 → 41 cảnh báo; lọc ID và trang Alerts tìm thấy giao dịch mới.
+- UI nhận xử lý lưu v1 INVESTIGATING; kết luận thử nghiệm LEGITIMATE lưu v2
+  RESOLVED, không đổi model score/decision. Audit chi tiết và trang tổng hiển thị
+  hai bản ghi #3/#4 với actor xác thực hao2. Reload giữ nguyên kết quả.
+  Giữ giao dịch synthetic và ghi chú nghiệm thu làm minh chứng, không xóa audit.
+- Sửa banner DashboardShell còn ghi baseline/ML-03/chưa bật cảnh báo và đổi nhãn
+  sidebar thành Cảnh báo giao dịch. Không đổi model/API/schema/threshold.
+  Lint/typecheck/build/render đạt; image web build lại và healthy trên Ubuntu,
+  browser xác nhận banner mới. Console Audit không ghi nhận error.
+- Ảnh `docs/reports/2026-10-07-ui-audit.jpg` ghi lại UI ở viewport hẹp hiện tại.
+  Đây là luồng happy path; chưa thay thế kiểm tra browser viewer/conflict/reconnect,
+  clean-machine deployment, VM reboot hay sustained load.
+
+## Bàn giao 2026-10-07 - Concurrent smoke và WS delivery có thể chạy lại
+
+- Thêm `scripts/demo-load-check.py` và `demo-service.sh load-check`: 8 clients,
+  80 giao dịch synthetic, replay nguyên JSON, race cùng ID mới (1 created/7 replayed),
+  payload conflict 409 và ba mẫu POST → snapshot trên WS đang mở. Không thay API,
+  schema, model hay threshold. Test thu hồi phiên, vô hiệu hóa user và chỉ dọn ID
+  do chính lượt chạy tạo; giữ nguyên test row nếu analyst đã review/audit.
+- Ubuntu run `loadcheck-b23349057a07fd5f` đạt: 80 created, 80 replayed, 84 ID
+  duy nhất; ingest p95 115.23 ms, replay p95 63.83 ms, WS 2037.53–2046.76 ms.
+  Đã dọn đủ 84 giao dịch test. Báo cáo/JSON tại `docs/reports/2026-10-07-*`.
+  Đây là closed-loop smoke ngắn, không chứng minh sustained throughput; ba mẫu
+  WS không đủ để báo p95. Server rolling p95 trộn traffic trước đó với traffic test.
+- README backend và DEMO_RUNBOOK cập nhật alerts/policy/latency hiện có và lệnh
+  chạy test. Kiểm tra Python compile, shell syntax, JSON và diff đạt.
+- Browser tool báo `Codex auth token is unavailable`; chưa nghiệm thu UI tương tác
+  trong lượt này. Reboot VM, clean-machine deployment, sustained load và team
+  review contract/schema còn chờ; các mục bàn giao cũ dưới đây là lịch sử.
+
+## Bàn giao 2026-10-07 - SSH tunnel và cấu hình web đã xác nhận
+
+- SSH alias `ubuntu-vku` hiện kết nối trực tiếp tới Ubuntu VM; không còn phụ thuộc
+  vào endpoint `apue`/NetBSD. Tunnel đang giữ hai cổng loopback: Mac `3100` →
+  Ubuntu web `3000`, Mac `8100` → Ubuntu API `8000`.
+- API qua tunnel trả `GET /health/ready` với `status=ready` và model
+  `paysim-lightgbm-v1`. Web qua tunnel trả `GET /api/config` với
+  `apiUrl=http://127.0.0.1:8100`; lỗi cấu hình `PUBLIC_API_URL=null` đã được sửa
+  bằng cách khởi động lại web Compose với `infra/.env.demo`.
+- Docker socket vẫn giới hạn với user SSH; các thao tác Compose cần quyền Guest
+  Tools/root. Không đổi quyền socket và không chạy `down -v`.
+- Kiểm thử API Docker chạy lại trên Ubuntu từ source hiện tại: **111 passed +
+  48 subtests**, một cảnh báo Starlette/httpx không làm fail. Chưa đánh dấu full
+  MVP hoàn tất vì contract/schema review, reboot acceptance và concurrent load
+  test vẫn là các bước riêng.
+
+## Bàn giao 2026-10-07 - LightGBM demo runtime, alerts và acceptance Ubuntu
+
+- VM Ubuntu đã resume; `NetworkManager`, Docker và NTP được khôi phục. Nguyên
+  nhân build fail trước đó là clock guest ở 2026-10-01 làm TLS Docker Hub chưa
+  hợp lệ; NTP đồng bộ về 2026-10-07. `No route to host` direct SSH từ Codex vẫn
+  còn do lớp mạng/Local Network của macOS; Guest Tools vẫn truy cập được guest.
+- Source hiện tại được backup ở `/home/NguyenVanHao/fraud-project-backup-20261001-223252.tgz`;
+  PostgreSQL dump trước demo ở `/home/NguyenVanHao/fraud-db-before-demo-20261007.dump`.
+  `.env.api` và volume database được giữ nguyên. LightGBM artifacts được mount
+  read-only, API readiness trả `paysim-lightgbm-v1`; web container healthy.
+- Thêm DEC-021: `DECISION_POLICY=disabled` mặc định giữ `decision=null`;
+  `compose.demo.yaml` bật policy mô phỏng cần threshold tường minh. `/api/alerts`
+  đọc các REVIEW/BLOCK_SIMULATED đã lưu; migration 004 thêm partial index.
+  Replay không rescoring và không đổi quyết định cũ. API metrics đo cửa sổ p95
+  ingest server tối đa 1000 mẫu/process; `DEMO_RUNBOOK.md` ghi phạm vi số đo,
+  rollback và recovery.
+- Acceptance run `acceptance-e205af254180`: 60 created, 60 replayed, quyết định
+  `20 APPROVE / 20 REVIEW / 20 BLOCK_SIMULATED`, feedback retry + một audit entry,
+  WebSocket snapshot/reconnect. HTTP tuần tự loopback p50 24.03 ms, p95 90.02 ms,
+  max 143.59 ms; server ingest p95 79.98 ms; WS reconnect 14.98 ms. Đây không
+  phải concurrent load test hay xác suất fraud đã calibration.
+- Kiểm thử cuối: Ubuntu Docker **111 passed + 48 subtests** (một warning
+  Starlette/httpx), ML **124 passed**, simulator **24/24**, web lint/typecheck/
+  build/render, `git diff --check` đạt. Còn review contract/schema, clean-machine
+  deploy, reboot acceptance và load test đồng thời.
+
+## Bàn giao 2026-09-30 - LightGBM runtime switch và TreeSHAP persistence
+
+- API có `SCORING_MODEL=baseline` mặc định và target `runtime-lightgbm` riêng;
+  override `infra/compose.lightgbm.yaml` mount `ml/artifacts` read-only, cài
+  `lightgbm==4.7.0`, và fail-closed khi artifact/package/hash/metadata sai.
+- Chế độ LightGBM dùng cùng `LightGBMScorer`, lưu `risk_score`, TreeSHAP
+  reason codes, explanation và artifact hash trong `score_result`; replay trả
+  nguyên kết quả, không chạy lại model. Giao dịch cũ baseline vẫn đọc được sau
+  khi chuyển model và không bị sửa khi rollback.
+- Trang metrics/chi tiết/realtime hiển thị model type, risk score và explanation
+  method. `decision=null`, threshold vận hành chưa bật.
+- Kiểm thử: Docker **97 passed + 48 subtests**; ML **124 passed**; simulator
+  **23/23**; web lint/typecheck/build/render; LightGBM artifact smoke và Compose
+  config đạt; `git diff --check` sạch.
+- Ubuntu mất route trong lúc cập nhật nên chưa restart runtime remote; bản
+  PaySim live trước đó vẫn thuộc baseline Logistic đang chạy trên Ubuntu.
+
+## Bàn giao 2026-09-30 - Reason codes trong API baseline
+
+- API response giao dịch đã thêm `risk_score` 0–100 để hiển thị và tối đa ba
+  reason codes từ đóng góp dương của Logistic baseline sau preprocessing.
+  Bản ghi cũ vẫn đọc được với fallback score/rỗng reason codes.
+- Trang chi tiết giao dịch và panel realtime hiển thị risk score/reason codes;
+  `decision=null`, threshold vận hành và cảnh báo tự động chưa bật.
+- Không nhúng LightGBM artifact/dependency vào API image. LightGBM TreeSHAP
+  tiếp tục là luồng offline đã kiểm thử ở ML-05.
+- Kiểm thử sau thay đổi: Docker API **91 passed + 48 subtests**; ML **124
+  passed**; web lint/typecheck/build/render đạt; `git diff --check` sạch.
+- Ubuntu mất route SSH trong lúc cập nhật nên chưa build/restart image remote;
+  `/health/ready` và PaySim evidence trước đó thuộc bản runtime baseline đang
+  chạy. Cần triển khai lại khi route trở lại để hiển thị reason codes trên web.
+
+## Bàn giao 2026-09-30 - PaySim live replay và idempotency trên Ubuntu
+
+- Chạy live replay trên Ubuntu `10.211.55.3` bằng tài khoản analyst `hao2` với
+  run-id `ubuntu-paysim-20260930`; 12/12 dòng được tạo thành công, trạng thái
+  `complete`, mỗi response giữ `decision=null` theo baseline contract.
+- Chạy lại nguyên batch và cùng run-id: **created=0, replayed=12, complete**.
+  Các transaction ID và model score khớp lần đầu, xác nhận idempotency qua API
+  và không tạo bản ghi trùng.
+- Bằng chứng terminal đã được người dùng cung cấp; SSH đóng sau khi lệnh kết
+  thúc là hành vi bình thường. Simulator local/Ubuntu đều đạt 23/23 tests.
+- PaySim live replay giới hạn 12 dòng đã hoàn tất; không gửi nhãn fraud,
+  balance, account ID hoặc `isFlaggedFraud`.
+
+## Bàn giao 2026-09-30 - SSH Ubuntu và kiểm tra simulator từ xa
+
+- Public key đã được thêm đúng vào Ubuntu `10.211.55.3`; SSH xác nhận host
+  `VKU`, Ubuntu 24.04, user `NguyenVanHao`, project tại
+  `~/projects/fraud-detection-realtime`. API `/health/ready` trả `ready`.
+- User Ubuntu chưa có quyền Docker không mật khẩu; không dùng `sudo` tự động
+  vì yêu cầu secret. Không cần Docker cho bước simulator qua API đang chạy.
+- Đã chuyển vào thư mục tạm trên Ubuntu một archive nghiệm thu chỉ gồm simulator
+  và 12 dòng PaySim đã whitelist `step/type/amount`; không chuyển nhãn, balance,
+  account ID hoặc cờ fraud. Remote simulator **23/23 tests** và dry-run 12 dòng
+  đạt. Thư mục tạm có dạng `~/paysim-acceptance-20260930-*`.
+- Live replay chưa gửi vì cần mật khẩu analyst `hao2` (không lưu trong repo,
+  ảnh chụp hoặc log). Lệnh đã sẵn sàng: chạy `python3 -m simulator.paysim_replay
+  paysim-prefix-12.csv --api-url http://127.0.0.1:8000 --username hao2
+  --run-id ubuntu-paysim-20260930 --count 12`; chương trình sẽ hỏi password kín.
+
+## Bàn giao 2026-09-30 - Phân biệt SSH endpoint
+
+- Sau khi người dùng nạp `~/.ssh/apue`, SSH vào `apue` thành công nhưng endpoint
+  đó là NetBSD 10.1 tại `192.168.64.2`, không phải Ubuntu deployment.
+- Ubuntu đang giữ tunnel web/API tại `10.211.55.3`; máy này từ chối cùng public
+  key với `Permission denied (publickey,password)`. Không gửi password, không
+  sửa `authorized_keys` từ xa và không triển khai nhầm sang NetBSD.
+- Cần thêm public key hiện hành vào tài khoản `NguyenVanHao` trên Ubuntu hoặc
+  cung cấp đúng key/alias Ubuntu; sau đó có thể tiếp tục replay PaySim live.
+
+## Bàn giao 2026-09-30 - Tiếp tục sau yêu cầu `tiếp`
+
+- Recheck tunnel: `health/live` trả `ok`, `health/ready` trả `ready` với
+  `paysim-logistic-baseline-v1`. Tab Audit vẫn mở theo app context; chưa xác
+  minh lại phiên đăng nhập vì công cụ browser báo thiếu Codex auth token.
+- Thử SSH trực tiếp tới `NguyenVanHao@10.211.55.3` để triển khai/review bị từ
+  chối `Permission denied (publickey,password)`. Không thử đoán mật khẩu, không
+  sửa tunnel đang chạy, không tạo tài khoản mới.
+- Thêm DEC-018 ghi rõ LightGBM là dependency offline tùy chọn; source đã
+  `py_compile` và `git diff --check` đạt. Replay PaySim live vẫn chờ credential
+  analyst Ubuntu hợp lệ hoặc quyền SSH hợp lệ.
+
+## Bàn giao 2026-09-30 - Kiểm tra tích hợp sau khi dừng các task song song
+
+- Build lại Docker từ source hiện tại phát hiện lỗi import: `fraud_ml.__init__`
+  tải LightGBM bắt buộc, khiến baseline API không khởi động được trong image
+  chỉ có dependency backend. Chuyển hai export LightGBM sang lazy import;
+  vẫn giữ API Python offline, không thêm LightGBM vào runtime baseline.
+- Xác minh image mới: Docker API/simulator **91 passed + 48 subtests** trong
+  27,05 giây; WebSocket text/binary và auth regression đều đạt. Còn một warning
+  deprecation Starlette/httpx. Không cần sửa thêm WebSocket hoặc tắt cache.
+- Web lint/typecheck/build/render đạt; ML **124 passed** (20,53 giây), simulator
+  **23/23**; package export LightGBM kiểm tra đạt; `git diff --check` sạch.
+- PaySim CSV local dry-run 12 dòng đạt. Thử live qua Ubuntu tunnel 8100 bằng
+  credential demo local trả HTTP 401: **created=0, replayed=0**. File credential
+  local không dùng được cho Ubuntu; cần tài khoản analyst hợp lệ trên Ubuntu
+  để hoàn tất replay/idempotency/WS live. Không in credential hoặc tạo user mới.
+- Ubuntu `/health/ready` vẫn ready với Logistic baseline. Chưa triển khai các
+  sửa đổi local lên Ubuntu, chưa chạy CI remote/reboot VM; runtime vẫn
+  `decision=null`. Giữ nguyên worktree hiện có, không commit.
+
+## Bàn giao 2026-09-30 - Chốt ML-05 theo xác nhận người dùng
+
+- Người dùng xác nhận ML-05 đã xong. Task board chuyển DONE cho phạm vi ML
+  offline: threshold validation, risk score/policy utility, TreeSHAP explainer
+  và kiểm tra kiểu đầu vào. Các mục DOING bên dưới là lịch sử trước xác nhận.
+- Threshold ML-04 đang có là `0.0011758743211919232`, chọn trên validation
+  theo recall 80%; score vẫn là `uncalibrated_ranking_score`. Chưa có bằng chứng
+  hoàn tất calibration hoặc phê duyệt operational/block threshold.
+- RT-01/API-02 tiếp tục phần tích hợp scoring/alert và review policy trước khi
+  bật quyết định. Runtime hiện vẫn `decision=null`; cập nhật này chỉ sửa tài liệu.
+- Kiểm tra `git diff --check`; không chạy lại test code vì không sửa runtime.
+
+## Bàn giao 2026-09-30 - ML-05 policy input hardening
+
+- Chỉ chỉnh phần ML-05: `reasons.py` từ chối boolean, chuỗi, complex, mảng,
+  giá trị không hữu hạn hoặc ngoài `[0, 1]` ở model score/review/block policy;
+  score dùng để quyết định vẫn là giá trị gốc, không bị ảnh hưởng bởi làm tròn
+  risk score hiển thị.
+- Bổ sung test biên cho kiểu dữ liệu, ngưỡng bao gồm và trường hợp ngay dưới
+  ngưỡng; không đổi API, schema, LightGBM artifact hay tác vụ khác.
+- Kiểm thử: full ML suite **124 passed**, CLI TreeSHAP explanation chạy thành
+  công (`paysim-lightgbm-v1`, `decision=null`), py_compile và `git diff --check`
+  đạt. ML-05 vẫn DOING vì calibration/operational threshold chưa được phê duyệt
+  và chưa nối vào API.
+
+## Bàn giao 2026-09-30 - Auth fail-closed với hash hỏng
+
+- `verify_password()` chỉ chấp nhận định dạng scrypt hiện hành (salt 16 byte,
+  digest 64 byte dạng hex), so sánh digest theo byte và từ chối hash hỏng.
+- Login với hash hỏng trả 401 chung, không tạo session/cookie; thêm 7 trường
+  hợp regression gồm format, algorithm, salt, digest, độ dài và Unicode.
+- Docker API/simulator suite đạt **91 tests + 48 subtests** (26,94 giây),
+  còn cảnh báo deprecation Starlette/httpx. Chưa triển khai sửa đổi này lên Ubuntu
+  hoặc chạy CI remote. Không đổi schema, hash writer, score hay threshold.
+
+## Bàn giao 2026-09-30 - ML-05 LightGBM explanations
+
+- Thêm `ml/src/fraud_ml/lightgbm_scoring.py` và `ml/scripts/explain_lightgbm.py`.
+  Explainer kiểm SHA-256 model/preprocessor/split, kiểm feature order/objective,
+  tính TreeSHAP và xác nhận tổng đóng góp khớp raw log-odds trước khi trả JSON.
+- Reason codes nhóm `amount`, cyclic `hour`/`weekday` và `transaction_type`;
+  chỉ báo đóng góp làm tăng score, không nói đó là nguyên nhân gian lận. Kết quả
+  luôn `score_semantics=uncalibrated_ranking_score`, `decision=null`,
+  `operational_threshold=null`.
+- Ví dụ: `.venv/bin/python ml/scripts/explain_lightgbm.py --step 350 --type TRANSFER --amount 1000000`.
+  Không có network call. Thêm 25 test explainer/reason policy; ML suite hiện
+  **101 passed**, simulator **23 passed**.
+- ML-05 vẫn DOING: chưa calibration, chưa chọn block threshold và chưa nối
+  LightGBM/decision/reason codes vào API contract.
+
+## Bàn giao 2026-09-30 - Hoàn thành ML-04 LightGBM
+
+- Tải PaySim từ Kaggle về `data/raw/` local; CSV khớp SHA-256 manifest:
+  `16910F90577B0D981BF8FF289714510BB89BC71BFF7D3F220F024E287E4EEA6B`.
+  Dataset/model artifact lớn không commit.
+- Cài `lightgbm==4.7.0`, thêm trainer `ml/scripts/train_lightgbm.py` và test
+  fail-closed `ml/tests/test_lightgbm.py`. Trainer dùng cùng preprocessor/split
+  ML-02, early stopping theo validation PR-AUC, khóa threshold validation trước
+  khi đọc test, kiểm tra SHA-256 và reload model parity.
+- Kết quả: validation PR-AUC **0,340137**, test **0,238533**; so với Logistic
+  baseline 0,064035/0,110490 là **5,31x/2,16x**. Threshold recall 80% là
+  0,0011758743; precision validation 0,5522%, test 2,5002%; top 0,5% test
+  precision/recall 32,2938%/41,5455%.
+- Stress slice vẫn chỉ dùng kiểm tra phản ứng, không chọn model/threshold.
+  Score là `uncalibrated_ranking_score`; chưa nối LightGBM vào API và chưa bật
+  APPROVE/REVIEW/BLOCK_SIMULATED.
+- Giới hạn đánh giá: lần chạy sơ bộ đã mở test trước khi screening validation;
+  các lần chạy cuối lặp lại để sửa CLI/export. Không tuyên bố test là holdout
+  chưa từng xem; xem `ml/reports/ml04_experiments.md` cho toàn bộ 16 cấu hình.
+- Kiểm thử: ML **83 passed** (72 cũ + 11 ML-04), simulator **23 passed**;
+  readiness, py_compile và `git diff --check` đạt.
+
+## Bàn giao 2026-09-30 - WebSocket frame và lỗi database
+
+- WebSocket `/ws/events` dùng `socket.receive()` để xử lý nhất quán cả frame
+  text và binary. Frame client không thuộc giao thức bị đóng bằng code `1003`
+  thay vì để exception nội bộ; lỗi PostgreSQL tiếp tục đóng `1013`.
+- Thêm test frame text/binary và test database failure ở bước auth/snapshot,
+  xác nhận reconnect nhận lại snapshot sau khi dịch vụ hồi phục.
+- `bash scripts/api-test.sh`: **84 tests passed, 48 subtests passed**, còn một
+  cảnh báo deprecation Starlette/httpx. Không đổi schema, score, threshold hoặc
+  UI contract.
+
+## Bàn giao 2026-09-30 - WEB-QA lint và lifecycle cleanup
+
+- Sửa 16 lỗi ESLint trong giao diện: thời gian cảnh báo không gọi `Date.now()`
+  trong render, WebSocket dọn socket/timer khi unmount và reconnect an toàn,
+  form có label liên kết, overlay dùng button truy cập được bằng bàn phím,
+  Card hỗ trợ Enter/Space, loại bỏ import/biến thừa và áp dụng `maxHeight`.
+- Theme toggle dùng `useSyncExternalStore` để giữ HTML server/client ổn định,
+  khôi phục theme từ localStorage và vẫn hoạt động khi storage bị chặn.
+- Kiểm thử: `npm run lint`, `npm run typecheck`, `npm test` (build + render
+  route) đều đạt; simulator `unittest` đạt 23/23. Không đổi API, schema, model
+  hoặc threshold.
+
+## Bàn giao 2026-09-30 - ML-05 offline preparation
+
+- Thêm `ml/src/fraud_ml/reasons.py` và test: score 0–1 được đổi thành display
+  risk score 0–100; policy hỗ trợ `APPROVE`, `REVIEW`, `BLOCK_SIMULATED` chỉ khi
+  threshold được truyền rõ; không tự bật threshold baseline vào API.
+- Reason codes lấy đóng góp dương của Logistic Regression theo feature, sắp xếp
+  ổn định và ghi rõ đây là giải thích ranking, không phải quan hệ nhân quả.
+  Tài liệu ở `ml/reports/ml05_reason_codes.md`.
+- ML-05 hiện vẫn chưa hoàn tất vì chưa có ML-04 để so sánh/chốt policy. ML-04
+  bị BLOCKED: checkout thiếu PaySim CSV và runtime không có package `lightgbm`.
+- Thêm `lightgbm>=4.5,<5.0` vào `ml/requirements.txt` và readiness check
+  `ml/scripts/check_ml04_ready.py`; chạy check trước training để tránh chạy nhầm
+  khi thiếu dữ liệu hoặc contract.
+
+## Bàn giao 2026-09-30 - Xác nhận triển khai qua tunnel
+
+- SSH tunnel Mac đang giữ cổng 3100 (web) và 8100 (API). `GET /api/config`
+  trả `apiUrl=http://127.0.0.1:8100`; `/health/live` trả `ok`, `/health/ready`
+  trả `ready` với `paysim-logistic-baseline-v1`.
+- Ubuntu đang chạy healthy: `infra-fraud-web-1`, `fraud-api-fraud-api-1` và
+  `fraud-api-postgres-1`; PostgreSQL giữ 12 giao dịch.
+- Browser tại `http://127.0.0.1:3100/audit` đăng nhập `hao2` và hiển thị Audit
+  #1 cho `sim-ubuntu-01-000010`: `v0 NEW` -> `v1 INVESTIGATING`, actor xác thực.
+- Regression `python3 -m unittest discover -s simulator/tests -v` đạt **23/23**.
+  Không có PaySim CSV trong `data/raw/`, nên chưa chạy replay CSV live.
+- Không build lại hoặc restart dịch vụ trong lần xác nhận này; triển khai hiện
+  tại đã healthy và có thể tiếp tục dùng qua tunnel.
+
+## Bàn giao 2026-09-30 - Giữ idempotency khi assignee thay đổi
+
+- Sửa API feedback để kiểm tra `assigned_to` trong cùng transaction ghi, sau bước
+  replay theo `request_id`. Vì vậy retry của một request đã commit vẫn trả lại
+  kết quả cũ nếu analyst sau đó bị disable/đổi role; một edit mới vẫn trả 422
+  nếu assignee không còn là analyst active.
+- Thêm regression test `test_feedback_replay_survives_assignee_deactivation`;
+  test cũng xác nhận không sinh audit entry thứ hai và edit mới bị từ chối.
+- `python3 -m py_compile` và `git diff --check` đạt. Docker suite đạt **80 test
+  và 48 subtests**; còn cảnh báo deprecation `httpx`/Starlette như trước.
+- Không đổi schema, score, threshold hoặc UI contract.
+
+## Bàn giao 2026-09-30 - PaySim replay adapter / ML-04-05 blocker
+
+- `simulator/paysim_replay.py` hỗ trợ replay CSV có giới hạn tối đa 1000 dòng,
+  ID ổn định theo run-id và số dòng, kiểm tra thứ tự step/kiểu/amount; chỉ gửi
+  bốn trường API. Nhãn `isFraud`, `isFlaggedFraud`, balance và account IDs không
+  được đưa vào payload. Batch được validate xong mới login/send; dry-run không mạng.
+- Thêm test adapter; toàn bộ simulator đạt **23 tests**, ML regression đạt
+  **54 passed**. `git diff --check` và py_compile đạt.
+- Checkout này không có `data/raw/` PaySim CSV và `lightgbm` chưa cài, nên chưa
+  thể huấn luyện/đánh giá ML-04, chốt ML-05 hoặc chạy replay live. Cần máy có
+  file PaySim đã tải cục bộ (không commit) và dependency LightGBM được cài;
+  sau đó chạy dry-run trước rồi replay có giới hạn.
+
+## Bàn giao 2026-09-30 - Kiểm tra replay PaySim
+
+- Rà soát `simulator/paysim_replay.py` và test fail do fixture “missing columns”
+  thực tế vẫn có đủ `step,type,amount`; sửa fixture thành thiếu `amount` để
+  kiểm tra đúng fail-closed. Không thay contract hay logic runtime.
+- Chạy `python3 -m unittest discover -s simulator/tests -v`: **16 tests passed**,
+  gồm whitelist payload, thứ tự step, số lẻ amount, dry-run không đăng nhập,
+  retry/idempotency/logout và viewer bị từ chối gửi.
+- Ubuntu chưa có PaySim CSV trong `data/raw/` (chỉ `.gitkeep`), nên chưa replay
+  dữ liệu thật qua API. Không tạo hoặc commit dataset; cần đặt CSV local trước
+  khi chạy nghiệm thu SIM-01 live.
+
+## Bàn giao 2026-09-30 - Feedback/audit trực tiếp trên Ubuntu
+
+- Khôi phục NetworkManager và restart Docker sau khi bridge Docker mất IPv4.
+  Web /api/config và API /health/ready truy cập được từ host Ubuntu; container
+  web/API/PostgreSQL đều healthy. Đã ngắt/nối lại net0, giữ loại Shared Network.
+- Smoke qua HTTP bên trong container: đăng nhập analyst tạm, đọc giao dịch
+  sim-ubuntu-01-000010, lưu NEW -> INVESTIGATING phiên bản 1 và đọc lại thành
+  công. Audit #1 có actor_verified=true, before version 0 và after version 1.
+  Ghi chú: Ubuntu reboot E2E feedback check (tên ghi chú test, không chứng minh
+  đã reboot). Không gán kết luận FRAUD/LEGITIMATE; tổng giao dịch vẫn là 12.
+- Kiểm tra độc lập xác nhận feedback khớp audit, tài khoản ubuntu_e2e_b148f347
+  cùng session đã xóa; endpoint feedback/audit trả 401 khi không đăng nhập.
+  assigned_to trong feedback vẫn giữ tên tài khoản test đã xóa để giữ minh
+  chứng; lần thao tác UI kế tiếp cần nhận xử lý bằng analyst đang hoạt động.
+- Sau khi người dùng mở lại SSH tunnel, browser tại 127.0.0.1:3100 đăng nhập
+  hao2 hiển thị đủ 12 giao dịch và trang `/audit` đã tải bản ghi #1 lúc
+  06:41 30/9/2026 với nhãn tài khoản xác thực. Như vậy feedback/audit đã được
+  xác minh cả API lẫn giao diện; không cần sửa code.
+- Kết nối Mac -> VM trước đó báo No route to host sau resume nhưng hiện tunnel
+  đã hoạt động lại theo ảnh người dùng cung cấp.
+- Đính chính: thao tác prlctl start ngày 30/9 là resume VM từ suspended,
+  không phải reboot hệ điều hành. Chưa có bằng chứng reboot VM thành công.
+
+## Bàn giao 2026-09-24 - Xác nhận dashboard Ubuntu tích hợp API
+
+- Kiểm tra trực tiếp qua SSH tunnel: web 127.0.0.1:3100 trả /api/config với
+  apiUrl=http://127.0.0.1:8100; API /health/live trả ok, /health/ready trả ready
+  và model paysim-logistic-baseline-v1. Hai tunnel đang do tiến trình SSH giữ.
+- Chrome tại 127.0.0.1:3100 đăng nhập hao2 (analyst), hiển thị Realtime đang
+  kết nối và đủ 12 ID sim-ubuntu-01-000001 đến sim-ubuntu-01-000012. Điểm trung
+  bình 0.3346; giao dịch 000010 có điểm 0.9787. Quyết định vẫn Chưa áp dụng.
+- Xác nhận bản web mới đã triển khai; ghi chú /api/config 404 bên dưới là
+  lịch sử trước cập nhật. Không thay API contract, model hoặc threshold.
+- Sau hướng dẫn restart PostgreSQL/API, người dùng báo ready. Agent kiểm tra
+  /health/ready qua 8100 đạt, tải lại Chrome và xác nhận đủ 12 ID, số tiền,
+  điểm và thời gian nhận hiển thị như trước; phiên hao2 và realtime hoạt động.
+  Lệnh restart do người dùng thực hiện, agent không thu log Docker của lệnh.
+- Chưa kiểm tra reboot VM. SSH BatchMode từ phiên agent bị từ chối xác thực;
+  các thao tác host tiếp theo cần terminal Ubuntu đã đăng nhập của người dùng.
+
+## Bàn giao 2026-09-30 - Kiểm tra sau resume VM (trước sửa mạng)
+
+- Parallels VM `Ubuntu 24.04.3 ARM64` đã resume từ suspended. Docker daemon hoạt
+  động; `infra-fraud-web-1`, `fraud-api-fraud-api-1` và
+  `fraud-api-postgres-1` đều `Up (healthy)`.
+- Kiểm tra trực tiếp trong VM: API `/health/ready` trả `ready` với model
+  `paysim-logistic-baseline-v1`; PostgreSQL còn đủ 12 transactions. Bảng
+  `analyst_feedback` và `audit_logs` lúc kiểm tra đều 0; không có bằng chứng
+  dữ liệu đã bị reset.
+- Sau resume, NetworkManager đã cấp lại `10.211.55.3` nhưng Mac chưa kết nối
+  được tới SSH/22 (host báo `No route to host`), nên chưa mở lại tunnel để
+  chạy browser flow feedback/audit. Đã start NetworkManager trong bước này.
+- Bước kế tiếp: khôi phục kết nối Parallels Shared Network/SSH, sau đó chạy
+  một giao dịch kiểm thử và xác minh `INVESTIGATING`, phiên bản feedback và
+  audit entry trên dashboard.
+
+## Bàn giao 2026-09-24 - Kiểm tra Ubuntu qua ảnh terminal
+
+- Ảnh terminal NguyenVanHao@VKU xác nhận simulator ubuntu-01 replay đủ 12 dòng
+  (created=0, replayed=12, complete), kể cả sau restart container API. Chưa
+  kiểm tra restart PostgreSQL hoặc reboot VM trong bước này.
+- Web Ubuntu healthy, smoke /, /metrics, /transactions đều OK; tuy nhiên
+  GET /api/config trả 404 nên chưa xác nhận bản web tích hợp API đã triển khai.
+- Chuẩn bị outputs/fraud-web-ubuntu.tar.gz gồm 69 file web/config, không chứa
+  credentials/dataset/backend. npm test đạt trên Mac; handler build trả 200
+  và đúng PUBLIC_API_URL runtime. Chờ người dùng chuyển gói và build trên Ubuntu.
+- Dự kiến dùng web tunnel Mac 3100 -> Ubuntu 3000, API 8100 -> 8000 và
+  PUBLIC_API_URL=http://127.0.0.1:8100 để tránh nhầm API Mac tại port 8000.
+
+
+## Bàn giao 2026-09-24 - Simulator synthetic-v1
+
+- Thêm simulator/run.py, CLI standard library Python 3.12+, dry-run, seed/run-id,
+  routine/mixed, tối đa 1000 dòng, khoảng nghỉ và retry giới hạn. Đăng nhập analyst
+  bằng prompt kín hoặc file local private đã có; cookie trong bộ nhớ, logout khi
+  kết thúc. Không có credential trong code/log và không dùng DB trực tiếp.
+- Gửi lại cùng ID/payload khi timeout/5xx; dừng khi 401/403/409/422/429. Summary
+  phân biệt created/replayed và status complete/failed/interrupted; Ctrl-C 130.
+  Mỗi 10 dòng step tăng; mixed có transfer lớn nhưng không gán nhãn gian lận.
+- Skill Test Master và DevOps Engineer được đọc/áp dụng; test image hiện có copy
+  simulator và chạy cùng suite API nên CI tự bao phủ. Không đổi runtime API image.
+- Kết quả: 13 unittest simulator đạt trên host; tổng Docker **69 passed + 19
+  subtests** trong 22,11 giây. Có 1 warning TestClient/httpx như trước.
+- Live: run-id sim01-check-20260924 tạo 12 dòng; chạy lại tạo 0, replay 12.
+  WebSocket runtime đăng nhập viewer nhận đủ 12 ID duy nhất và snapshot tiếp theo.
+  TRANSFER lớn dòng 10 score 0,978716, decision=null. Dữ liệu demo được giữ lại.
+  Tài khoản viewer tạm dùng kiểm tra socket đã dọn; credentials local không in log.
+- Tài liệu giải thích thuật ngữ/cách chạy/dừng/phục hồi ở simulator/README.md;
+  DEC-016 Proposed. Chưa chạy CI remote/Ubuntu VM, chưa replay PaySim CSV,
+  benchmark tải hoặc đánh giá chất lượng ML bằng dữ liệu synthetic.
+- Tiếp theo: replay CSV theo thời gian với whitelist bốn trường API; hoặc ML-04/05
+  theo owner để cải thiện model và chốt threshold trước cảnh báo tự động.
+
+## Bàn giao 2026-09-24 - Đăng nhập và phân quyền
+
+- Hoàn thiện migration 003 và session PostgreSQL 8 giờ. Password băm scrypt,
+  session chỉ lưu hash; API/WS yêu cầu user active. Viewer đọc, analyst ghi;
+  đăng xuất/hết hạn/vô hiệu hóa thu hồi truy cập. Có CSRF header/origin guard,
+  CORS credentials, no-store và login rate limit dùng DB.
+- Feedback bỏ actor từ client, server gắn username/actor_verified; assignee
+  phải là analyst active. Audit cũ vẫn ghi tên tự khai, không sửa lịch sử cũ.
+- Dashboard có login/logout, danh tính thật ở sidebar/header, viewer read-only,
+  nút nhận xử lý bằng tài khoản hiện tại và error boundary. Kiểm tra phiên có
+  generation guard để phản hồi cũ không ghi đè login/logout mới.
+- TypeScript strict đã đạt: sửa kiểu status trong mock-data, loại đúng các file
+  Cloudflare/D1 đã khai báo legacy ở docs/LEGACY.md khỏi tsconfig. Thêm npm run
+  typecheck và CI web gate. Không cài lại dependency legacy.
+- Xác minh: **55 API tests passed** (18,79 giây, Docker Desktop ARM64), smoke live
+  đạt; npm test (build + render 6 route), npm run typecheck, ESLint phần sửa đạt.
+  Còn cảnh báo deprecation TestClient/httpx; Ubuntu VM/CI remote chưa chạy.
+- Browser: viewer login xem realtime và không lưu được; analyst gửi transaction
+  demo-6dec99a3-0ae9-49d7-bd0a-8566a7c622d1, nhận xử lý INVESTIGATING v1, ghi note
+  kiểm thử, audit #2 hiển thị tài khoản xác thực; logout về form. Không kết luận
+  fraud/legitimate. Tài khoản qa_auth_* đã disable và thu hồi phiên sau test;
+  giữ bản ghi demo làm bằng chứng, actor cũ Demo QA vẫn là unverified.
+- Local web 127.0.0.1:3000 và API 8000 đã cập nhật. Hai tài khoản demo dùng thử
+  được tạo ngẫu nhiên, credential chỉ lưu ở infra/.env.demo-accounts (mode 600,
+  Git ignore). Máy khác dùng scripts/api-service.sh create-user USER ROLE,
+  nhập mật khẩu 12-256 ký tự. Không copy file credential vào Git/chat.
+- DEC-015 Proposed chờ review leader/owner. Không đổi model/threshold/decision;
+  chưa MFA/password recovery/admin UI. Bước tiếp theo SIM-01: phát luồng dữ liệu
+  mô phỏng qua API đã đăng nhập; ML-04/05 và nghiệm thu Ubuntu tiếp tục theo board.
+
+## Bàn giao 2026-09-24 - Analyst feedback và audit log
+
+- Thêm migration 002 cho `analyst_feedback` và `audit_logs`; migration runner áp dụng file SQL theo thứ tự, advisory lock và kiểm checksum migration cũ. Không sửa dữ liệu `transactions`.
+- Thêm GET/PUT `/api/transactions/{id}/feedback` và GET `/api/audit`. Feedback dùng version để phát hiện ghi đè, request UUID để retry idempotent, khóa giao dịch khi cập nhật cạnh tranh. Feedback và audit commit nguyên tử; audit lỗi rollback feedback.
+- Workflow kiểm tra NEW/INVESTIGATING/RESOLVED; trạng thái xử lý cần người nhận, RESOLVED cần FRAUD/LEGITIMATE và ghi chú. Kết luận analyst không đổi model score hoặc decision=null.
+- Dashboard chi tiết có form nhận xử lý/kết luận, giữ draft khi conflict, tải bản mới chủ động và thông báo actor tự khai; thêm `/audit` hiển thị lịch sử trước/sau, phân trang cursor. Browser đã lưu `smoke-baseline-v1` thành INVESTIGATING v1 và hiển thị audit entry.
+- Kiểm thử container: **44 passed** trong 5,09 giây; build/render web, ESLint phần mới và `git diff --check` đạt. Cảnh báo deprecation TestClient/httpx còn nhưng không làm test thất bại.
+- Giới hạn: chưa có authentication/phân quyền, actor/assigned_to chưa xác thực; DB admin vẫn có thể sửa audit. Cảnh báo tự động, reason codes, Redis/worker và LightGBM vẫn chưa có.
+
+## Bàn giao 2026-09-24 - Metrics offline và danh sách xem xét
+
+- `GET /api/metrics` đọc validation/test, threshold offline, SHA-256 từ artifact ML-03. Giao diện có chọn tập và confusion matrix; bỏ kết quả LightGBM và p95 giả, p95 hiện là chưa đo.
+- `GET /api/review-candidates` xếp hạng tối đa 100 giao dịch cùng model hash, không dùng threshold baseline tạo cảnh báo. `/alerts` polling 5 giây, chi tiết tải giao dịch thật theo ID. Bỏ badge 7, reason codes giả và form chỉ lưu state local.
+- Giữ `decision=null`; không đổi schema/model/threshold. Alert tự động và lưu phản hồi analyst vẫn thuộc API-02/ML-05. Contract mới ghi ở DEC-013 (Proposed).
+- Kiểm thử: 27 integration test API đạt trong 3,96 giây; build/render web và ESLint phần mới đạt. Một cảnh báo deprecation TestClient/httpx vẫn còn. Full TypeScript check và Ubuntu nghiệm thu chưa được giải quyết trong task này.
+- Browser xác nhận PR-AUC test 0,110490 và validation 0,064035; chuyển tập, xem danh sách/chi tiết smoke-baseline-v1, quay lại và layout màn hình hẹp hoạt động. Sửa lỗi `next/link` của vinext beta.2 (RSC transition TypeError) bằng PageLink dùng điều hướng HTML cho sidebar và luồng xem xét; mỗi lần đổi trang sẽ tải document mới. Sửa overlay menu thành button có tên truy cập.
+- Sửa ghi chú phiên trước: runtime Uvicorn cần dependency `websockets==15.0.1`, đã pin trong backend/requirements.in và requirements.txt; test ASGI đơn thuần không đủ chứng minh HTTP upgrade ở runtime.
+
+## Bàn giao 2026-09-24 - Nối dashboard với API
+
+- Dashboard Tổng quan và Giao dịch đã bỏ dữ liệu tự sinh: dùng `GET /api/dashboard`, gửi giao dịch qua `POST /api/transactions` và nhận snapshot qua `/ws/events`. Có trạng thái kết nối, timestamp, polling fallback, reconnect backoff, lọc ID/loại và chi tiết model/score.
+- API thêm snapshot repeatable-read tối đa 100 dòng, CORS localhost/dev origins và WebSocket origin guard. Compose nhận `PUBLIC_API_URL` và `WEB_ORIGINS`; mặc định dashboard local tìm API tại port 8000.
+- Xác minh browser: trạng thái `Realtime đang kết nối`, tổng `1`, dòng `smoke-baseline-v1`, score `0.8392` xuất hiện từ database. `npm test`, ESLint phần thay đổi và `git diff --check` đạt.
+- `npx tsc` vẫn báo lỗi legacy Cloudflare/Drizzle và type narrowing trong `app/lib/mock-data.ts`, không phát sinh từ phần nối; không dùng TypeScript check toàn repo làm gate hiện tại.
+- `bash scripts/api-test.sh` sau thay đổi đạt 26/26 trong 3,88 giây; có một cảnh báo deprecation từ Starlette TestClient/httpx. Không thêm dependency websocket vì Starlette/TestClient đã hỗ trợ endpoint này.
+- DEC-012 là Proposed. Cảnh báo, feedback, metrics và quyết định nghiệp vụ còn mock; chưa tuyên bố full MVP.
+
+## Bàn giao 2026-09-24 - Tiếp tục API baseline sau phiên bị ngắt
+
+- Hoàn thiện phần API/PostgreSQL đang có trong worktree: FastAPI ingest/list/detail, scoring ML-03 kiểm SHA-256, idempotency có kiểm tra payload, migration checksum/advisory lock, Docker Compose với volume bền vững. API vẫn là baseline demo, decision=null, dashboard chưa nối API.
+- Bổ sung `scripts/api-test.sh` tạo project/database tmpfs độc lập mỗi lần chạy, truyền exit code pytest và tự dọn container/network; thêm job API vào CI Ubuntu 24.04. `backend/README.md` có contract, lệnh chạy, giới hạn và vận hành credential.
+- Kiểm thử: chạy lại script test mới đạt 23/23 trong 1,52 giây và tự dọn tài nguyên thành công; smoke live đạt; restart cả PostgreSQL/API giữ nguyên payload, score và timestamp. ML regression đạt 54/54 trong 17,97 giây. Bash syntax, Compose config và git diff --check đạt. Có một cảnh báo deprecation từ Starlette TestClient/httpx, không làm test thất bại.
+- Docker Desktop ARM64 đã khả dụng, API và PostgreSQL healthy trên host loopback 8000; đây chưa phải minh chứng Ubuntu VM. CI remote chưa chạy.
+- DEC-011 là Proposed, chờ leader và owner Backend/AI review contract/schema. Chưa đổi threshold/model, chưa thêm queue/WebSocket/alerts; các task full stack còn DOING/TODO.
+- Việc tiếp theo: review contract, nghiệm thu trên Ubuntu, rồi nối simulator/dashboard qua API và bổ sung WebSocket. ML-04/05 tiếp tục theo kế hoạch AI.
+
 ## Bàn giao 2026-09-22 - Chuẩn bị Ubuntu VM
 
 - Dependency web hiện đã đầy đủ; `npm ls --depth=0` và `npm test` đạt trên macOS (Node 24.20.0). Test render kiểm tra năm route, static assets và 404; chưa phải kiểm thử container.
@@ -52,7 +587,7 @@
 - File CSV/ZIP nằm trong `data/raw/` và được Git ignore; không được push lên GitHub.
 - Dashboard hiện là lớp quan sát mock; backend Fraud Detection thật chưa tích hợp.
 
-## Việc tiếp theo
+## Việc tiếp theo (lịch sử ML-03; xem bàn giao mới nhất phía trên)
 
 1. `thành viên cũ` chấp nhận lời mời collaborator trên GitHub.
 2. Thành viên còn lại clone repository và mở đúng thư mục đó trong Codex.

@@ -1,0 +1,14 @@
+services:
+  fraud-api:
+    build:
+      target: runtime-lightgbm
+    environment:
+      SCORING_MODEL: lightgbm
+      ML_ARTIFACT_DIR: /app/ml/artifacts
+    volumes:
+      - type: bind
+        source: ../ml/artifacts
+        target: /app/ml/artifacts
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PageLink as Link } from "@/components/ui/PageLink";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
@@ -15,6 +15,7 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import { useState } from "react";
+import { useUser } from "@/components/AuthGate";
 
 const NAV_SECTIONS = [
   {
@@ -22,7 +23,7 @@ const NAV_SECTIONS = [
     items: [
       { href: "/", label: "Tổng quan", icon: LayoutDashboard },
       { href: "/transactions", label: "Giao dịch", icon: ArrowLeftRight },
-      { href: "/alerts", label: "Cảnh báo", icon: Bell, badge: 7 },
+      { href: "/alerts", label: "Cảnh báo giao dịch", icon: Bell },
       { href: "/metrics", label: "Hiệu năng mô hình", icon: BarChart3 },
     ],
   },
@@ -36,6 +37,7 @@ const NAV_SECTIONS = [
 ];
 
 export function Sidebar() {
+  const user = useUser();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -43,7 +45,8 @@ export function Sidebar() {
   return (
     <>
       {mobileOpen && (
-        <div
+        <button
+          aria-label="Đóng menu điều hướng"
           className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden fade-in"
           onClick={() => setMobileOpen(false)}
         />
@@ -119,19 +122,6 @@ export function Sidebar() {
                     )}
                     <Icon className={cn("w-[18px] h-[18px] shrink-0", active && "text-primary")} strokeWidth={2} />
                     {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
-                    {!collapsed && item.badge && (
-                      <span className={cn(
-                        "px-1.5 py-0.5 text-[10px] font-bold rounded-full tabular-nums",
-                        active
-                          ? "bg-danger/20 text-danger"
-                          : "bg-bg-muted text-text-muted"
-                      )}>
-                        {item.badge}
-                      </span>
-                    )}
-                    {collapsed && item.badge && (
-                      <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-danger" />
-                    )}
                   </Link>
                 );
               })}
@@ -161,17 +151,17 @@ export function Sidebar() {
           {!collapsed ? (
             <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-bg-hover transition-colors cursor-pointer">
               <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm shrink-0">
-                NVH
+                {user?.username.slice(0, 2).toUpperCase()}
               </div>
               <div className="flex flex-col leading-tight min-w-0 flex-1">
-                <span className="text-xs font-semibold text-text-primary truncate">Nguyễn Văn Hảo</span>
-                <span className="text-[10px] text-text-muted">Leader · Linux/MLOps</span>
+                <span className="text-xs font-semibold text-text-primary truncate">{user?.username}</span>
+                <span className="text-[10px] text-text-muted">{user?.role === "analyst" ? "Analyst · Xử lý giao dịch" : "Viewer · Chỉ xem"}</span>
               </div>
             </div>
           ) : (
             <div className="flex justify-center">
               <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm">
-                NVH
+                {user?.username.slice(0, 2).toUpperCase()}
               </div>
             </div>
           )}

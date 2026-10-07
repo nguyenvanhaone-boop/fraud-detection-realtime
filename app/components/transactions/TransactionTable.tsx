@@ -53,7 +53,7 @@ export function TransactionTable({
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-lg bg-bg-surface shadow-sm">
+      <div className="overflow-x-auto rounded-lg bg-bg-surface shadow-sm" style={maxHeight ? { maxHeight } : undefined}>
         <table className="w-full min-w-[640px]">
           <thead>
             <tr className="border-b border-border-default bg-bg-elevated">

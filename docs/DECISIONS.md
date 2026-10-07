@@ -1,5 +1,119 @@
 # Decision Log
 
+## DEC-021 - Opt-in simulated decisions, persisted alerts and measured ingest latency
+
+- Date: 2026-10-07. Status: Proposed; implemented for demo, pending team review.
+- `DECISION_POLICY=disabled` preserves null decisions by default. Explicit `demo`
+  mode requires `DEMO_REVIEW_THRESHOLD`; optional `DEMO_BLOCK_THRESHOLD` must be
+  greater. Finite values in [0,1] only; invalid configuration fails startup.
+  Decisions compare the unrounded model score and store policy/version/thresholds
+  with each result. Replays and historical rows never acquire a new decision.
+- `/api/alerts` lists persisted REVIEW/BLOCK_SIMULATED transactions across model
+  versions, newest first, bounded/paginated; `/api/alerts/{transaction_id}` reads
+  one. Each transaction is its own stable alert identity, so creation is atomic
+  with ingestion/idempotency. Existing feedback/audit endpoints handle resolution.
+  Migration 004 adds a partial index; no old migrations or scores are rewritten.
+- `demo-service.sh init` writes an ignored demo config: review uses the LightGBM
+  validation threshold 0.0011758743211919232; block 0.5 is an illustrative demo
+  cutoff, NOT optimized/calibrated or approved banking policy. Synthetic test
+  scenarios demonstrate decisions, not model quality. No real money is blocked.
+- `/api/metrics.latency` uses at most 1000 successful HTTP 201 ingest timings per
+  API process since startup, nearest-rank p95; includes auth/scoring/database,
+  excludes transport/WebSocket latency, errors and replays. Live acceptance
+  separately reports sequential loopback HTTP round trips and WS reconnect time.
+- MVP uses synchronous scoring and 2-second WS snapshots per DEC-004. Redis,
+  independent workers and MLflow remain follow-up infrastructure; not required to
+  demonstrate the current bounded end-to-end flow.
+
+## DEC-019 - Baseline reason codes trong response API
+
+- Ngày: 2026-09-30. Trạng thái: Proposed (chờ leader/AI và Backend review).
+- Response giao dịch thêm `risk_score` (0–100, chỉ để hiển thị) và
+  `reason_codes`; reason codes lấy ba đóng góp dương lớn nhất của Logistic
+  baseline sau preprocessing, sắp xếp ổn định theo độ lớn rồi tên feature.
+- `decision` vẫn là `null`, `score_semantics` vẫn là
+  `uncalibrated_ranking_score`, không áp dụng threshold để approve/review/block.
+  Reason codes mô tả đóng góp vào ranking, không phải nguyên nhân nhân quả.
+- Các bản ghi cũ không có hai trường mới được đọc tương thích với
+  `risk_score = model_score * 100` và danh sách reason codes rỗng. Không đổi
+  schema PostgreSQL, transaction payload, idempotency hoặc LightGBM offline
+  artifact/TreeSHAP contract.
+
+## DEC-020 - Chế độ LightGBM runtime có cấu hình và fail-closed
+
+- Ngày: 2026-09-30. Trạng thái: Proposed (chờ leader/AI và Backend review).
+- API mặc định `SCORING_MODEL=baseline`. Chế độ `SCORING_MODEL=lightgbm` dùng
+  image target riêng có package LightGBM và mount read-only
+  `ml/artifacts/lightgbm_v1.{json,txt}`; `infra/compose.lightgbm.yaml` cung
+  cấp cấu hình này. Artifact được kiểm SHA-256, feature order, split,
+  preprocessor và objective trước khi nhận traffic.
+- LightGBM runtime lưu score, risk score, TreeSHAP reason codes và explanation
+  vào `score_result`; replay trả nguyên bản ghi đã lưu, không rescoring. Giao dịch
+  cũ từ baseline vẫn đọc được sau khi đổi model; đổi lại baseline không sửa dữ
+  liệu LightGBM đã lưu.
+- `decision` và `operational_threshold` vẫn là `null`; thiếu package, artifact
+  hoặc metadata làm startup thất bại, không tự fallback âm thầm.
+
+## DEC-018 - Tách dependency LightGBM offline khỏi runtime baseline
+
+- Ngày: 2026-09-30. Trạng thái: Proposed (chờ leader/AI và Backend review).
+- `fraud_ml` chỉ tải `LightGBMScorer` khi caller offline thực sự yêu cầu; API
+  realtime hiện dùng Logistic baseline nên không cần cài LightGBM trong image
+  backend. Hai export LightGBM vẫn giữ nguyên qua lazy import để các script ML
+  và test có dependency `lightgbm` tiếp tục dùng cùng API Python.
+- Lý do: image API phải khởi động được với bộ dependency runtime tối thiểu;
+  LightGBM artifact/TreeSHAP là phần huấn luyện và giải thích offline, chưa
+  được nối vào scoring API. Không thay model, score semantics, threshold hoặc
+  contract HTTP.
+
+## DEC-017 - LightGBM model v1 và đánh giá temporal
+
+- Ngày: 2026-09-30. Trạng thái: Proposed (chờ leader/AI owner review).
+- ML-04 dùng cùng `temporal_split_v1` và `preprocessor_v1` với baseline; không
+  dùng `isFraud` làm feature, loại `isFlaggedFraud`, balances và account IDs.
+  Stress slice 719–743 chỉ để kiểm tra phản ứng.
+- Cấu hình reproducible: LightGBM 4.7.0, seed 42, 4 threads, 300 boosting
+  rounds tối đa, learning rate 0.05, 7 leaves, min data 100, L2=1,
+  `scale_pos_weight=1`, early stopping 40 rounds theo validation average
+  precision. Best iteration 154.
+- Threshold chọn trên validation với recall floor 80%, không tune lại sau khi
+  mở test. PR-AUC validation/test 0.340137/0.238533, cao hơn Logistic baseline
+  5.31x/2.16x. Đây vẫn là ranking score chưa calibration và chưa đổi API,
+  decision hoặc operational threshold.
+- Artifact model text/JSON chỉ tạo local trong `ml/artifacts/`, không commit.
+- Test đã được mở ở lần chạy sơ bộ; final run là development comparison,
+  không phải đánh giá trên holdout chưa từng xem. Lịch sử thử nghiệm ghi trong
+  `ml/reports/ml04_experiments.md`; cần holdout mới cho tuyên bố chất lượng tiếp.
+
+## DEC-016 - Simulator synthetic-v1 qua API hiện tại
+
+- Ngày: 2026-09-24. Trạng thái: Proposed (đã kiểm thử local, chờ leader review).
+- CLI Python standard library tạo tối đa 1000 giao dịch giả lập, hỗ trợ dry-run,
+  seed/run-id, step tăng mỗi 10 dòng, khoảng nghỉ 0,1-60 giây. Payload giữ đúng
+  transaction_id/step/type/amount. Không đổi schema/API/model/threshold.
+- Generator dùng SHA-256 theo version/seed/index để giữ nguyên prefix khi tăng
+  count; ID sim-{run_id}-{index}. Cùng cấu hình/version và run-id cho phép replay
+  idempotent. Mixed thêm một TRANSFER lớn mỗi 10 dòng, không gán nhãn gian lận.
+- Đăng nhập analyst bằng cookie bộ nhớ, gửi header hiện hành và logout khi xong.
+  Password nhập kín hoặc đọc file credential local đã được phê duyệt ở DEC-011/015;
+  không nhận password qua argv, không thực thi file như shell, không in secrets.
+- Retry có giới hạn cho lỗi mạng/500/502/503/504, giữ nguyên payload/ID, chờ 1/2/4
+  giây; lỗi quyền/validation/conflict/rate-limit dừng ngay. Summary đếm kết quả
+  đã xác nhận, không tuyên bố lỗi mạng đồng nghĩa chưa lưu. HTTP chỉ loopback,
+  remote dùng HTTPS/tunnel, không follow redirect.
+- Bản đầu chỉ synthetic, chưa replay CSV PaySim, đo tải/latency hoặc queue.
+  Dữ liệu không dùng để đánh giá chất lượng mô hình. Ubuntu VM còn chờ nghiệm thu.
+
+## DEC-015 - Session và phân quyền cho dashboard demo
+
+- Ngày: 2026-09-24. Trạng thái: Proposed (đã kiểm thử local, chờ leader và owner Backend/Realtime review contract/schema theo AGENTS.md).
+- Migration 003 thêm app_users, auth_sessions, login_attempts và audit_logs.actor_verified. Mật khẩu băm scrypt có salt; token ngẫu nhiên 32 byte chỉ lưu SHA-256 trong database. Phiên hết hạn sau 8 giờ, không tự gia hạn; đăng xuất thu hồi phiên ở máy chủ.
+- POST /api/auth/login, GET /api/auth/me, POST /api/auth/logout. Cookie HttpOnly, SameSite=Strict; COOKIE_SECURE=true khi dùng HTTPS, false chỉ cho HTTP local. Client gửi credentials=include; request ghi phải có X-Requested-With: FraudShield và Origin nếu có phải trong WEB_ORIGINS. Web/API phải cùng site; localhost và 127.0.0.1 không được trộn.
+- Các API dữ liệu và WebSocket yêu cầu phiên hợp lệ. Viewer chỉ đọc; analyst được ingest và lưu feedback. API đọc lại active/role mỗi request, WS mỗi snapshot. Health và tài liệu OpenAPI vẫn công khai. Giới hạn login dùng PostgreSQL: 10 lần/tài khoản và 50 lần/IP trong cửa sổ 15 phút, tính cả lần thành công; không tin X-Forwarded-For.
+- Feedback không nhận actor từ client; server ghi username và actor_verified=true. assigned_to phải là analyst đang hoạt động. Migration giữ audit cũ với actor_verified=false; không xác nhận ngược danh tính tự khai. Không thay score, model hoặc decision=null.
+- UI có login/logout, nhận xử lý bằng tài khoản hiện tại, quyền chỉ xem và error boundary. Các lời gọi psycopg đồng bộ chạy trong sync endpoint/threadpool để không chặn event loop; chưa chuyển toàn backend sang async driver.
+- Chỉ demo local: chưa MFA, tự đăng ký, khôi phục mật khẩu, giao diện quản trị hoặc audit chống sửa bởi DB admin. Không bật truy cập public. Không có credential mặc định trong Git.
+
 Các quyết định đã chấp nhận không được thay đổi âm thầm. Thêm mục mới nếu cần thay đổi hoặc thay thế quyết định cũ.
 
 ## DEC-001 — Context chung nằm trong repository
@@ -76,6 +190,42 @@ Các quyết định đã chấp nhận không được thay đổi âm thầm. 
 - Trạng thái: Accepted
 - Quyết định: script bootstrap dành cho Ubuntu 24.04 VM sử dụng Git, OpenSSH và gói Ubuntu `docker.io`/`docker-compose-v2`; nếu Docker và Compose đã có thì giữ nguyên. Không trộn Docker CE với gói Ubuntu. Node/Python trên host không bắt buộc khi chỉ chạy dashboard container.
 - Ảnh hưởng: không tự thay đổi firewall, quyền Docker socket hoặc nhóm của user; dùng sudo cho thao tác Docker khi cần. Truy cập dashboard từ Mac qua SSH tunnel, giữ bind loopback.
+
+## DEC-011 - API baseline đồng bộ và PostgreSQL
+
+- Ngày: 2026-09-24
+- Trạng thái: Proposed (đã triển khai local; chờ leader và owner Backend/AI review contract/schema)
+- Quyết định: FastAPI nhận transaction_id, step, type, amount; validate và canonical hóa amount thành chuỗi hai chữ số thập phân. Chấm điểm bằng artifact/preprocessor ML-03 đã kiểm hash; lưu payload và toàn bộ score_result cùng timestamp trong PostgreSQL. Primary key đảm bảo idempotency dưới concurrency: 201 khi mới, 200 khi replay, 409 khi cùng ID khác payload.
+- Giới hạn: score là uncalibrated_ranking_score, scoring_mode=baseline_demo, decision=null. Không dùng threshold baseline làm quyết định nghiệp vụ; không thay model/feature contract. API list/detail và live/ready có sẵn; queue, WebSocket, alerts và dashboard integration chưa có.
+- Vận hành: Python 3.12 và PostgreSQL 16 qua Compose riêng, API non-root, loopback, healthcheck/restart/log rotation, volume database bền vững. Migration có advisory lock/checksum; integration test dùng database tmpfs độc lập. Credential tạo ngẫu nhiên trong file Git ignore mode 600.
+- Bằng chứng: 23 integration test đạt trên Docker Desktop ARM64, API smoke đạt; chưa xác nhận Ubuntu VM hoặc CI remote.
+
+## DEC-012 - Dashboard nối API baseline qua REST và WebSocket snapshot
+
+- Ngày: 2026-09-24
+- Trạng thái: Proposed (đã chạy local; chờ owner Backend/Realtime review)
+- Quyết định: Dashboard dùng `GET /api/dashboard` để tải snapshot và `/ws/events` để nhận lại cửa sổ 100 giao dịch mới nhất mỗi 2 giây. WebSocket gửi lại snapshot đầy đủ thay vì yêu cầu Redis/worker, vì API hiện là luồng đồng bộ một process. Khi mất socket, client giữ dữ liệu cuối, polling REST tạm thời và tự reconnect với backoff.
+- Giới hạn: chỉ nối trang Tổng quan/Giao dịch; Cảnh báo, feedback, metrics và các quyết định APPROVE/REVIEW/BLOCK vẫn chưa được bật. Score hiển thị là `uncalibrated_ranking_score`, không phải xác suất hoặc quyết định nghiệp vụ.
+- Bảo vệ: CORS và WebSocket origin chỉ cho localhost/dev origins; API URL có thể cấu hình qua `PUBLIC_API_URL`. API snapshot dùng repeatable-read và giới hạn 100 dòng.
+
+## DEC-013 - Đánh giá offline và danh sách xem xét từ dữ liệu thật
+
+- Ngày: 2026-09-24
+- Trạng thái: Proposed (triển khai local, chờ review Backend/AI)
+- Quyết định: `GET /api/metrics` cung cấp kết quả validation/test trong artifact ML-03 đang được API tải. Ngưỡng trong response chỉ là ngưỡng đánh giá offline; p95=null do chưa đo. Không trình bày kết quả LightGBM giả.
+- `GET /api/review-candidates?limit=100` trả tối đa 100 giao dịch cùng model_sha256 với artifact đang chạy, sắp xếp score giảm dần rồi thời gian/ID giảm dần. operational_threshold=null, không lọc bằng ngưỡng baseline và không sinh alert/decision. Đây là danh sách ưu tiên xem xét, không thay thế API alerts nghiệp vụ.
+- Giao diện `/alerts` dùng danh sách này và polling mỗi 5 giây; `/alerts/{id}` dùng ID giao dịch để tải kết quả thật. ID cũ như AL-demo sẽ hiển thị không tìm thấy. Bỏ badge cảnh báo 7, reason codes và lưu analyst giả. Feedback/audit cần API và migration riêng trong API-02.
+- Runtime web: sidebar và liên kết xem xét dùng anchor HTML (PageLink) do next/link của vinext beta.2 lỗi RSC transition trên browser; điều hướng tải lại document. Không đổi framework/dependency trong task này.
+
+## DEC-014 - Phản hồi analyst và audit theo giao dịch
+
+- Ngày: 2026-09-24
+- Trạng thái: Proposed (demo local; chờ leader/Backend review)
+- Contract: GET/PUT `/api/transactions/{id}/feedback`, GET `/api/audit` với transaction_id tùy chọn, limit 1–100, before_id để phân trang theo ID. Feedback ban đầu có version=0, status=NEW; PUT ghi đủ status, assigned_to, conclusion, note, actor, expected_version và request_id UUID.
+- Workflow: NEW/INVESTIGATING không có conclusion; INVESTIGATING/RESOLVED cần assigned_to; RESOLVED cần FRAUD hoặc LEGITIMATE và ghi chú. Cho phép sửa/reopen với version hiện tại và ghi lịch sử mới. Kết luận thủ công không thay score_result hoặc decision của model.
+- Lưu trữ: migration 002 thêm analyst_feedback/audit_logs; runner áp dụng mọi migration theo thứ tự và kiểm checksum. Khóa row giao dịch để serialize update đầu tiên/cạnh tranh; version cũ trả 409. Request UUID trùng cùng payload trả kết quả cũ, khác payload trả 409. Feedback và audit ghi cùng SQL transaction, audit lỗi thì rollback toàn bộ.
+- Giao diện: bản đang nhập không bị polling ghi đè; khi 409 giữ draft và yêu cầu tải bản mới chủ động. Lỗi mạng giữ request_id để thử lại an toàn. Audit polling 5 giây, hiển thị trước/sau và tên người thao tác.
+- Giới hạn: actor/assigned_to là tên tự khai, chưa có đăng nhập/phân quyền. Audit chỉ append qua API nhưng không chống sửa trực tiếp bởi tài khoản database. Không tự tạo cảnh báo/threshold; dữ liệu chỉ là demo.
 
 ## Mẫu quyết định mới
 

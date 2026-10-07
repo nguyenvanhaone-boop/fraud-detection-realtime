@@ -1,6 +1,6 @@
 "use client";
 
-import { cn, riskColor, riskHex, formatCurrency, formatTimeAgo } from "@/lib/utils";
+import { riskHex, formatCurrency, formatTimeAgo } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
 import { ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";

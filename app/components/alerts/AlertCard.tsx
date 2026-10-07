@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ArrowUpRight, Clock } from "lucide-react";
 import Link from "next/link";
 import type { Alert } from "@/lib/types";
+import { useEffect, useState } from "react";
 
 const STATUS_LABELS: Record<string, { label: string; variant: "default" | "info" | "warning" | "danger" | "success" }> = {
   NEW: { label: "Mới", variant: "danger" },
@@ -16,7 +17,13 @@ const STATUS_LABELS: Record<string, { label: string; variant: "default" | "info"
 
 export function AlertCard({ alert }: { alert: Alert }) {
   const status = STATUS_LABELS[alert.status];
-  const elapsed = Math.floor((Date.now() - new Date(alert.created_at).getTime()) / 1000);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const updateElapsed = () => setElapsed(Math.max(0, Math.floor((Date.now() - new Date(alert.created_at).getTime()) / 1000)));
+    updateElapsed();
+    const interval = setInterval(updateElapsed, 1000);
+    return () => clearInterval(interval);
+  }, [alert.created_at]);
 
   return (
     <Link href={`/alerts/${alert.id}`}>

@@ -59,7 +59,47 @@ bash scripts/web-service.sh logs
 Dừng môi trường bằng `bash scripts/web-service.sh down`. Script chỉ điều khiển
 Compose web của repo; không xoá volume/dữ liệu ngoài dự án.
 
+## API baseline và PostgreSQL
+
+Dashboard/API đã yêu cầu đăng nhập (DEC-015). Sau khi API healthy, tạo tài khoản:
+
+```bash
+bash scripts/api-service.sh create-user analyst_name analyst
+bash scripts/api-service.sh create-user viewer_name viewer
+```
+
+Lệnh hỏi mật khẩu 12-256 ký tự, không in ra màn hình. Đăng nhập trên dashboard;
+viewer chỉ xem, analyst gửi demo và lưu phản hồi. Session hết hạn sau 8 giờ.
+Khi tunnel, dùng cùng hostname cho web và API, ví dụ đều là 127.0.0.1;
+không trộn localhost với 127.0.0.1. HTTPS phải bật COOKIE_SECURE=true trong
+infra/.env.api rồi chạy lại up. HTTP loopback local dùng false. Chi tiết
+header ghi/CORS và rate limit xem backend/README.md. Không có mật khẩu mặc định.
+
+```bash
+bash scripts/api-service.sh init
+bash scripts/api-service.sh up
+bash scripts/api-service.sh smoke
+bash scripts/api-test.sh
+```
+
+API bind `127.0.0.1:8000`, PostgreSQL chỉ ở mạng Compose nội bộ. Credential
+ngẫu nhiên nằm trong `infra/.env.api` (mode 600, Git ignore); giữ cùng volume.
+`down` giữ dữ liệu. Test dùng database tmpfs riêng và tự dọn container.
+Xem [backend/README.md](../backend/README.md) để đổi cổng, restart và xem contract.
+Dashboard đã nối dữ liệu API và lưu feedback/audit; API chỉ trả score baseline,
+chưa ra quyết định hoặc cảnh báo tự động.
+
 ## Minh chứng Linux cần nộp
+
+Thử simulator qua API loopback hoặc SSH tunnel (Python 3.12+, không thêm dependency):
+
+```bash
+python3 -m simulator.run --username analyst_name --run-id ubuntu-demo-01 --count 20 --interval 1
+```
+
+Chạy lại đúng lệnh để xác nhận `created=0, replayed=20`; dashboard phải nhận
+dữ liệu realtime. Ctrl-C dừng phát, giao dịch đã lưu vẫn còn. Không cần rollback
+schema. Xem simulator/README.md để thử dry-run, xử lý lỗi và hiểu các thuật ngữ.
 
 | Mảng | Thao tác/đầu ra cần chứng minh |
 |---|---|
@@ -78,8 +118,9 @@ Graph/đồ họa nâng cao chỉ làm sau luồng nghiệp vụ và vận hành
 
 ## Giới hạn kiểm chứng hiện tại
 
-Đã build Node standalone trên macOS và validate Compose. Chưa build image
-hoặc chạy container trên Ubuntu do môi trường agent không truy cập được Docker.
+Đã build Node standalone trên macOS và validate Compose. API/PostgreSQL đã
+build, chạy integration test và smoke trên Docker Desktop ARM64. Chưa chạy
+container trên Ubuntu VM để thu thập minh chứng nghiệm thu.
 Base image `node:22-bookworm`/`node:22-bookworm-slim` theo dòng phiên bản; cần
 khóa digest sau khi build được image demo. Dependencies JavaScript cần cài lại
 bằng `npm ci` sau khi đổi lockfile; không dùng sudo npm.

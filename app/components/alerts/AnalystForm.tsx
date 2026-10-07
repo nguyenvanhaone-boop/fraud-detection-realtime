@@ -41,23 +41,23 @@ export function AnalystForm({ alertId, currentStatus, currentConclusion, current
       </div>
       <div className="space-y-2.5">
         <div>
-          <label className="block text-[11px] font-medium text-text-muted mb-1">Trạng thái</label>
-          <Select value={status} onChange={(e) => setStatus(e.target.value as AlertStatus)} options={[
+          <label htmlFor={`${alertId}-status`} className="block text-[11px] font-medium text-text-muted mb-1">Trạng thái</label>
+          <Select id={`${alertId}-status`} value={status} onChange={(e) => setStatus(e.target.value as AlertStatus)} options={[
             { value: "NEW", label: "Mới" }, { value: "INVESTIGATING", label: "Đang điều tra" },
             { value: "FRAUD", label: "Gian lận" }, { value: "LEGITIMATE", label: "Hợp lệ" }, { value: "CLOSED", label: "Đã đóng" },
           ]} />
         </div>
         {canConclude && (
           <div>
-            <label className="block text-[11px] font-medium text-text-muted mb-1">Kết luận</label>
-            <Select value={conclusion ?? ""} onChange={(e) => setConclusion(e.target.value as Conclusion)} options={[
+            <label htmlFor={`${alertId}-conclusion`} className="block text-[11px] font-medium text-text-muted mb-1">Kết luận</label>
+            <Select id={`${alertId}-conclusion`} value={conclusion ?? ""} onChange={(e) => setConclusion(e.target.value as Conclusion)} options={[
               { value: "", label: "Chưa kết luận" }, { value: "FRAUD", label: "Gian lận" }, { value: "LEGITIMATE", label: "Hợp lệ" },
             ]} />
           </div>
         )}
         <div>
-          <label className="block text-[11px] font-medium text-text-muted mb-1">Ghi chú</label>
-          <TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nhập ghi chú, bằng chứng, hoặc lý do kết luận..." rows={3} />
+          <label htmlFor={`${alertId}-note`} className="block text-[11px] font-medium text-text-muted mb-1">Ghi chú</label>
+          <TextArea id={`${alertId}-note`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nhập ghi chú, bằng chứng, hoặc lý do kết luận..." rows={3} />
         </div>
       </div>
       <div className="flex items-center gap-2 pt-2 border-t border-border-subtle">

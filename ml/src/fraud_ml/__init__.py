@@ -11,6 +11,7 @@ from .evaluation import (
     metrics_at_top_rate,
     select_threshold_for_target_recall,
 )
+from .reasons import RiskPolicyError, classify_score, linear_reason_codes, risk_score
 from .features import (
     NUMERIC_FEATURE_COLUMNS,
     SAFE_RAW_FEATURE_COLUMNS,
@@ -83,6 +84,32 @@ __all__ = [
     "load_paysim_csv",
     "metrics_at_top_rate",
     "select_threshold_for_target_recall",
+    "RiskPolicyError",
+    "classify_score",
+    "linear_reason_codes",
+    "risk_score",
+    "LightGBMScorer",
+    "grouped_contributions",
     "validate_model_feature_columns",
     "validate_paysim_schema",
 ]
+
+
+def __getattr__(name):
+    """Load the optional LightGBM scorer only when an offline caller needs it."""
+    if name in {"LightGBMScorer", "grouped_contributions"}:
+        try:
+            from .lightgbm_scoring import LightGBMScorer, grouped_contributions
+        except ModuleNotFoundError as exc:
+            if exc.name != "lightgbm":
+                raise
+            raise ModuleNotFoundError(
+                "LightGBM is required for the offline LightGBM scorer; "
+                "the realtime baseline API does not depend on it"
+            ) from exc
+        globals().update({
+            "LightGBMScorer": LightGBMScorer,
+            "grouped_contributions": grouped_contributions,
+        })
+        return globals()[name]
+    raise AttributeError(name)

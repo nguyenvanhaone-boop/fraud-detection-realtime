@@ -112,7 +112,7 @@ export function generateAlert(riskOverride?: number): Alert {
   const statusWeights = [0.4, 0.25, 0.15, 0.1, 0.1];
   const r = Math.random();
   let acc = 0;
-  let status = statuses[0];
+  let status: (typeof statuses)[number] = statuses[0];
   for (let i = 0; i < statuses.length; i++) {
     acc += statusWeights[i];
     if (r < acc) {

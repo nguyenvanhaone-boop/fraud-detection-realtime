@@ -22,65 +22,71 @@ export function useWebSocket({
   reconnectInterval = 2000,
   maxReconnectAttempts = 10,
 }: UseWebSocketOptions) {
-  const [status, setStatus] = useState<ConnectionStatus>("disconnected");
+  const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const wsRef = useRef<WebSocket | null>(null);
-  const reconnectAttempts = useRef(0);
-  const reconnectTimer = useRef<NodeJS.Timeout | null>(null);
   const onMessageRef = useRef(onMessage);
 
   useEffect(() => {
     onMessageRef.current = onMessage;
   }, [onMessage]);
 
-  const connect = useCallback(() => {
-    if (reconnectAttempts.current === 0) {
-      setStatus("connecting");
-    } else {
-      setStatus("reconnecting");
-    }
-
-    try {
-      const ws = new WebSocket(url);
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        reconnectAttempts.current = 0;
-        setStatus("connected");
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const msg = JSON.parse(event.data) as WebSocketMessage;
-          onMessageRef.current?.(msg);
-        } catch {
-          // ignore non-JSON messages
-        }
-      };
-
-      ws.onclose = () => {
-        setStatus("disconnected");
-        if (reconnectAttempts.current < maxReconnectAttempts) {
-          reconnectAttempts.current += 1;
-          const delay = reconnectInterval * Math.min(reconnectAttempts.current, 5);
-          reconnectTimer.current = setTimeout(connect, delay);
-        }
-      };
-
-      ws.onerror = () => {
-        ws.close();
-      };
-    } catch {
-      setStatus("disconnected");
-    }
-  }, [url, reconnectInterval, maxReconnectAttempts]);
-
   useEffect(() => {
+    let disposed = false;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let socket: WebSocket | null = null;
+
+    function retry() {
+      if (disposed) return;
+      setStatus("disconnected");
+      if (attempts < maxReconnectAttempts) {
+        attempts += 1;
+        timer = setTimeout(() => {
+          if (disposed) return;
+          setStatus("reconnecting");
+          connect();
+        }, reconnectInterval * Math.min(attempts, 5));
+      }
+    }
+
+    function connect() {
+      if (disposed) return;
+      try {
+        const ws = new WebSocket(url);
+        socket = ws;
+        wsRef.current = ws;
+        ws.onopen = () => {
+          if (disposed) return;
+          attempts = 0;
+          setStatus("connected");
+        };
+        ws.onmessage = (event) => {
+          if (disposed) return;
+          try {
+            const msg = JSON.parse(event.data) as WebSocketMessage;
+            onMessageRef.current?.(msg);
+          } catch {
+            // Ignore non-JSON messages.
+          }
+        };
+        ws.onclose = retry;
+        ws.onerror = () => ws.close();
+      } catch {
+        timer = setTimeout(retry, 0);
+      }
+    }
+
     connect();
     return () => {
-      wsRef.current?.close();
-      if (reconnectTimer.current) clearTimeout(reconnectTimer.current);
+      disposed = true;
+      clearTimeout(timer);
+      if (socket) {
+        socket.onopen = socket.onmessage = socket.onclose = socket.onerror = null;
+        socket.close();
+      }
+      if (wsRef.current === socket) wsRef.current = null;
     };
-  }, [connect]);
+  }, [url, reconnectInterval, maxReconnectAttempts]);
 
   const send = useCallback((data: unknown) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {

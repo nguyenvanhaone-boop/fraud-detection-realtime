@@ -1,0 +1,7 @@
+# Explicit demo decisions; these are not calibrated banking policy thresholds.
+services:
+  fraud-api:
+    environment:
+      DECISION_POLICY: demo
+      DEMO_REVIEW_THRESHOLD: ${DEMO_REVIEW_THRESHOLD:?Set an explicit demo review threshold}
+      DEMO_BLOCK_THRESHOLD: ${DEMO_BLOCK_THRESHOLD:-}

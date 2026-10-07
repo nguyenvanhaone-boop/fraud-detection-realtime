@@ -1,0 +1,56 @@
+{
+  "run_id": "loadcheck-b23349057a07fd5f",
+  "utc": "2026-10-07T08:53:11.332394+00:00",
+  "status": "complete",
+  "workers": 8,
+  "scope": "short closed-loop HTTP over container loopback, through full JSON response; auth, scoring and DB included; not browser latency or sustained capacity",
+  "model_sha256": "E0B19BF1B8E47E9807E9BF4BA670EF9C725B150EDF9CE6F759FDDD29F04AEEE9",
+  "policy": {
+    "mode": "demo",
+    "version": "demo-v1",
+    "review_threshold": 0.0011758743211919232,
+    "block_threshold": 0.5,
+    "simulated": true
+  },
+  "ingest": {
+    "samples": 80,
+    "p50_ms": 86.61002403823659,
+    "p95_ms": 115.22878595860675,
+    "max_ms": 141.67470100801438,
+    "created": 80,
+    "batch_seconds": 0.8884249990223907,
+    "completed_per_second": 90.04699337370153,
+    "decisions": {
+      "APPROVE": 27,
+      "REVIEW": 27,
+      "BLOCK_SIMULATED": 26
+    }
+  },
+  "replay": {
+    "samples": 80,
+    "p50_ms": 47.34626499703154,
+    "p95_ms": 63.82587197003886,
+    "max_ms": 68.50370502797887,
+    "replayed": 80
+  },
+  "same_id_race": {
+    "created": 1,
+    "replayed": 7,
+    "identical_responses": true
+  },
+  "conflict_preserves_original": true,
+  "websocket": {
+    "samples_ms": [
+      2046.7633419902995,
+      2037.5330140232109,
+      2039.9201629916206
+    ],
+    "scope": "POST start to matching snapshot on an already open socket; 3 samples, not a percentile estimate"
+  },
+  "persisted_unique": 84,
+  "cleanup": {
+    "analyst_disabled": true,
+    "sessions_revoked": true,
+    "remaining_reviewed_transactions": 0
+  }
+}

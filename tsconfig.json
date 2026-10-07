@@ -25,5 +25,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "dist", "worker", "db", "examples/d1", "drizzle.config.ts", "app/chatgpt-auth.ts", "app/_sites-preview"]
 }

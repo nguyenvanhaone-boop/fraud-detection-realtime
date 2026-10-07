@@ -8,7 +8,7 @@ const root = new URL('../dist/standalone/', import.meta.url);
 test('standalone renders dashboard routes without cloud bindings', async () => {
   await access(new URL('server.js', root));
   const { default: handle } = await import(new URL('dist/server/index.js', root));
-  for (const route of ['/', '/transactions', '/alerts', '/alerts/AL-demo', '/metrics']) {
+  for (const route of ['/', '/transactions', '/alerts', '/alerts/AL-demo', '/metrics', '/audit', '/settings']) {
     const response = await handle(new Request(`http://localhost${route}`, {
       headers: { accept: 'text/html' },
     }));

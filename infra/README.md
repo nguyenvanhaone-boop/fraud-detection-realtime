@@ -17,9 +17,14 @@ Ubuntu 24.04
     └── monitoring      # Prometheus/Grafana or equivalent
 ```
 
-The dashboard can already be self-hosted with `compose.web.yaml`. Backend
-services and the full Compose stack are planned next; this directory documents
-the Linux boundary without pretending those services are already deployable.
+The dashboard can be self-hosted with `compose.web.yaml`. `compose.api.yaml`
+runs FastAPI baseline scoring and persistent PostgreSQL separately;
+`compose.api-test.yaml` uses an ephemeral test database. The dashboard is not
+yet connected to the API. Worker/queue, alerts and MLflow remain planned.
+
+Run the API and its isolated tests with `bash scripts/api-service.sh init`,
+`bash scripts/api-service.sh up`, `bash scripts/api-service.sh smoke` and
+`bash scripts/api-test.sh`. See [API runbook](../backend/README.md).
 
 Run the current dashboard image on Linux:
 
@@ -43,4 +48,6 @@ Run the current host check from the repository root:
 ./scripts/linux-check.sh
 ```
 
-See [Linux runbook](../docs/LINUX.md) for port configuration, SSH access, logs, restart and evidence. Container build still requires verification on a Docker-capable host.
+See [Linux runbook](../docs/LINUX.md) for port configuration, SSH access, logs,
+restart and evidence. API containers have been checked on Docker Desktop ARM64;
+the Ubuntu deployment still requires verification.

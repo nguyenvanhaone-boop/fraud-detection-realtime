@@ -1,21 +1,24 @@
 "use client";
 
-import { Search, Bell, ChevronDown } from "lucide-react";
+import { Search, Bell } from "lucide-react";
+import { useUser } from "@/components/AuthGate";
 import { PulseDot } from "@/components/ui/PulseDot";
 import { Input } from "@/components/ui/Input";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { usePathname } from "next/navigation";
 
 const PAGE_META: Record<string, { title: string; sub: string; session?: string }> = {
-  "/": { title: "Trung tâm giám sát gian lận", sub: "Dashboard realtime", session: "Phiên demo #FD-0817" },
-  "/transactions": { title: "Giao dịch", sub: "Lịch sử xử lý", session: "Phiên demo #FD-0817" },
-  "/alerts": { title: "Cảnh báo gian lận", sub: "Bảng điều phối", session: "Phiên demo #FD-0817" },
-  "/metrics": { title: "Đánh giá mô hình", sub: "Temporal split v1", session: "Số liệu minh họa" },
+  "/": { title: "Trung tâm giám sát gian lận", sub: "Dashboard realtime", session: "Dữ liệu mô phỏng" },
+  "/transactions": { title: "Giao dịch", sub: "Lịch sử xử lý", session: "Dữ liệu mô phỏng" },
+  "/alerts": { title: "Cảnh báo giao dịch", sub: "Review và block mô phỏng", session: "Policy demo" },
+  "/metrics": { title: "Đánh giá mô hình", sub: "Temporal split v1", session: "Kết quả offline" },
+  "/audit": { title: "Lịch sử xử lý", sub: "Phản hồi analyst", session: "Tài khoản xác thực" },
 };
 
 export function Header() {
+  const user = useUser();
   const pathname = usePathname();
-  const meta = PAGE_META[pathname] ?? PAGE_META["/"];
+  const meta = PAGE_META[pathname] ?? (pathname.startsWith("/alerts/") ? PAGE_META["/alerts"] : PAGE_META["/"]);
 
   return (
     <header className="sticky top-0 z-30 h-16 bg-bg-surface/85 backdrop-blur-xl flex items-center gap-4 px-5 lg:px-6">
@@ -53,14 +56,13 @@ export function Header() {
           aria-label="Thông báo"
         >
           <Bell className="w-[18px] h-[18px]" strokeWidth={2} />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-danger" />
         </button>
 
         <div className="flex items-center gap-2 pl-2 ml-1 border-l border-border-default cursor-pointer hover:bg-bg-hover rounded-lg pr-2 py-1 transition-colors">
           <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm">
-            NVH
+            {user?.username.slice(0, 2).toUpperCase()}
           </div>
-          <ChevronDown className="w-4 h-4 text-text-muted" strokeWidth={2} />
+          <span className="sr-only">{user?.username}</span>
         </div>
       </div>
     </header>

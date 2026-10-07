@@ -1,0 +1,28 @@
+name: fraud-api-tests
+services:
+  postgres:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: fraud_test
+      POSTGRES_USER: fraud
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a test password}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U fraud -d fraud_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  api-tests:
+    build:
+      context: ..
+      dockerfile: Dockerfile.api
+      target: test
+    environment:
+      PGHOST: postgres
+      PGDATABASE: fraud_test
+      PGUSER: fraud
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set a test password}
+    depends_on:
+      postgres:
+        condition: service_healthy

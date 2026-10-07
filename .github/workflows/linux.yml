@@ -18,6 +18,22 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
       - run: npm run build
       - run: node --test tests/rendered-html.test.mjs
       - run: docker compose -f infra/compose.web.yaml config --quiet
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/api-test.sh
+      - run: bash scripts/api-service.sh init
+      - run: bash scripts/api-service.sh up
+      - run: bash scripts/api-service.sh smoke
+      - name: API logs
+        if: failure()
+        run: bash scripts/api-service.sh logs
+      - name: Stop demo services
+        if: always()
+        run: bash scripts/api-service.sh down

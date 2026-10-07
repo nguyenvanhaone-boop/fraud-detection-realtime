@@ -1,27 +1,50 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Sun, Moon } from "lucide-react";
 
+function readTheme(): "light" | "dark" {
+  try {
+    return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+  } catch {
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+}
+
+function subscribeTheme(notify: () => void) {
+  window.addEventListener("storage", notify);
+  window.addEventListener("theme-change", notify);
+  return () => {
+    window.removeEventListener("storage", notify);
+    window.removeEventListener("theme-change", notify);
+  };
+}
+
+function serverTheme(): "light" | "dark" {
+  return "light";
+}
+
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, serverTheme);
 
   useEffect(() => {
-    const saved = localStorage.getItem("theme") as "light" | "dark" | null;
-    const initial = saved || "light";
-    setTheme(initial);
-    document.documentElement.setAttribute("data-theme", initial);
-  }, []);
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
 
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
-    setTheme(newTheme);
-    localStorage.setItem("theme", newTheme);
+    try {
+      localStorage.setItem("theme", newTheme);
+    } catch {
+      // The toggle still works for this page when browser storage is disabled.
+    }
     document.documentElement.setAttribute("data-theme", newTheme);
+    window.dispatchEvent(new Event("theme-change"));
   };
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
       className="p-2 rounded-lg hover:bg-bg-muted transition-colors cursor-pointer"
       aria-label={`Chuyển sang ${theme === "light" ? "tối" : "sáng"}`}
