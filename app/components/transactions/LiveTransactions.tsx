@@ -71,6 +71,13 @@ export function LiveTransactions({ overview = false }: { overview?: boolean }) {
       </div>
 
       {overview && <>
+        <section className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/20 via-bg-surface to-info/10 p-5 sm:p-7 shadow-[var(--shadow-md)]">
+          <div className="absolute -right-12 -top-16 size-48 rounded-full bg-primary/15 blur-3xl" aria-hidden="true" />
+          <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+            <div className="max-w-2xl"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-primary"><span className="size-2 rounded-full bg-success pulse-dot" />Live risk command center</div><h2 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">Theo dõi dòng tiền đáng ngờ<br className="hidden sm:block" /> trước khi analyst quyết định.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-text-secondary">Mỗi giao dịch đi qua API, được model xếp hạng, policy demo gắn nhãn và lưu lại để giải thích, phản hồi và audit.</p></div>
+            <div className="flex flex-wrap gap-2"><PageLink href="/alerts" className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-hover">Mở hàng đợi cảnh báo →</PageLink><PageLink href="/settings" className="rounded-lg border border-border-default bg-bg-surface/70 px-4 py-2 text-xs font-semibold text-text-primary hover:border-primary">Xem pipeline</PageLink></div>
+          </div>
+        </section>
         <KPIRow kpis={kpis} />
         <OverviewInsights transactions={transactions} loaded={snapshot !== null} />
       </>}

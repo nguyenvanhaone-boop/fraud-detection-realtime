@@ -10,8 +10,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <Header />
-        <div role="note" className="px-4 py-2 text-xs text-text-secondary bg-warning-soft">Dữ liệu mô phỏng qua API. Điểm mô hình dùng để xếp hạng; đánh giá chất lượng là kết quả offline. Cảnh báo và quyết định, khi được bật, chỉ phục vụ demo, không chặn tiền thật.</div>
-        <main className="flex-1 p-4 lg:p-6 overflow-x-hidden">{children}</main>
+        <div role="note" className="px-4 lg:px-6 py-3 bg-gradient-to-r from-primary/15 via-info/10 to-warning/10 border-b border-border-default">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-text-primary">FraudShield command center</span>
+            <span className="text-text-secondary">Dữ liệu PaySim mô phỏng · AI xếp hạng · analyst quyết định</span>
+            <span className="rounded-full bg-bg-surface/70 px-2 py-1 font-mono text-[10px] text-warning">NO REAL-MONEY ACTIONS</span>
+          </div>
+        </div>
+        <main className="flex-1 p-4 lg:p-6 overflow-x-hidden gradient-mesh">{children}</main>
       </div>
     </div></AuthGate></ErrorBoundary>
   );
