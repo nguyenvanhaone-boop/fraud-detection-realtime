@@ -57,7 +57,7 @@ kiểm tra health và tải lại dashboard: đủ 12 giao dịch, dữ liệu h
 | WEB-02 | Bảng giao dịch và bộ lọc | hiep-hiep186 | DOING (lọc ID/loại trên snapshot API; Tổng quan giới hạn 6 dòng và liên kết danh sách đầy đủ; mobile dùng thẻ, desktop dùng bảng; Alerts lọc ID/quyết định; đã kiểm tra qua tunnel, chờ team review) |
 | WEB-03 | Chi tiết cảnh báo và analyst workflow | hiep-hiep186 | DOING (UI Ubuntu ingest → alert/TreeSHAP → nhận xử lý v1 → kết luận v2 → audit #3/#4 và reload đạt ngày 2026-10-07; chờ team review) |
 | UI-07 | Responsive và visual QA | Hảo | DONE (2026-10-08: kiểm tra desktop 1280x900 và mobile 390x844 qua SSH tunnel; sửa bố cục header/menu mobile, không tràn ngang; web rebuild healthy) |
-| UI-08 | Demo walkthrough | Hảo | TODO |
+| UI-08 | Demo walkthrough | Hảo | DONE (2026-10-08: acceptance-6b6d392f8453 chạy 60 created/60 replayed; browser walkthrough scoring → alert → TreeSHAP → nhận xử lý → kết luận LEGITIMATE → audit và reload đạt) |
 | QA-01 | End-to-end test | Hảo + cả nhóm | DOING (Ubuntu Docker 111 passed + 48 subtests, ML 124, simulator 24, web lint/typecheck/build/render; CI đã chạy API/web và bổ sung ML/simulator; live UI và reboot/fresh-db acceptance đạt; contract/schema team review còn TODO) |
 | QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | DOING (bounded concurrent smoke: 8 clients, 80 created + 80 replayed, same-ID race 1 created/7 replayed; HTTP p95 115.23 ms; 3 WS delivery samples ~2.04 s; còn sustained load/capacity, xem docs/reports/2026-10-07-performance.md) |
 | DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Hảo + cả nhóm | DOING (DEMO_RUNBOOK, PROJECT_REPORT, RELEASE_HANDOFF, decision/alert/latency contract và handoff cập nhật; source/model archive đã tạo, cần review nhóm) |

@@ -1,5 +1,23 @@
 # Team Handoff
 
+## Bàn giao 2026-10-08 - Hoàn tất demo walkthrough
+
+- Chạy acceptance trên Ubuntu với run `acceptance-6b6d392f8453`: 60 giao dịch
+  synthetic tạo mới, replay đủ 60, quyết định `20 APPROVE / 20 REVIEW /
+  20 BLOCK_SIMULATED`; WebSocket reconnect snapshot 18.80 ms và server ingest
+  p95 19.19 ms. Dữ liệu chỉ là mô phỏng, không phải nhãn gian lận thật.
+- Browser walkthrough hoàn chỉnh trên giao dịch
+  `acceptance-6b6d392f8453-058`: mở hàng đợi cảnh báo, xem risk score/TreeSHAP,
+  nhận xử lý bằng `hao2`, lưu `INVESTIGATING` phiên bản 1, kết luận
+  `LEGITIMATE` phiên bản 2, mở audit và reload xác nhận dữ liệu bền vững.
+  Audit #6/#7 ghi actor xác thực và nội dung trước/sau.
+- `UI-08` đã chuyển `DONE` trên task board. `docs/DEMO_RUNBOOK.md` là hướng dẫn
+  chạy lại; các giới hạn policy demo, score chưa calibration và không chặn tiền
+  thật vẫn được hiển thị trong giao diện.
+- Đồng hồ guest Ubuntu đang lệch timezone/clock so với Mac nên thời gian giao dịch
+  trong acceptance có thể khác giờ task board; không ảnh hưởng dữ liệu hoặc thứ tự
+  workflow. Contract/schema review và sustained capacity vẫn là việc nhóm riêng.
+
 ## Bàn giao 2026-10-08 - Responsive QA và khôi phục SSH tunnel
 
 - Sau khi VM resume, Docker bridge bị kẹt dù container vẫn báo healthy. Restart
