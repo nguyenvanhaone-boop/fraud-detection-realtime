@@ -1,5 +1,24 @@
 # Team Handoff
 
+## Bàn giao 2026-10-08 - Làm đầy Dashboard Tổng quan
+
+- Dashboard Tổng quan nay hiển thị thêm phần “Bức tranh giao dịch” lấy trực tiếp
+  từ snapshot API: donut phân bố quyết định, thanh phân bố loại giao dịch và ba
+  cảnh báo mới nhất liên kết tới trang chi tiết. Các nhãn phân biệt rõ quyết định
+  policy demo với tỷ lệ gian lận đã xác nhận; không chấm điểm lại dữ liệu cũ.
+- Danh sách Tổng quan giới hạn sáu giao dịch gần nhất và có liên kết sang toàn
+  bộ `/transactions`; trang giao dịch vẫn giữ đầy đủ cửa sổ 100 bản ghi. Form gửi
+  giao dịch được thu gọn trên Tổng quan để ưu tiên thông tin vận hành.
+- Ở màn hình hẹp, danh sách chuyển sang thẻ dễ đọc với ID, loại, số tiền, điểm,
+  quyết định và thời gian; bảng desktop giữ nguyên. Thành phần dùng dữ liệu và
+  CSS token hiện có, không đổi API contract, schema, model hoặc threshold.
+- `npm run lint`, `npm run typecheck`, `npm test` và `git diff --check` đạt trước
+  bàn giao. Image web đã build/healthy trên Ubuntu; API `/health/ready` vẫn
+  `ready` với `paysim-lightgbm-v1`, cấu hình web trỏ đúng API cổng 8100.
+- Browser tab cũ mất phiên sau thời gian chờ/tunnel restart; tab mới đã xác nhận
+  tải được trang đăng nhập. Chưa ghi nhận nghiệm thu trực quan Dashboard sau
+  đăng nhập trong lượt này; cần người dùng đăng nhập lại để xem dữ liệu hiện tại.
+
 ## Bàn giao 2026-10-08 - Runtime GitHub Actions
 
 - Chuyển checkout v4 -> v5, setup-node v4 -> v6 và setup-python v5 -> v6

@@ -53,8 +53,8 @@ kiểm tra health và tải lại dashboard: đủ 12 giao dịch, dữ liệu h
 | DB-01 | Schema và migration | hiep-hiep186 | DOING (001 transactions, 002 feedback/audit, 003 auth, 004 alert index; chờ review schema) |
 | RT-01 | Scoring worker | BauThai04 + hiep-hiep186 | DOING (synchronous baseline/LightGBM runtime switch; explicit demo policy and persisted decisions; chưa Redis worker/queue) |
 | RT-02 | WebSocket event stream | hiep-hiep186 | DOING (snapshot 2 giây, origin guard, reconnect và đóng frame client/DB lỗi đã có) |
-| WEB-01 | Dashboard KPI và biểu đồ | Hảo + hiep-hiep186 | DOING (Tổng quan/Giao dịch/Alerts/Metrics nối API; web qua tunnel trả đúng API URL; UX review còn chờ) |
-| WEB-02 | Bảng giao dịch và bộ lọc | hiep-hiep186 | DOING (lọc ID/loại trên snapshot API, cần review UX) |
+| WEB-01 | Dashboard KPI và biểu đồ | Hảo + hiep-hiep186 | DOING (Tổng quan/Giao dịch/Alerts/Metrics nối API; Tổng quan có donut quyết định, phân bố loại và cảnh báo mới nhất từ snapshot; web qua tunnel trả đúng API URL; UX review sau đăng nhập còn chờ) |
+| WEB-02 | Bảng giao dịch và bộ lọc | hiep-hiep186 | DOING (lọc ID/loại trên snapshot API; Tổng quan giới hạn 6 dòng và liên kết danh sách đầy đủ; mobile dùng thẻ, desktop dùng bảng; cần review UX sau đăng nhập) |
 | WEB-03 | Chi tiết cảnh báo và analyst workflow | hiep-hiep186 | DOING (UI Ubuntu ingest → alert/TreeSHAP → nhận xử lý v1 → kết luận v2 → audit #3/#4 và reload đạt ngày 2026-10-07; chờ team review) |
 | QA-01 | End-to-end test | Hảo + cả nhóm | DOING (Ubuntu Docker 111 passed + 48 subtests, ML 124, simulator 24, web lint/typecheck/build/render; CI đã chạy API/web và bổ sung ML/simulator; live UI và reboot/fresh-db acceptance đạt; contract/schema team review còn TODO) |
 | QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | DOING (bounded concurrent smoke: 8 clients, 80 created + 80 replayed, same-ID race 1 created/7 replayed; HTTP p95 115.23 ms; 3 WS delivery samples ~2.04 s; còn sustained load/capacity, xem docs/reports/2026-10-07-performance.md) |

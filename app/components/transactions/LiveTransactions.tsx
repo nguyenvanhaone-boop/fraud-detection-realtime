@@ -1,6 +1,8 @@
 "use client";
 
 import { ScoreExplanation } from "./ScoreExplanation";
+import { DecisionBadge, OverviewInsights } from "./OverviewInsights";
+import { PageLink } from "@/components/ui/PageLink";
 import { apiFetch } from "@/lib/api";
 
 import { useState, type FormEvent } from "react";
@@ -26,6 +28,7 @@ export function LiveTransactions({ overview = false }: { overview?: boolean }) {
   const transactions = snapshot?.transactions ?? [];
   const filtered = transactions.filter(({ transaction: tx }) =>
     tx.transaction_id.toLowerCase().includes(search.toLowerCase()) && (type === "all" || tx.type === type));
+  const visible = overview ? filtered.slice(0, 6) : filtered;
   const sameModel = new Set(transactions.map((row) => row.model_sha256)).size === 1;
   const average = transactions.length && sameModel ? transactions.reduce((sum, row) => sum + row.model_score, 0) / transactions.length : null;
   const kpis: KPI[] = [
@@ -67,10 +70,15 @@ export function LiveTransactions({ overview = false }: { overview?: boolean }) {
         <p className="text-xs text-text-muted">Dữ liệu mô phỏng được lưu qua API. Điểm mô hình dùng để xếp hạng; policy demo có thể tạo REVIEW/BLOCK_SIMULATED, không chặn tiền thật.</p>
       </div>
 
-      {overview && <KPIRow kpis={kpis} />}
+      {overview && <>
+        <KPIRow kpis={kpis} />
+        <OverviewInsights transactions={transactions} loaded={snapshot !== null} />
+      </>}
 
       <Card>
-        <h2 className="text-sm font-semibold text-text-primary mb-3">Gửi giao dịch mô phỏng</h2>
+        <details open={overview ? undefined : true}>
+        <summary className="text-sm font-semibold text-text-primary cursor-pointer">Gửi giao dịch mô phỏng</summary>
+        <p className="text-xs text-text-muted my-3">Gửi một giao dịch qua mô hình và theo dõi kết quả trong danh sách.</p>
         <form onSubmit={submit} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <label className="text-xs text-text-muted space-y-1">Loại giao dịch<select name="type" className={fieldClass}>{TYPES.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label className="text-xs text-text-muted space-y-1">Số tiền (đơn vị PaySim)<input name="amount" type="number" min="0" max="99999999999999.99" step="0.01" defaultValue="1000.00" required className={fieldClass} /></label>
@@ -78,28 +86,38 @@ export function LiveTransactions({ overview = false }: { overview?: boolean }) {
           <button disabled={user?.role !== "analyst" || submitting || !apiUrl} className="rounded-lg bg-primary text-white px-4 py-2 text-sm disabled:opacity-50">{user?.role !== "analyst" ? "Viewer chỉ được xem" : submitting ? "Đang gửi…" : "Gửi giao dịch demo"}</button>
         </form>
         {submitMessage && <p className="mt-3 text-xs text-text-secondary break-all" role="status">{submitMessage}</p>}
+        </details>
       </Card>
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div><h2 className="text-sm font-semibold text-text-primary">Giao dịch gần đây</h2><p className="text-xs text-text-muted mt-1">{filtered.length} / {transactions.length} trong cửa sổ 100 giao dịch mới nhất</p></div>
+          <div><h2 className="text-sm font-semibold text-text-primary">Giao dịch gần đây</h2><p className="text-xs text-text-muted mt-1">Hiển thị {visible.length} / {filtered.length} kết quả trong cửa sổ {transactions.length} giao dịch</p></div>
+          {overview && <PageLink href="/transactions" className="text-xs text-primary hover:underline">Xem danh sách đầy đủ →</PageLink>}
           <div className="flex flex-wrap gap-2">
             <input aria-label="Tìm ID giao dịch" placeholder="Tìm ID trong cửa sổ…" value={search} onChange={(event) => setSearch(event.target.value)} className={fieldClass + " sm:!w-64"} />
             <select aria-label="Lọc loại giao dịch" value={type} onChange={(event) => setType(event.target.value)} className={fieldClass + " sm:!w-40"}><option value="all">Tất cả loại</option>{TYPES.map((value) => <option key={value}>{value}</option>)}</select>
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <div className="sm:hidden divide-y divide-border-default">
+          {visible.map((row) => <button key={row.transaction.transaction_id} onClick={() => setSelected(row)} className="w-full py-4 text-left space-y-2">
+            <span className="flex justify-between gap-2"><strong className="text-sm">{row.transaction.type}</strong><DecisionBadge decision={row.decision} /></span>
+            <span className="block font-mono text-primary text-xs break-all">{row.transaction.transaction_id}</span>
+            <span className="flex justify-between gap-2 text-xs"><span>{Number(row.transaction.amount).toLocaleString("vi-VN")} PaySim</span><span>Điểm: {row.model_score.toFixed(4)}</span></span>
+            <span className="block text-[11px] text-text-muted">{new Date(row.received_at).toLocaleString("vi-VN")} · Xem chi tiết</span>
+          </button>)}
+        </div>
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-bg-elevated text-text-muted"><tr>{["ID giao dịch", "Loại", "Số tiền PaySim", "Điểm mô hình (0–1)", "Quyết định", "Nhận lúc"].map((label) => <th key={label} className="px-3 py-3 whitespace-nowrap">{label}</th>)}</tr></thead>
-            <tbody>{filtered.map((row) => <tr key={row.transaction.transaction_id} className="border-b border-border-subtle hover:bg-bg-hover">
+            <tbody>{visible.map((row) => <tr key={row.transaction.transaction_id} className="border-b border-border-subtle hover:bg-bg-hover">
               <td className="px-3 py-3 font-mono"><button onClick={() => setSelected(row)} className="text-primary text-left hover:underline">{row.transaction.transaction_id}</button></td>
               <td className="px-3 py-3">{row.transaction.type}</td><td className="px-3 py-3 font-mono whitespace-nowrap">{row.transaction.amount}</td>
-              <td className="px-3 py-3 font-mono text-info">{row.model_score.toFixed(4)}</td><td className="px-3 py-3 whitespace-nowrap text-text-muted">{row.decision ?? "Chưa áp dụng"}</td>
+              <td className="px-3 py-3 font-mono text-info">{row.model_score.toFixed(4)}</td><td className="px-3 py-3"><DecisionBadge decision={row.decision} /></td>
               <td className="px-3 py-3 whitespace-nowrap text-text-muted">{new Date(row.received_at).toLocaleString("vi-VN")}</td>
             </tr>)}</tbody>
           </table>
-          {!filtered.length && <p className="py-10 text-center text-sm text-text-muted">{!snapshot ? (error ? "Chưa tải được dữ liệu." : "Đang tải giao dịch…") : transactions.length ? "Không tìm thấy ID hoặc loại giao dịch phù hợp." : "Chưa có giao dịch. Gửi một giao dịch demo để bắt đầu."}</p>}
         </div>
+        {!filtered.length && <p className="py-10 text-center text-sm text-text-muted">{!snapshot ? (error ? "Chưa tải được dữ liệu." : "Đang tải giao dịch…") : transactions.length ? "Không tìm thấy ID hoặc loại giao dịch phù hợp." : "Chưa có giao dịch. Gửi một giao dịch demo để bắt đầu."}</p>}
       </Card>
       {selected && <Card>
         <div className="flex items-center justify-between gap-3"><h2 className="font-semibold text-sm">Chi tiết giao dịch đã lưu</h2><button onClick={() => setSelected(null)} className="text-primary text-sm">Đóng chi tiết</button></div>
