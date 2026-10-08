@@ -62,6 +62,20 @@ kiểm tra health và tải lại dashboard: đủ 12 giao dịch, dữ liệu h
 | QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | DOING (bounded concurrent smoke: 8 clients, 80 created + 80 replayed, same-ID race 1 created/7 replayed; HTTP p95 115.23 ms; 3 WS delivery samples ~2.04 s; còn sustained load/capacity, xem docs/reports/2026-10-07-performance.md) |
 | DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Hảo + cả nhóm | DOING (DEMO_RUNBOOK, PROJECT_REPORT, RELEASE_HANDOFF, decision/alert/latency contract và handoff cập nhật; source/model archive đã tạo, cần review nhóm) |
 
+## Task chốt MVP và chuẩn bị bảo vệ
+
+Các task dưới đây là phần việc tiếp theo sau khi luồng demo đã chạy end-to-end.
+Chỉ chuyển sang `DONE` khi có bằng chứng ghi trong handoff hoặc báo cáo tương ứng.
+
+| ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
+|---|---|---|---|---|
+| FINAL-01 | Review API contract và schema | Leader + Backend + AI | TODO | Review `backend/README.md`, `docs/ARCHITECTURE.md`, DEC-011/014/015/021; chốt field, status code, migration checksum và người duyệt; cập nhật DECISIONS.md |
+| FINAL-02 | Acceptance trên Ubuntu sạch | Hảo + Linux/MLOps | TODO | Dùng checkout và database tạm riêng; chạy `scripts/demo-isolated-check.sh`, health/readiness, web smoke và lưu fingerprint trước/sau; không dùng volume demo hiện tại |
+| FINAL-03 | Capacity và failure test | Backend + Linux/MLOps | TODO | Chạy sustained load có giới hạn, ghi throughput/p95/error rate/resource; kiểm tra restart API, mất WebSocket và Docker bridge recovery; báo cáo giới hạn rõ ràng |
+| FINAL-04 | Release handoff reproducibility | Hảo + cả nhóm | TODO | Kiểm tra archive/checksum trên một checkout sạch; `docs/RELEASE_HANDOFF.md`, `docs/SETUP.md`, `docs/DEMO_RUNBOOK.md` khớp lệnh thực tế; không chứa credential/dataset lớn |
+| FINAL-05 | Bản trình bày và kịch bản bảo vệ | Hảo | TODO | Tạo walkthrough 5–7 phút: mục tiêu → kiến trúc → scoring/TreeSHAP → alert/feedback/audit → metrics → giới hạn; dùng số liệu acceptance đã xác minh |
+| FINAL-06 | Chốt trạng thái MVP và tag release | Leader | TODO | Các blocker P0 được review; cập nhật PROJECT_REPORT/HANDOFF, ghi ngày nghiệm thu, tạo tag release và lưu danh sách kiểm thử cuối |
+
 ## Task vừa hoàn thành — ML-01
 
 - **Owner:** Hảo

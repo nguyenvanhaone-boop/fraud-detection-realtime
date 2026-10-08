@@ -1,5 +1,15 @@
 # Team Handoff
 
+## Bàn giao 2026-10-08 - Backlog chốt dự án
+
+- Sau khi UI-01 đến UI-08 hoàn tất, đã bổ sung nhóm `FINAL-01` đến `FINAL-06`
+  vào `docs/TASKS.md` và task board Google Sheets. Các task bao phủ review
+  contract/schema, acceptance Ubuntu sạch, capacity/failure, reproducible
+  release handoff, kịch bản bảo vệ và tag release.
+- Tất cả task FINAL đang giữ `TODO` vì chưa có bằng chứng độc lập tương ứng.
+  `FINAL-06` chỉ được chốt sau khi các blocker P0 và review nhóm hoàn tất.
+- Không thay đổi API, schema, model hoặc threshold trong lượt lập backlog này.
+
 ## Bàn giao 2026-10-08 - Hoàn tất demo walkthrough
 
 - Chạy acceptance trên Ubuntu với run `acceptance-6b6d392f8453`: 60 giao dịch
