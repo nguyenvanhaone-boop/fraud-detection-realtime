@@ -1,5 +1,18 @@
 # Team Handoff
 
+## Bàn giao 2026-10-08 - UI-06 Alert investigation
+
+- Task board Google Sheets đã được tạo tại bảng người dùng cung cấp, gồm UI-01 đến
+  UI-08; UI-06 được cập nhật `DONE` sau khi deploy và kiểm tra visual. UI-07
+  responsive/visual QA vẫn `TODO` vì mobile cần thêm một vòng tinh chỉnh.
+- Trang `/alerts/[id]` nay có header điều tra, badge quyết định, ba thẻ risk score /
+  giao dịch / hành động tiếp theo, thanh risk score và thanh đóng góp TreeSHAP.
+  Feedback panel được nhấn mạnh bằng accent và nút nhận xử lý rõ hơn.
+- Kiểm tra qua tunnel với `acceptance-e205af254180-055`: desktop render đủ header,
+  risk card, transaction card và model explanation; mobile render không tràn ngang
+  nhưng cần cải thiện thêm tỷ lệ không gian của shell/sidebar.
+- Local lint, typecheck, build/render và test đạt. Web Ubuntu đã build healthy.
+
 ## Bàn giao 2026-10-08 - Sửa độ tương phản thay đổi UI
 
 - Phản hồi visual cho thấy các thay đổi trước nằm thấp dưới viewport và khó phân
