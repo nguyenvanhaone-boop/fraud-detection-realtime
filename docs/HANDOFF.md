@@ -1,5 +1,16 @@
 # Team Handoff
 
+## Bàn giao 2026-10-08 - Runtime GitHub Actions
+
+- Chuyển checkout v4 -> v5, setup-node v4 -> v6 và setup-python v5 -> v6
+  trong workflow Linux validation. Đã đối chiếu `action.yml` của ba ref upstream:
+  đều dùng `node24`, xử lý cảnh báo runtime Node.js 20 ở lượt CI trước.
+- Giữ nguyên Node ứng dụng theo `.nvmrc`, Python 3.12, cache và các lệnh test.
+  Không đổi runtime demo, API contract, schema hoặc model threshold.
+- Kiểm tra diff và YAML trước push; CI remote chạy lại web, Python và API trên
+  Ubuntu 24.04 để xác minh tương thích. Log kết quả nằm trong GitHub Actions
+  của commit này; không cần chạy lại suite local cho thay đổi action runner.
+
 ## Bàn giao 2026-10-07 - Mở rộng CI cho đủ lớp MVP
 
 - `.github/workflows/linux.yml` thêm job Python trên Ubuntu 24.04, cài từ

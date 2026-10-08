@@ -4,6 +4,8 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 
 ## Mốc hiện tại: Kế hoạch nhóm 4 người
 
+- `CI-02` (DONE, 2026-10-08): cập nhật checkout v5, setup-node v6 và setup-python v6 dùng runtime Node.js 24; giữ Node ứng dụng theo `.nvmrc` và Python 3.12. Xác minh bằng workflow Linux validation sau push.
+
 - `FIX-ML-01` (DONE): chuẩn hóa JSON contract về LF và sửa hash baseline đã xác minh chỉ khác CRLF/LF; giữ kiểm tra SHA-256 nghiêm ngặt.
 
 - `SETUP-06` (DONE, leader): lập danh sách công cụ/thư viện và hướng dẫn macOS, Ubuntu, Windows WSL tại `docs/SETUP.md`. Việc xác minh trên máy từng thành viên vẫn thuộc `SETUP-05`.
