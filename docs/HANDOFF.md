@@ -1,5 +1,18 @@
 # Team Handoff
 
+## Bàn giao 2026-10-08 - Hoàn thiện các trang vận hành còn lại
+
+- `/alerts` chuyển từ bảng dài sang các thẻ cảnh báo có KPI tổng số, REVIEW,
+  BLOCK_SIMULATED; thêm lọc theo ID và quyết định, mỗi thẻ mở trực tiếp chi tiết.
+- `/metrics` thêm phần đọc nhanh PR-AUC, Precision và Recall bằng thanh trực quan,
+  vẫn giữ confusion matrix, giới hạn đánh giá và cảnh báo score chưa calibration.
+- `/audit` thêm bộ lọc theo transaction ID và thống kê số bản ghi, tài khoản xác
+  thực, giao dịch; `/settings` hiển thị model runtime, trạng thái policy và p95
+  ingest lấy từ API thay vì chỉ mô tả tĩnh.
+- Đã kiểm tra trực tiếp qua tunnel khi đăng nhập `hao2`: 41 cảnh báo (20 REVIEW,
+  21 BLOCK_SIMULATED), metrics `paysim-lightgbm-v1`, audit 4 bản ghi. Local lint,
+  typecheck, build/render và test đều đạt; web Ubuntu đã build healthy lại.
+
 ## Bàn giao 2026-10-08 - Làm đầy Dashboard Tổng quan
 
 - Dashboard Tổng quan nay hiển thị thêm phần “Bức tranh giao dịch” lấy trực tiếp

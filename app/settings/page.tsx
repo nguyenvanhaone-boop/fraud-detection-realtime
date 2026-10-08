@@ -16,6 +16,7 @@ const FLOW = [
 export default function SettingsPage() {
   const { data, error, updatedAt } = useApiResource<ModelEvaluation>("/api/metrics", 30000);
   const policy = data?.decision_policy;
+  const statusLabel = !data ? "Đang tải cấu hình runtime…" : policy?.mode === "demo" ? "Policy demo đang bật" : "Policy đang tắt";
 
   return <div className="space-y-6 max-w-5xl">
     <div className="space-y-2">
@@ -28,6 +29,7 @@ export default function SettingsPage() {
       <ApiStatus error={error} updatedAt={updatedAt} />
     </div>
 
+    <div className="grid gap-3 sm:grid-cols-3"><Card accent="primary"><p className="text-xs text-text-muted">Runtime model</p><p className="font-mono text-lg font-semibold mt-2 break-all">{data?.model_version ?? "—"}</p><p className="text-xs text-text-muted mt-2">Đang được API sử dụng</p></Card><Card accent="success"><p className="text-xs text-text-muted">Trạng thái policy</p><p className="text-lg font-semibold mt-2">{statusLabel}</p><p className="text-xs text-text-muted mt-2">{policy?.mode === "demo" ? `Review ≥ ${policy.review_threshold}` : "Không sinh quyết định mới"}</p></Card><Card accent="info"><p className="text-xs text-text-muted">Độ trễ server p95</p><p className="font-mono text-lg font-semibold mt-2">{data?.latency.p95_ms == null ? "Chưa có mẫu" : `${data.latency.p95_ms.toFixed(2)} ms`}</p><p className="text-xs text-text-muted mt-2">{data?.latency.sample_count ?? 0} giao dịch mới</p></Card></div>
     <Card accent="primary">
       <h2 className="text-sm font-semibold">Một câu mô tả đề tài</h2>
       <p className="mt-2 text-sm text-text-secondary leading-6">

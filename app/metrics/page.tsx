@@ -32,6 +32,18 @@ export default function MetricsPage() {
         ["Recall", `${(metrics.recall * 100).toFixed(4)}%`],
         ["F1", metrics.f1.toFixed(6)],
       ].map(([label, value]) => <Card key={label}><p className="text-xs text-text-muted">{label}</p><p className="font-mono text-xl font-bold mt-3">{value}</p></Card>)}</div>
+      <Card>
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-5"><div><h2 className="text-sm font-semibold">Đọc nhanh chất lượng model</h2><p className="text-xs text-text-muted mt-1">Các chỉ số đang chọn của tập {split}; thanh chỉ để so sánh trực quan.</p></div><span className="text-xs text-warning">Điểm chưa calibration</span></div>
+        <div className="grid gap-4 sm:grid-cols-3">{[
+          ["PR-AUC", metrics.pr_auc, "Không có mốc 100% kỳ vọng"],
+          ["Precision", metrics.precision, "Tỷ lệ dự đoán fraud đúng"],
+          ["Recall", metrics.recall, "Tỷ lệ fraud được bắt được"],
+        ].map(([label, value, hint]) => <div key={label}>
+          <div className="flex justify-between text-xs mb-2"><span className="text-text-secondary">{label}</span><strong className="font-mono">{typeof value === "number" ? value.toFixed(4) : value}</strong></div>
+          <div className="h-2 rounded-full bg-bg-elevated overflow-hidden"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Number(value) * 100)}%` }} /></div>
+          <p className="text-[11px] text-text-muted mt-2">{hint}</p>
+        </div>)}</div>
+      </Card>
       <div className="grid lg:grid-cols-2 gap-4">
         <Card>
           <h2 className="text-sm font-semibold mb-3">Confusion matrix · {split}</h2>
