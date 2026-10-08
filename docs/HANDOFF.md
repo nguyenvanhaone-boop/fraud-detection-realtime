@@ -1,5 +1,20 @@
 # Team Handoff
 
+## Bàn giao 2026-10-08 - Responsive QA và khôi phục SSH tunnel
+
+- Sau khi VM resume, Docker bridge bị kẹt dù container vẫn báo healthy. Restart
+  Docker và rebuild web đã khôi phục `/api/config` (`apiUrl=http://127.0.0.1:8100`)
+  và API `/health/ready` (`paysim-lightgbm-v1`). Không dùng `down -v`, dữ liệu
+  PostgreSQL được giữ nguyên.
+- UI-07 hoàn tất: kiểm tra alert detail ở desktop `1280x900` và mobile
+  `390x844`. Mobile không tràn ngang; nút menu được hạ xuống dưới thanh đăng nhập
+  và header chừa khoảng cho menu, desktop giữ nguyên sidebar.
+- Kiểm thử sau thay đổi: `npm run lint`, `npm run typecheck`, `npm test` và
+  `git diff --check` đạt; container web Ubuntu build/healthy và browser reload
+  hiển thị đầy đủ risk card, transaction card, next analyst action và TreeSHAP.
+- UI-08 demo walkthrough vẫn TODO; contract/schema review và sustained capacity
+  test của nhóm vẫn là các hạng mục riêng trong `docs/TASKS.md`.
+
 ## Bàn giao 2026-10-08 - UI-06 Alert investigation
 
 - Task board Google Sheets đã được tạo tại bảng người dùng cung cấp, gồm UI-01 đến

@@ -36,10 +36,9 @@ const NAV_SECTIONS = [
   },
 ];
 
-export function Sidebar() {
+export function Sidebar({ mobileOpen, onCloseMenu }: { mobileOpen: boolean; onCloseMenu: () => void }) {
   const user = useUser();
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
   return (
@@ -48,15 +47,16 @@ export function Sidebar() {
         <button
           aria-label="Đóng menu điều hướng"
           className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden fade-in"
-          onClick={() => setMobileOpen(false)}
+          onClick={onCloseMenu}
         />
       )}
 
       <aside
+        id="main-navigation"
         className={cn(
           "fixed lg:sticky inset-y-0 left-0 top-0 z-50 h-screen shrink-0 bg-bg-surface flex flex-col transition-all duration-200",
           collapsed ? "w-[68px]" : "w-[240px]",
-          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0"
         )}
       >
         {/* Brand */}
@@ -86,7 +86,7 @@ export function Sidebar() {
           )}
           <button
             className="lg:hidden p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg-hover transition-colors"
-            onClick={() => setMobileOpen(false)}
+            onClick={onCloseMenu}
             aria-label="Đóng menu"
           >
             <X className="w-5 h-5" strokeWidth={2} />
@@ -178,15 +178,6 @@ export function Sidebar() {
         </button>
       )}
 
-      <button
-        className="lg:hidden fixed top-3 left-3 z-30 p-2 rounded-lg bg-bg-surface/90 backdrop-blur shadow-md text-text-primary"
-        onClick={() => setMobileOpen(true)}
-        aria-label="Mở menu"
-      >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-        </svg>
-      </button>
     </>
   );
 }

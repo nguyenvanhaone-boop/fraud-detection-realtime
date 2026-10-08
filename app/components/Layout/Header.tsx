@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Bell } from "lucide-react";
+import { Search, Bell, Menu } from "lucide-react";
 import { useUser } from "@/components/AuthGate";
 import { PulseDot } from "@/components/ui/PulseDot";
 import { Input } from "@/components/ui/Input";
@@ -15,13 +15,16 @@ const PAGE_META: Record<string, { title: string; sub: string; session?: string }
   "/audit": { title: "Lịch sử xử lý", sub: "Phản hồi analyst", session: "Tài khoản xác thực" },
 };
 
-export function Header() {
+export function Header({ mobileOpen, onOpenMenu }: { mobileOpen: boolean; onOpenMenu: () => void }) {
   const user = useUser();
   const pathname = usePathname();
   const meta = PAGE_META[pathname] ?? (pathname.startsWith("/alerts/") ? PAGE_META["/alerts"] : PAGE_META["/"]);
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-bg-surface/85 backdrop-blur-xl flex items-center gap-4 px-5 lg:px-6">
+    <header className="sticky top-0 z-30 h-16 bg-bg-surface/85 backdrop-blur-xl flex items-center gap-2 px-3 lg:gap-4 lg:px-6">
+      <button type="button" className="lg:hidden shrink-0 p-2 rounded-lg text-text-primary hover:bg-bg-hover" onClick={onOpenMenu} aria-label="Mở menu" aria-expanded={mobileOpen} aria-controls="main-navigation">
+        <Menu className="w-5 h-5" />
+      </button>
       <div className="hidden lg:flex flex-col leading-tight min-w-0">
         <div className="flex items-center gap-2.5">
           <h1 className="text-[15px] font-bold text-text-primary tracking-tight truncate">{meta.title}</h1>
@@ -34,14 +37,14 @@ export function Header() {
         <span className="text-[11px] text-text-muted mt-0.5">{meta.sub}</span>
       </div>
 
-      <div className="flex-1 max-w-md mx-auto lg:ml-auto lg:mr-0">
+      <div className="flex-1 min-w-0 max-w-md mx-auto lg:ml-auto lg:mr-0">
         <Input
           placeholder="Tìm giao dịch, cảnh báo, tài khoản..."
           icon={<Search className="w-4 h-4" />}
         />
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-1 sm:gap-3 shrink-0">
         <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-warning-soft">
           <PulseDot status="warning" />
           <span className="text-[11px] font-semibold text-warning whitespace-nowrap">

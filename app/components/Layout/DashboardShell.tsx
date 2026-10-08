@@ -1,15 +1,20 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { AuthGate } from "../AuthGate";
 import { ErrorBoundary } from "../ErrorBoundary";
 
 export function DashboardShell({ children }: { children: ReactNode }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const openMenu = () => setMobileOpen(true);
+  const closeMenu = () => setMobileOpen(false);
   return (
     <ErrorBoundary><AuthGate><div className="flex min-h-screen bg-bg-base">
-      <Sidebar />
+      <Sidebar mobileOpen={mobileOpen} onCloseMenu={closeMenu} />
       <div className="flex-1 flex flex-col min-w-0">
-        <Header />
+        <Header mobileOpen={mobileOpen} onOpenMenu={openMenu} />
         <div role="note" className="px-4 lg:px-6 py-3 bg-gradient-to-r from-primary/15 via-info/10 to-warning/10 border-b border-border-default">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-text-primary">FraudShield command center</span>
