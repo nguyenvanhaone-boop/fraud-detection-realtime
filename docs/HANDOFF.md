@@ -1,5 +1,15 @@
 # Team Handoff
 
+## Bàn giao 2026-10-08 - Sửa độ tương phản thay đổi UI
+
+- Phản hồi visual cho thấy các thay đổi trước nằm thấp dưới viewport và khó phân
+  biệt với giao diện cũ. Dashboard nay có banner command center, nền gradient,
+  hero “Live risk command center” và CTA mở hàng đợi cảnh báo/pipeline ngay đầu
+  trang; dữ liệu bên dưới vẫn giữ nguyên từ API.
+- Đã build lại container web trên Ubuntu, reload browser và xác nhận trực quan ở
+  viewport hẹp: banner/hero mới hiển thị, snapshot vẫn có 86 giao dịch và 41 cảnh
+  báo. Local lint/typecheck/build/render/test đạt.
+
 ## Bàn giao 2026-10-08 - Hoàn thiện các trang vận hành còn lại
 
 - `/alerts` chuyển từ bảng dài sang các thẻ cảnh báo có KPI tổng số, REVIEW,
