@@ -92,14 +92,15 @@ export function FeedbackPanel({ transactionId }: { transactionId: string }) {
     if (draft && user?.role === "analyst") setDraft({ ...draft, assigned_to: user.username, status: "INVESTIGATING", conclusion: null });
   }
 
-  return <Card>
+  return <Card accent="primary">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-sm font-semibold">Phản hồi analyst</h2><button type="button" disabled={busy || !!pending || loading} onClick={loadLatest} className="text-xs text-primary disabled:opacity-50">Tải bản mới từ database</button></div>
     <p className="text-xs text-text-muted mt-2">Người thao tác được ghi theo tài khoản đăng nhập. Kết luận của analyst được lưu riêng với điểm mô hình.</p>
     {loading && <p role="status" className="text-xs mt-3">Đang tải phản hồi…</p>}
     {draft && <form onSubmit={save} className="mt-4 space-y-4">
       <fieldset disabled={readOnly || busy || !!pending || conflict || loading} className="grid sm:grid-cols-2 gap-4 disabled:opacity-70">
         <p className="text-xs text-text-muted">Người thao tác: {user?.username} · {user?.role}</p>
-        <button type="button" onClick={assignToMe} className="text-xs text-primary text-left">Nhận xử lý bằng tài khoản của tôi</button>
+        <button type="button" onClick={assignToMe} className="rounded-lg border border-primary px-3 py-2 text-xs font-semibold text-primary text-left hover:bg-bg-hover">Nhận xử lý bằng tài khoản của tôi</button>
+        <p className="text-xs text-text-muted sm:col-span-2">Chọn người xử lý và trạng thái, rồi bấm Lưu phản hồi để ghi vào lịch sử.</p>
         <label className="text-xs text-text-muted">Người xử lý<input maxLength={80} required={draft.status !== "NEW"} value={draft.assigned_to ?? ""} onChange={(e) => setDraft({ ...draft, assigned_to: e.target.value || null })} className={field} /></label>
         <label className="text-xs text-text-muted">Trạng thái<select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as Feedback["status"], conclusion: e.target.value === "RESOLVED" ? draft.conclusion : null })} className={field}><option value="NEW">Mới</option><option value="INVESTIGATING">Đang xử lý</option><option value="RESOLVED">Đã kết luận</option></select></label>
         {draft.status === "RESOLVED" && <label className="text-xs text-text-muted">Kết luận<select required value={draft.conclusion ?? ""} onChange={(e) => setDraft({ ...draft, conclusion: (e.target.value || null) as Feedback["conclusion"] })} className={field}><option value="">Chọn kết luận</option><option value="FRAUD">Gian lận (FRAUD)</option><option value="LEGITIMATE">Hợp lệ (LEGITIMATE)</option></select></label>}
