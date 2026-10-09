@@ -1,4 +1,31 @@
-# Bàn giao MVP ngày 2026-10-07
+# Bàn giao MVP
+
+## Bản ứng viên ngày 2026-10-09
+
+`outputs/final-handoff-20261009/` chứa `source.tar.gz`, `model.tar.gz`,
+`manifest.json` (SHA-256 từng file) và `SHA256SUMS` (SHA-256 các archive/manifest).
+Đây là snapshot source ứng viên chưa có tag release. Không chứa `.git`, `.env`
+thật, database dump, dependency cài sẵn hay dataset. Model nằm trong archive
+riêng ngoài Git, mode 644 để container UID 10001 đọc được.
+
+Trên Ubuntu, giải nén vào một thư mục mới:
+
+```bash
+sha256sum -c SHA256SUMS
+mkdir fraudshield-candidate-20261009
+tar -xzf source.tar.gz -C fraudshield-candidate-20261009
+tar -xzf model.tar.gz -C fraudshield-candidate-20261009
+cd fraudshield-candidate-20261009
+bash scripts/release-check.sh
+```
+
+Runner build API/web và kiểm thử trên project/tmpfs DB riêng, cổng 18000/13000.
+Không chạy `demo-service.sh up` trong checkout khác trên host demo vì tên project
+của lệnh đó vẫn là `fraud-api`/`infra`. Xem [báo cáo](reports/2026-10-09-release-check.md)
+cho phạm vi nghiệm thu, lỗi quyền model đã sửa và sai lệch clock cần xử lý.
+Review leader/owner còn chờ trong [CONTRACT_REVIEW.md](CONTRACT_REVIEW.md).
+
+## Gói lịch sử ngày 2026-10-07
 
 ## Thành phần gói bàn giao
 

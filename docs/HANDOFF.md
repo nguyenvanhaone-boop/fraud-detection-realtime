@@ -1,5 +1,26 @@
 # Team Handoff
 
+## Bàn giao 2026-10-09 - Nghiệm thu FINAL và tài liệu bảo vệ
+
+- FINAL-02/03 đạt trong phạm vi checkout/database độc lập trên Ubuntu VM hiện có:
+  build web/API, 60 created/replayed, 6 route smoke, 120 giây/8 client tạo 4744
+  giao dịch, 0 lỗi, 39.53/s, p95 91.46 ms. Restart giữ fingerprint 4804 transactions,
+  1 feedback, 1 audit; stack tạm đã dọn. Xem reports/2026-10-09-release-check.md.
+- API suite Ubuntu 111 tests + 48 subtests; web lint/typecheck/build/render,
+  ML 124 và simulator 24 đạt trong lượt kiểm tra này. Runner mới được kiểm syntax,
+  compile và chạy thực tế. Không thay contract/model/migration/threshold.
+- FINAL-01 đã rà kỹ thuật và sửa ARCHITECTURE endpoint/schema cũ; vẫn DOING chờ
+  leader/Backend/AI ký review trong CONTRACT_REVIEW.md. FINAL-05 DONE: kịch bản
+  bảo vệ 6 phút, câu hỏi và minh chứng dự phòng trong DEFENSE_WALKTHROUGH.md.
+- FINAL-04 có gói source/model candidate và checksum extract verify cục bộ,
+  vẫn DOING chờ người nhận kiểm độc lập. FINAL-06 chưa tạo tag khi review P0 chưa
+  chốt. Gói local: outputs/final-handoff-20261009, không commit artifacts.
+- Lỗi kiểm thử lần đầu: model copy mode 600/root khiến API không đọc được;
+  bản sao/gói model nay dùng 644 (không áp dụng cho credential). Runner giữ log
+  lỗi trước cleanup. Sai lệch clock guest/Mac chưa được khắc phục; timestamp cũ
+  giữ nguyên, số latency dùng monotonic clock. Không coi ảnh hưởng session expiry
+  là đã kiểm chứng. Kiểm chứng trên máy Ubuntu mới cài vẫn thuộc OPS-04.
+
 ## Bàn giao 2026-10-08 - Backlog chốt dự án
 
 - Sau khi UI-01 đến UI-08 hoàn tất, đã bổ sung nhóm `FINAL-01` đến `FINAL-06`

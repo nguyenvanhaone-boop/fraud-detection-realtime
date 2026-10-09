@@ -89,22 +89,26 @@ Chi tiết và giải thích thuật ngữ nằm ở [simulator/README.md](../si
 | GET | `/api/transactions` | Danh sách và lọc giao dịch |
 | GET | `/api/alerts` | Danh sách cảnh báo |
 | GET | `/api/alerts/{id}` | Chi tiết và reason codes |
-| PATCH | `/api/alerts/{id}` | Trạng thái, kết luận và ghi chú |
+| GET / PUT | `/api/transactions/{id}/feedback` | Đọc/lưu trạng thái, kết luận và ghi chú |
+| GET | `/api/audit` | Lịch sử trước/sau, lọc theo transaction_id |
 | GET | `/api/metrics` | KPI hệ thống và mô hình |
 | WS | `/ws/events` | Giao dịch và cảnh báo mới |
 
-## Entity tối thiểu
+## Entity triển khai trong MVP
 
 - `transactions`
-- `fraud_scores`
-- `alerts`
 - `analyst_feedback`
 - `audit_logs`
-- `model_versions`
+- `app_users`, `auth_sessions`, `login_attempts`
+- `schema_migrations`
+
+Score, model và quyết định alert nằm trong `transactions.score_result` JSONB.
+Chưa có bảng riêng `fraud_scores`, `alerts` hoặc `model_versions`.
 
 Mọi thay đổi contract hoặc entity phải được ghi trong `docs/DECISIONS.md`.
 
 Migration 001 tạo `transactions` (payload và score_result JSONB,
 primary key transaction_id, received_at/index); 002 tạo feedback/audit;
-003 tạo app_users/auth_sessions/login_attempts và audit.actor_verified.
+003 tạo app_users/auth_sessions/login_attempts và audit.actor_verified;
+004 thêm partial index cho cảnh báo đã lưu.
 `schema_migrations` lưu checksum; runner áp dụng tuần tự, không sửa migration cũ.

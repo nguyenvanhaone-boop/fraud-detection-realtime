@@ -35,7 +35,7 @@ kiểm tra health và tải lại dashboard: đủ 12 giao dịch, dữ liệu h
 | OPS-01 | VM Ubuntu, tài khoản vận hành, SSH và cổng dịch vụ | Hoanglv253 | DOING (SSH alias/tunnel xác nhận; reboot acceptance 2026-10-07 đạt, chờ team review) |
 | OPS-02 | Cấu hình full stack API/worker/PostgreSQL/Redis/MLflow | Hảo + các owner | DOING (API/PostgreSQL chạy; worker/Redis/MLflow chưa có) |
 | OPS-03 | Log, healthcheck, restart, lưu dữ liệu và rollback model | Hoanglv253 + các owner | DOING (backup, rollback, healthcheck và reboot persistence đạt; operator/team review còn lại) |
-| OPS-04 | Tái triển khai trên Ubuntu sạch, ghi số liệu và minh chứng | Hảo | DOING (fresh tmpfs Compose acceptance + model switch đạt; clean physical machine ngoài VM chưa nghiệm thu) |
+| OPS-04 | Tái triển khai trên Ubuntu sạch, ghi số liệu và minh chứng | Hảo | DOING (fresh source checkout + tmpfs Compose trên Ubuntu VM đạt; clean physical machine ngoài VM chưa nghiệm thu) |
 | WEB-QA | Sửa các lỗi hooks/accessibility cũ của giao diện | Owner từng module | DONE (2026-09-30: AlertCard time updates moved out of render; WebSocket cleanup/reconnect hardened; form labels, overlay, cards and theme toggle accessibility/purity fixed; lint/typecheck/build pass) |
 
 ## P0 – MVP
@@ -59,8 +59,8 @@ kiểm tra health và tải lại dashboard: đủ 12 giao dịch, dữ liệu h
 | UI-07 | Responsive và visual QA | Hảo | DONE (2026-10-08: kiểm tra desktop 1280x900 và mobile 390x844 qua SSH tunnel; sửa bố cục header/menu mobile, không tràn ngang; web rebuild healthy) |
 | UI-08 | Demo walkthrough | Hảo | DONE (2026-10-08: acceptance-6b6d392f8453 chạy 60 created/60 replayed; browser walkthrough scoring → alert → TreeSHAP → nhận xử lý → kết luận LEGITIMATE → audit và reload đạt) |
 | QA-01 | End-to-end test | Hảo + cả nhóm | DOING (Ubuntu Docker 111 passed + 48 subtests, ML 124, simulator 24, web lint/typecheck/build/render; CI đã chạy API/web và bổ sung ML/simulator; live UI và reboot/fresh-db acceptance đạt; contract/schema team review còn TODO) |
-| QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | DOING (bounded concurrent smoke: 8 clients, 80 created + 80 replayed, same-ID race 1 created/7 replayed; HTTP p95 115.23 ms; 3 WS delivery samples ~2.04 s; còn sustained load/capacity, xem docs/reports/2026-10-07-performance.md) |
-| DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Hảo + cả nhóm | DOING (DEMO_RUNBOOK, PROJECT_REPORT, RELEASE_HANDOFF, decision/alert/latency contract và handoff cập nhật; source/model archive đã tạo, cần review nhóm) |
+| QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | DOING (120 giây, 8 client paced: 4744 created, 0 lỗi, 39.53/s, p95 91.46 ms; còn capacity tối đa/soak dài hạn, xem release-check report) |
+| DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Hảo + cả nhóm | DOING (runbook, project report, contract review, defense walkthrough và source/model checksum candidate đã cập nhật; cần review nhóm) |
 
 ## Task chốt MVP và chuẩn bị bảo vệ
 
@@ -69,11 +69,11 @@ Chỉ chuyển sang `DONE` khi có bằng chứng ghi trong handoff hoặc báo 
 
 | ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
 |---|---|---|---|---|
-| FINAL-01 | Review API contract và schema | Leader + Backend + AI | TODO | Review `backend/README.md`, `docs/ARCHITECTURE.md`, DEC-011/014/015/021; chốt field, status code, migration checksum và người duyệt; cập nhật DECISIONS.md |
-| FINAL-02 | Acceptance trên Ubuntu sạch | Hảo + Linux/MLOps | TODO | Dùng checkout và database tạm riêng; chạy `scripts/demo-isolated-check.sh`, health/readiness, web smoke và lưu fingerprint trước/sau; không dùng volume demo hiện tại |
-| FINAL-03 | Capacity và failure test | Backend + Linux/MLOps | TODO | Chạy sustained load có giới hạn, ghi throughput/p95/error rate/resource; kiểm tra restart API, mất WebSocket và Docker bridge recovery; báo cáo giới hạn rõ ràng |
-| FINAL-04 | Release handoff reproducibility | Hảo + cả nhóm | TODO | Kiểm tra archive/checksum trên một checkout sạch; `docs/RELEASE_HANDOFF.md`, `docs/SETUP.md`, `docs/DEMO_RUNBOOK.md` khớp lệnh thực tế; không chứa credential/dataset lớn |
-| FINAL-05 | Bản trình bày và kịch bản bảo vệ | Hảo | TODO | Tạo walkthrough 5–7 phút: mục tiêu → kiến trúc → scoring/TreeSHAP → alert/feedback/audit → metrics → giới hạn; dùng số liệu acceptance đã xác minh |
+| FINAL-01 | Review API contract và schema | Leader + Backend + AI | DOING (đối chiếu kỹ thuật đã ghi trong `docs/CONTRACT_REVIEW.md`; người duyệt còn chờ xác nhận) | Review `backend/README.md`, `docs/ARCHITECTURE.md`, DEC-011/014/015/021; chốt field, status code, migration checksum và người duyệt; cập nhật DECISIONS.md |
+| FINAL-02 | Acceptance trên Ubuntu sạch | Hảo + Linux/MLOps | DONE (2026-10-09: source checkout riêng, build API/web, tmpfs DB, 60 acceptance, web smoke, restart fingerprint giữ nguyên) | Dùng checkout và database tạm riêng; chạy `scripts/demo-isolated-check.sh`, health/readiness, web smoke và lưu fingerprint trước/sau; không dùng volume demo hiện tại |
+| FINAL-03 | Capacity và failure test | Backend + Linux/MLOps | DONE (2026-10-09: 120 giây/8 client, 4744 created, 0 lỗi, 39.53/s, p95 91.46 ms; restart API và WS snapshot đạt) | Chạy sustained load có giới hạn, ghi throughput/p95/error rate/resource; kiểm tra restart API, mất WebSocket và Docker bridge recovery; báo cáo giới hạn rõ ràng |
+| FINAL-04 | Release handoff reproducibility | Hảo + cả nhóm | DOING (source/model archive + manifest/checksum extract verify đạt; chờ nhóm kiểm tra độc lập trên host khác) | Kiểm tra archive/checksum trên một checkout sạch; `docs/RELEASE_HANDOFF.md`, `docs/SETUP.md`, `docs/DEMO_RUNBOOK.md` khớp lệnh thực tế; không chứa credential/dataset lớn |
+| FINAL-05 | Bản trình bày và kịch bản bảo vệ | Hảo | DONE (2026-10-09: `docs/DEFENSE_WALKTHROUGH.md`, kịch bản 6 phút và số liệu acceptance/release đã xác minh) | Tạo walkthrough 5–7 phút: mục tiêu → kiến trúc → scoring/TreeSHAP → alert/feedback/audit → metrics → giới hạn; dùng số liệu acceptance đã xác minh |
 | FINAL-06 | Chốt trạng thái MVP và tag release | Leader | TODO | Các blocker P0 được review; cập nhật PROJECT_REPORT/HANDOFF, ghi ngày nghiệm thu, tạo tag release và lưu danh sách kiểm thử cuối |
 
 ## Task vừa hoàn thành — ML-01

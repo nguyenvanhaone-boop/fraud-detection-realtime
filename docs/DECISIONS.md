@@ -1,5 +1,12 @@
 # Decision Log
 
+## Rà soát triển khai 2026-10-09
+
+Đã đối chiếu contract/schema trong [CONTRACT_REVIEW.md](CONTRACT_REVIEW.md).
+Sửa tài liệu ARCHITECTURE cho đúng endpoint feedback và các bảng thực tế;
+không đổi runtime contract, migration, feature hoặc threshold. Các quyết định
+Proposed vẫn chờ leader/owner xác nhận, chưa tự chuyển Accepted.
+
 ## DEC-021 - Opt-in simulated decisions, persisted alerts and measured ingest latency
 
 - Date: 2026-10-07. Status: Proposed; implemented for demo, pending team review.

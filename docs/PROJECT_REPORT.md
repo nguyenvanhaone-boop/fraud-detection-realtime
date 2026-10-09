@@ -67,6 +67,11 @@ idempotency: replay cùng payload trả lại kết quả cũ, payload khác cù
 
 ## 7. Giới hạn và hướng mở rộng
 
+Bổ sung 2026-10-09: source build trong thư mục sạch và database tmpfs riêng đã
+đạt; tải demo 120 giây đạt 4744 giao dịch, 0 lỗi, p95 HTTP 91.46 ms. Restart API
+giữ nguyên fingerprints. Xem [báo cáo release](reports/2026-10-09-release-check.md)
+và [kịch bản bảo vệ 6 phút](DEFENSE_WALKTHROUGH.md).
+
 MVP chưa triển khai Redis worker, MLflow, calibration production, tự động retrain,
-Kubernetes hoặc benchmark sustained capacity. Các phần này là hướng mở rộng sau
+Kubernetes hoặc benchmark capacity tối đa/soak dài hạn. Các phần này là hướng mở rộng sau
 khi nhóm review contract/schema và chốt ngưỡng vận hành phù hợp nghiệp vụ.

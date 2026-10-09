@@ -130,6 +130,20 @@ Do not repeatedly toggle Parallels Shared Network or hardcode a bridge number.
 
 ## Checks
 
+For an independent source build, web smoke, 120-second paced demo load and
+API restart fingerprints on a **separate** Compose project/database:
+
+```bash
+bash scripts/release-check.sh
+```
+
+Run on Ubuntu with Docker access and free loopback ports 18000/13000. Supply
+the matching model JSON/TXT readable by UID 10001 (model files may use mode 644;
+never apply that mode to credential files). The runner builds both images,
+uses PostgreSQL tmpfs, saves reports under `outputs/fraud-release-*`, and removes
+its containers/network on exit. No existing demo volume is used. A clean source
+directory on the same VM is not proof of installation on a different clean host.
+
 ```bash
 bash scripts/api-test.sh  # isolated PostgreSQL tmpfs, never the demo volume
 npm run lint
