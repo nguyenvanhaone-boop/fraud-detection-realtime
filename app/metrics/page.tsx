@@ -2,65 +2,92 @@
 
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
+import { PageHeader, Stat } from "@/components/ui/PageHeader";
 import { ApiStatus } from "@/components/ui/ApiStatus";
 import { useApiResource } from "@/components/hooks/useApiResource";
 import type { ModelEvaluation } from "@/lib/live-types";
+import { cn } from "@/lib/utils";
 
 export default function MetricsPage() {
   const { data, error, updatedAt } = useApiResource<ModelEvaluation>("/api/metrics", 30000);
   const [split, setSplit] = useState<"validation" | "test">("test");
   const metrics = data?.[split];
   const cm = metrics?.confusion_matrix;
-  return <div className="space-y-6">
-    <div className="space-y-2">
-      <span className="text-[11px] font-semibold text-primary">Model evaluation</span>
-      <h1 className="text-2xl font-bold text-text-primary">Đánh giá mô hình</h1>
-      <p className="text-xs text-text-muted">Kết quả đánh giá offline từ artifact của model đang được API sử dụng.</p>
-      <ApiStatus error={error} updatedAt={updatedAt} />
-    </div>
+  const n = (value: number) => value.toLocaleString("vi-VN");
+
+  const cells = cm ? [
+    { label: "True positive", hint: "Bắt đúng gian lận", value: cm.true_positive, good: true },
+    { label: "False positive", hint: "Cảnh báo nhầm giao dịch hợp lệ", value: cm.false_positive, good: false },
+    { label: "False negative", hint: "Bỏ sót gian lận", value: cm.false_negative, good: false },
+    { label: "True negative", hint: "Bỏ qua đúng giao dịch hợp lệ", value: cm.true_negative, good: true },
+  ] : [];
+
+  return <div className="space-y-5">
+    <PageHeader title="Đánh giá mô hình"
+      description="Kết quả đánh giá offline từ artifact của model đang được API sử dụng. Không dùng Accuracy làm chỉ số chính vì dữ liệu mất cân bằng."
+      meta={<ApiStatus error={error} updatedAt={updatedAt} />}
+      actions={<div role="group" aria-label="Tập đánh giá" className="flex rounded-lg border border-border-default bg-bg-elevated p-0.5">
+        {(["test", "validation"] as const).map((value) => <button key={value} type="button" aria-pressed={split === value} onClick={() => setSplit(value)}
+          className={cn("rounded-md px-3 py-1.5 text-xs font-medium transition-colors", split === value ? "bg-bg-surface text-text-primary shadow-[var(--shadow-xs)]" : "text-text-muted hover:text-text-primary")}>
+          {value === "test" ? "Test · step 378–718" : "Validation · step 324–377"}
+        </button>)}
+      </div>} />
+
     {data && metrics && cm && <>
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0"><p className="text-sm font-semibold break-all">{data.model_version}</p><p className="text-xs text-text-muted mt-1">Temporal split v1 · {split === "test" ? "Step 378–718" : "Step 324–377"}</p></div>
-          <label className="text-xs text-text-muted">Tập đánh giá <select aria-label="Tập đánh giá" value={split} onChange={(event) => setSplit(event.target.value as "validation" | "test")} className="ml-2 p-2 rounded-lg bg-bg-elevated border border-border-default text-text-primary"><option value="test">Test</option><option value="validation">Validation</option></select></label>
-        </div>
-        <p className="mt-3 text-xs text-warning">Ngưỡng đánh giá {data.threshold.toFixed(6)} chọn trên validation theo recall ≥ {(data.target_recall * 100).toFixed(0)}%. Policy demo hiện tại: {data.decision_policy?.mode === "demo" ? `review ≥ ${data.decision_policy.review_threshold}, block mô phỏng ≥ ${data.decision_policy.block_threshold ?? "chưa bật"}` : "tắt"}. Ngưỡng demo không phải policy ngân hàng đã hiệu chỉnh.</p>
-      </Card>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[
-        ["PR-AUC (Average Precision)", metrics.pr_auc.toFixed(6)],
-        ["Precision", `${(metrics.precision * 100).toFixed(4)}%`],
-        ["Recall", `${(metrics.recall * 100).toFixed(4)}%`],
-        ["F1", metrics.f1.toFixed(6)],
-      ].map(([label, value]) => <Card key={label}><p className="text-xs text-text-muted">{label}</p><p className="font-mono text-xl font-bold mt-3">{value}</p></Card>)}</div>
-      <Card>
-        <div className="flex flex-wrap items-end justify-between gap-3 mb-5"><div><h2 className="text-sm font-semibold">Đọc nhanh chất lượng model</h2><p className="text-xs text-text-muted mt-1">Các chỉ số đang chọn của tập {split}; thanh chỉ để so sánh trực quan.</p></div><span className="text-xs text-warning">Điểm chưa calibration</span></div>
-        <div className="grid gap-4 sm:grid-cols-3">{[
-          ["PR-AUC", metrics.pr_auc, "Không có mốc 100% kỳ vọng"],
-          ["Precision", metrics.precision, "Tỷ lệ dự đoán fraud đúng"],
-          ["Recall", metrics.recall, "Tỷ lệ fraud được bắt được"],
-        ].map(([label, value, hint]) => <div key={label}>
-          <div className="flex justify-between text-xs mb-2"><span className="text-text-secondary">{label}</span><strong className="font-mono">{typeof value === "number" ? value.toFixed(4) : value}</strong></div>
-          <div className="h-2 rounded-full bg-bg-elevated overflow-hidden"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Number(value) * 100)}%` }} /></div>
-          <p className="text-[11px] text-text-muted mt-2">{hint}</p>
-        </div>)}</div>
-      </Card>
-      <div className="grid lg:grid-cols-2 gap-4">
-        <Card>
-          <h2 className="text-sm font-semibold mb-3">Confusion matrix · {split}</h2>
-          <div className="overflow-x-auto"><table className="w-full text-xs text-center"><thead><tr><th scope="col" className="p-3">Dự đoán / Thực tế</th><th scope="col">Gian lận</th><th scope="col">Hợp lệ</th></tr></thead><tbody>
-            <tr className="border-t border-border-subtle"><th scope="row" className="p-3">Gian lận</th><td className="font-mono">{cm.true_positive.toLocaleString("vi-VN")}</td><td className="font-mono">{cm.false_positive.toLocaleString("vi-VN")}</td></tr>
-            <tr className="border-t border-border-subtle"><th scope="row" className="p-3">Hợp lệ</th><td className="font-mono">{cm.false_negative.toLocaleString("vi-VN")}</td><td className="font-mono">{cm.true_negative.toLocaleString("vi-VN")}</td></tr>
-          </tbody></table></div>
-          <p className="text-xs text-text-muted mt-4">{metrics.rows.toLocaleString("vi-VN")} mẫu · {metrics.fraud.toLocaleString("vi-VN")} nhãn fraud. Tỷ lệ vượt ngưỡng offline: {(metrics.alert_rate * 100).toFixed(2)}%.</p>
-        </Card>
-        <Card>
-          <h2 className="text-sm font-semibold mb-3">Giới hạn đánh giá</h2>
-          <p className="text-sm text-text-secondary">Precision validation chỉ {(data.validation.precision * 100).toFixed(4)}% tại recall {(data.validation.recall * 100).toFixed(2)}%. Cần cải thiện mô hình và chốt ngưỡng vận hành trước khi bật cảnh báo tự động.</p>
-          <p className="text-xs text-text-muted mt-4">p95 ingest tại server: {data.latency.p95_ms === null ? "Chưa có mẫu" : `${data.latency.p95_ms.toFixed(2)} ms`} · {data.latency.sample_count ?? 0} giao dịch mới. Cửa sổ tối đa 1.000 mẫu từ lần khởi động API, gồm xác thực, chấm điểm và lưu database; không gồm mạng hay độ trễ WebSocket.</p>
-          <p className="text-xs text-text-muted mt-4">Stress slice step 719–743 không nằm trong số liệu validation/test này. Với LightGBM, test đã được mở trong quá trình phát triển, không phải holdout chưa từng xem.</p>
-        </Card>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border-default bg-bg-surface px-4 py-3 text-xs">
+        <span className="font-mono font-semibold">{data.model_version}</span>
+        <span className="text-text-muted">Temporal split v1</span>
+        <span className="text-text-secondary">Ngưỡng đánh giá <span className="font-mono">{data.threshold.toFixed(6)}</span> chọn trên validation theo recall ≥ {(data.target_recall * 100).toFixed(0)}%</span>
+        <span className="rounded-full bg-warning-soft px-2 py-0.5 font-medium text-warning">Policy demo: {data.decision_policy?.mode === "demo" ? `review ≥ ${data.decision_policy.review_threshold}, chặn ≥ ${data.decision_policy.block_threshold ?? "chưa bật"}` : "tắt"} · chưa hiệu chỉnh cho ngân hàng</span>
       </div>
-      <Card><h2 className="text-sm font-semibold">Nguồn số liệu</h2><p className="text-xs text-text-muted mt-2">{data.model_type} · SHA-256 model</p><p className="text-xs font-mono break-all mt-2">{data.model_sha256}</p></Card>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="PR-AUC (Average Precision)" value={metrics.pr_auc.toFixed(4)} hint="Chỉ số chính cho dữ liệu mất cân bằng" />
+        <Stat label="Precision" value={`${(metrics.precision * 100).toFixed(2)}%`} hint="Trong các cảnh báo, bao nhiêu là gian lận" />
+        <Stat label="Recall" value={`${(metrics.recall * 100).toFixed(2)}%`} hint="Bắt được bao nhiêu % gian lận" />
+        <Stat label="F1" value={metrics.f1.toFixed(4)} hint={`Tỷ lệ vượt ngưỡng ${(metrics.alert_rate * 100).toFixed(2)}%`} />
+      </div>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <Card title={`Confusion matrix · ${split === "test" ? "Test" : "Validation"}`} description={`${n(metrics.rows)} mẫu · ${n(metrics.fraud)} nhãn gian lận · tại ngưỡng đánh giá`}>
+          <div className="grid grid-cols-[auto_1fr_1fr] gap-2 text-xs">
+            <span />
+            <span className="pb-1 text-center font-medium text-text-muted">Thực tế: Gian lận</span>
+            <span className="pb-1 text-center font-medium text-text-muted">Thực tế: Hợp lệ</span>
+            {[0, 1].map((rowIndex) => <div key={rowIndex} className="contents">
+              <span className="flex w-14 items-center text-[11px] font-medium leading-tight text-text-muted sm:w-20">Dự đoán: {rowIndex === 0 ? "Gian lận" : "Hợp lệ"}</span>
+              {cells.slice(rowIndex * 2, rowIndex * 2 + 2).map((cell) => <div key={cell.label} className={cn("rounded-lg border p-3 sm:p-4", cell.good ? "border-success/25 bg-success-soft" : "border-warning/25 bg-warning-soft")}>
+                <p className={cn("text-[11px] font-semibold uppercase tracking-wide", cell.good ? "text-success" : "text-warning")}>{cell.label}</p>
+                <p className="mt-1 font-mono text-lg font-semibold tabular-nums sm:text-xl">{n(cell.value)}</p>
+                <p className="mt-0.5 text-[11px] text-text-muted">{cell.hint}</p>
+              </div>)}
+            </div>)}
+          </div>
+        </Card>
+
+        <div className="space-y-4">
+          <Card title="Đọc nhanh chất lượng" description="Thanh chỉ để so sánh trực quan, không có mốc 100% kỳ vọng.">
+            <div className="space-y-4">{([
+              ["PR-AUC", metrics.pr_auc],
+              ["Precision", metrics.precision],
+              ["Recall", metrics.recall],
+            ] as const).map(([label, value]) => <div key={label}>
+              <div className="mb-1.5 flex justify-between text-xs"><span className="text-text-secondary">{label}</span><strong className="font-mono tabular-nums">{value.toFixed(4)}</strong></div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-bg-elevated"><div className="h-full rounded-full bg-primary/80" style={{ width: `${Math.min(100, value * 100)}%` }} /></div>
+            </div>)}</div>
+          </Card>
+          <Card title="Giới hạn đánh giá">
+            <ul className="list-disc space-y-2 pl-4 text-xs leading-relaxed text-text-secondary">
+              <li>Precision validation chỉ {(data.validation.precision * 100).toFixed(4)}% tại recall {(data.validation.recall * 100).toFixed(2)}%. Cần cải thiện mô hình và chốt ngưỡng vận hành trước khi bật cảnh báo tự động.</li>
+              <li>p95 ingest tại server: <span className="font-mono">{data.latency.p95_ms === null ? "chưa có mẫu" : `${data.latency.p95_ms.toFixed(2)} ms`}</span> · {data.latency.sample_count ?? 0} giao dịch mới. Cửa sổ tối đa 1.000 mẫu từ lần khởi động API, gồm xác thực, chấm điểm và lưu database; không gồm mạng hay độ trễ WebSocket.</li>
+              <li>Stress slice step 719–743 không nằm trong số liệu này. Với LightGBM, test đã được mở trong quá trình phát triển, không phải holdout chưa từng xem.</li>
+            </ul>
+          </Card>
+        </div>
+      </div>
+      <Card title="Nguồn số liệu" description={`${data.model_type} · SHA-256 model`}>
+        <p className="break-all rounded-lg bg-bg-elevated px-3 py-2 font-mono text-xs">{data.model_sha256}</p>
+      </Card>
     </>}
   </div>;
 }

@@ -1,14 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { RefreshCw, UserCheck, ShieldX, ShieldCheck } from "lucide-react";
 import { apiFetch, getApiUrl } from "@/lib/api";
 import type { Feedback } from "@/lib/live-types";
 import { Card } from "@/components/ui/Card";
+import { cn } from "@/lib/utils";
 
 import { useUser } from "@/components/AuthGate";
 
 type Update = Omit<Feedback, "transaction_id" | "version" | "updated_at"> & { request_id: string; expected_version: number };
-const field = "block w-full mt-1 rounded-lg border border-border-default bg-bg-elevated p-2 text-sm text-text-primary";
+
+const STATUSES: Array<{ value: Feedback["status"]; label: string }> = [
+  { value: "NEW", label: "Mới" },
+  { value: "INVESTIGATING", label: "Đang xử lý" },
+  { value: "RESOLVED", label: "Đã kết luận" },
+];
 
 export function FeedbackPanel({ transactionId }: { transactionId: string }) {
   const [draft, setDraft] = useState<Feedback | null>(null);
@@ -44,6 +51,10 @@ export function FeedbackPanel({ transactionId }: { transactionId: string }) {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft || readOnly) return;
+    if (!pending && draft.status === "RESOLVED" && !draft.conclusion) {
+      setMessage("Chọn kết luận Gian lận hoặc Hợp lệ trước khi lưu trạng thái Đã kết luận.");
+      return;
+    }
     const request = pending ?? {
       request_id: crypto.randomUUID(), expected_version: draft.version,
       assigned_to: draft.assigned_to?.trim() || null, status: draft.status,
@@ -92,22 +103,55 @@ export function FeedbackPanel({ transactionId }: { transactionId: string }) {
     if (draft && user?.role === "analyst") setDraft({ ...draft, assigned_to: user.username, status: "INVESTIGATING", conclusion: null });
   }
 
-  return <Card accent="primary">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-sm font-semibold">Phản hồi analyst</h2><button type="button" disabled={busy || !!pending || loading} onClick={loadLatest} className="text-xs text-primary disabled:opacity-50">Tải bản mới từ database</button></div>
-    <p className="text-xs text-text-muted mt-2">Người thao tác được ghi theo tài khoản đăng nhập. Kết luận của analyst được lưu riêng với điểm mô hình.</p>
-    {loading && <p role="status" className="text-xs mt-3">Đang tải phản hồi…</p>}
-    {draft && <form onSubmit={save} className="mt-4 space-y-4">
-      <fieldset disabled={readOnly || busy || !!pending || conflict || loading} className="grid sm:grid-cols-2 gap-4 disabled:opacity-70">
-        <p className="text-xs text-text-muted">Người thao tác: {user?.username} · {user?.role}</p>
-        <button type="button" onClick={assignToMe} className="rounded-lg border border-primary px-3 py-2 text-xs font-semibold text-primary text-left hover:bg-bg-hover">Nhận xử lý bằng tài khoản của tôi</button>
-        <p className="text-xs text-text-muted sm:col-span-2">Chọn người xử lý và trạng thái, rồi bấm Lưu phản hồi để ghi vào lịch sử.</p>
-        <label className="text-xs text-text-muted">Người xử lý<input maxLength={80} required={draft.status !== "NEW"} value={draft.assigned_to ?? ""} onChange={(e) => setDraft({ ...draft, assigned_to: e.target.value || null })} className={field} /></label>
-        <label className="text-xs text-text-muted">Trạng thái<select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as Feedback["status"], conclusion: e.target.value === "RESOLVED" ? draft.conclusion : null })} className={field}><option value="NEW">Mới</option><option value="INVESTIGATING">Đang xử lý</option><option value="RESOLVED">Đã kết luận</option></select></label>
-        {draft.status === "RESOLVED" && <label className="text-xs text-text-muted">Kết luận<select required value={draft.conclusion ?? ""} onChange={(e) => setDraft({ ...draft, conclusion: (e.target.value || null) as Feedback["conclusion"] })} className={field}><option value="">Chọn kết luận</option><option value="FRAUD">Gian lận (FRAUD)</option><option value="LEGITIMATE">Hợp lệ (LEGITIMATE)</option></select></label>}
-        <label className="text-xs text-text-muted sm:col-span-2">Ghi chú<textarea required={draft.status === "RESOLVED"} maxLength={4000} rows={4} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} className={field} /></label>
+  const success = message.startsWith("Đã lưu");
+  const mine = draft?.assigned_to === user?.username;
+
+  return <Card title="Xử lý cảnh báo" description={draft ? `Phiên bản ${draft.version} · ${user?.username} · ${user?.role}` : "Người thao tác ghi theo tài khoản đăng nhập"}
+    action={<button type="button" disabled={busy || !!pending || loading} onClick={loadLatest} title="Tải bản mới từ database" aria-label="Tải bản mới từ database" className="rounded-lg p-1.5 text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40"><RefreshCw className={cn("size-4", loading && "animate-spin")} /></button>}>
+    {loading && !draft && <p role="status" className="text-xs text-text-muted">Đang tải phản hồi…</p>}
+    {draft && <form onSubmit={save} className="space-y-4">
+      <fieldset disabled={readOnly || busy || !!pending || conflict || loading} className="space-y-4 disabled:opacity-70">
+        <div className="space-y-1.5">
+          <label htmlFor="feedback-assignee" className="text-xs font-medium text-text-secondary">Người xử lý</label>
+          <div className="flex gap-2">
+            <input id="feedback-assignee" maxLength={80} required={draft.status !== "NEW"} value={draft.assigned_to ?? ""} placeholder="Chưa có người nhận" onChange={(e) => setDraft({ ...draft, assigned_to: e.target.value || null })} className="field min-w-0 flex-1" />
+            <button type="button" onClick={assignToMe} disabled={mine && draft.status === "INVESTIGATING"} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary-soft px-2.5 text-xs font-semibold text-primary hover:border-primary disabled:opacity-50">
+              <UserCheck className="size-3.5" />Nhận xử lý
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <span id="feedback-status" className="text-xs font-medium text-text-secondary">Trạng thái</span>
+          <div role="radiogroup" aria-labelledby="feedback-status" className="grid grid-cols-3 gap-1 rounded-lg border border-border-default bg-bg-elevated p-0.5">
+            {STATUSES.map((item) => <button key={item.value} type="button" role="radio" aria-checked={draft.status === item.value}
+              onClick={() => setDraft({ ...draft, status: item.value, conclusion: item.value === "RESOLVED" ? draft.conclusion : null })}
+              className={cn("rounded-md px-2 py-1.5 text-xs font-medium transition-colors", draft.status === item.value ? "bg-bg-surface text-text-primary shadow-[var(--shadow-xs)]" : "text-text-muted hover:text-text-primary")}>{item.label}</button>)}
+          </div>
+        </div>
+
+        {draft.status === "RESOLVED" && <div className="fade-slide-in space-y-1.5">
+          <span id="feedback-conclusion" className="text-xs font-medium text-text-secondary">Kết luận</span>
+          <div role="radiogroup" aria-labelledby="feedback-conclusion" className="grid grid-cols-2 gap-2">
+            <button type="button" role="radio" aria-checked={draft.conclusion === "FRAUD"} onClick={() => setDraft({ ...draft, conclusion: "FRAUD" })}
+              className={cn("flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors", draft.conclusion === "FRAUD" ? "border-danger bg-danger-soft text-danger" : "border-border-default text-text-secondary hover:border-danger/60")}>
+              <ShieldX className="size-4" />Gian lận
+            </button>
+            <button type="button" role="radio" aria-checked={draft.conclusion === "LEGITIMATE"} onClick={() => setDraft({ ...draft, conclusion: "LEGITIMATE" })}
+              className={cn("flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors", draft.conclusion === "LEGITIMATE" ? "border-success bg-success-soft text-success" : "border-border-default text-text-secondary hover:border-success/60")}>
+              <ShieldCheck className="size-4" />Hợp lệ
+            </button>
+          </div>
+        </div>}
+
+        <label className="block space-y-1.5 text-xs font-medium text-text-secondary">Ghi chú{draft.status === "RESOLVED" && <span className="text-danger"> *</span>}
+          <textarea required={draft.status === "RESOLVED"} maxLength={4000} rows={4} value={draft.note} placeholder="Bằng chứng, lý do kết luận…" onChange={(e) => setDraft({ ...draft, note: e.target.value })} className="field font-normal" />
+        </label>
       </fieldset>
-      <div className="flex flex-wrap items-center gap-3"><button disabled={readOnly || busy || conflict || loading} className="px-4 py-2 rounded-lg bg-primary text-white text-sm disabled:opacity-50">{readOnly ? "Viewer chỉ được xem" : busy ? "Đang lưu…" : pending ? "Thử lại yêu cầu vừa lưu" : "Lưu phản hồi"}</button><span className="text-xs text-text-muted">Phiên bản đang sửa: {draft.version}</span></div>
+      <button disabled={readOnly || busy || conflict || loading} className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-hover disabled:opacity-50">
+        {readOnly ? "Viewer chỉ được xem" : busy ? "Đang lưu…" : pending ? "Thử lại yêu cầu vừa lưu" : "Lưu phản hồi"}
+      </button>
     </form>}
-    {message && <p role="status" className="mt-3 text-sm text-text-secondary">{message}</p>}
+    {message && <p role="status" className={cn("mt-3 rounded-lg px-3 py-2 text-xs", success ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>{message}</p>}
   </Card>;
 }

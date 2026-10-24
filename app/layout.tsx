@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   },
 };
 
+// Apply the saved theme before first paint so dark mode does not flash white.
+const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -30,6 +33,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         suppressHydrationWarning

@@ -1,5 +1,24 @@
 # Team Handoff
 
+## Bàn giao 2026-10-23 - Làm lại UI/UX dashboard theo mẫu analyst console
+
+- Tham khảo Stripe Radar review queue (xếp theo rủi ro, Previous/Next + phím J/K,
+  "Assign to me", risk insights), Sardine/Unit21 case management (gom bằng chứng một
+  chỗ, timeline xử lý). Chỉ đổi giao diện; không đổi API contract, schema, threshold.
+- Shell: bỏ thanh đăng nhập và banner gradient trùng lặp; header có breadcrumb, ô mở
+  giao dịch theo ID (phím `/`), chip "Chế độ demo", menu tài khoản chứa Đăng xuất.
+  Theme lưu localStorage được áp trước first paint (script trong layout).
+- Tổng quan: KPI, "Cần xử lý trước" (cảnh báo xếp theo điểm), phân bố quyết định,
+  bảng giao dịch mới nhất; bấm dòng mở sheet chi tiết bên phải.
+- Hàng đợi cảnh báo: tab theo quyết định có đếm, bảng dày đặc, mặc định điểm cao trước.
+- Trang điều tra: 2 cột; trái là điểm + thước đo có vạch ngưỡng policy, TreeSHAP,
+  thông tin đã lưu, audit timeline; phải là panel xử lý dính (sticky). Prev/Next + J/K
+  theo thứ tự hàng đợi.
+- Màu bar điểm theo quyết định đã lưu, không tự đặt dải rủi ro mới.
+- Kiểm tra: `tsc --noEmit`, ESLint `app`, `npm run build` (Mac, 2026-10-23) và render
+  test 7 route đạt. Giao diện đã kiểm bằng render React với API giả lập, sáng/tối/mobile.
+  Còn thiếu: walkthrough với API + PostgreSQL thật và review nhóm (UI-09).
+
 ## Bàn giao 2026-10-09 - Nghiệm thu FINAL và tài liệu bảo vệ
 
 - FINAL-02/03 đạt trong phạm vi checkout/database độc lập trên Ubuntu VM hiện có:
