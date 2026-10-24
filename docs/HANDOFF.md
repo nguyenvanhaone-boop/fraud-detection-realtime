@@ -1,5 +1,18 @@
 # Team Handoff
 
+## Bàn giao 2026-10-24 - Đo tải tăng dần và rà soát phần AI
+
+- QA-02: thêm `scripts/demo-capacity-check.py` và lệnh `demo-service.sh capacity-check`
+  (tải vòng kín 1→32 client, 15 giây mỗi mức, tự dọn dữ liệu thử). Trên MacBook/Docker:
+  0 lỗi ở mọi mức, trần ~130 giao dịch/giây tại 4 client (p95 40 ms); 32 client p95 346 ms.
+  Thông lượng bão hoà do API xử lý đồng bộ một tiến trình. Báo cáo:
+  `docs/reports/2026-10-24-capacity.md`. ML test: 124 passed.
+- FINAL-01 (phần AI): `docs/reports/2026-10-24-ai-review.md` đối chiếu hash model, feature
+  contract, temporal split, ngưỡng và ngữ nghĩa điểm; không thấy sai lệch. Dòng xác nhận của
+  BauThai04 trong CONTRACT_REVIEW.md vẫn chờ người duyệt tự điền.
+- UI: sửa nhãn ngưỡng nhỏ trên thước điểm, giật màn hình và lỡ click khi chuyển trang
+  (nhánh `fix/ui-navigation-jank`).
+
 ## Bàn giao 2026-10-23 - Làm lại UI/UX dashboard theo mẫu analyst console
 
 - Tham khảo Stripe Radar review queue (xếp theo rủi ro, Previous/Next + phím J/K,

@@ -1,0 +1,137 @@
+{
+  "run_id": "capacity-7035650c9337",
+  "utc": "2026-10-24T02:35:23.661662+00:00",
+  "status": "complete",
+  "scope": "closed-loop HTTP ingest over container loopback, 15s per step, no pacing; auth, LightGBM scoring, policy and PostgreSQL write included; not browser/WebSocket latency and not a production capacity commitment",
+  "criteria": "a step passes when error rate <= 1% and p95 <= 500 ms",
+  "steps": [
+    {
+      "clients": 1,
+      "seconds": 15.0,
+      "attempted": 986,
+      "created": 986,
+      "completed_per_second": 65.72,
+      "p50_ms": 14.73,
+      "p95_ms": 17.35,
+      "max_ms": 53.82,
+      "error_rate": 0.0,
+      "errors": {},
+      "decisions": {
+        "APPROVE": 329,
+        "REVIEW": 329,
+        "BLOCK_SIMULATED": 328
+      },
+      "pass": true
+    },
+    {
+      "clients": 2,
+      "seconds": 15.0,
+      "attempted": 1400,
+      "created": 1400,
+      "completed_per_second": 93.32,
+      "p50_ms": 21.05,
+      "p95_ms": 25.84,
+      "max_ms": 58.04,
+      "error_rate": 0.0,
+      "errors": {},
+      "decisions": {
+        "APPROVE": 468,
+        "REVIEW": 466,
+        "BLOCK_SIMULATED": 466
+      },
+      "pass": true
+    },
+    {
+      "clients": 4,
+      "seconds": 15.03,
+      "attempted": 1962,
+      "created": 1962,
+      "completed_per_second": 130.54,
+      "p50_ms": 29.76,
+      "p95_ms": 40.02,
+      "max_ms": 74.73,
+      "error_rate": 0.0,
+      "errors": {},
+      "decisions": {
+        "APPROVE": 656,
+        "REVIEW": 653,
+        "BLOCK_SIMULATED": 653
+      },
+      "pass": true
+    },
+    {
+      "clients": 8,
+      "seconds": 15.04,
+      "attempted": 1412,
+      "created": 1412,
+      "completed_per_second": 93.87,
+      "p50_ms": 84.63,
+      "p95_ms": 118.68,
+      "max_ms": 163.47,
+      "error_rate": 0.0,
+      "errors": {},
+      "decisions": {
+        "APPROVE": 474,
+        "REVIEW": 470,
+        "BLOCK_SIMULATED": 468
+      },
+      "pass": true
+    },
+    {
+      "clients": 16,
+      "seconds": 15.07,
+      "attempted": 1561,
+      "created": 1561,
+      "completed_per_second": 103.56,
+      "p50_ms": 150.09,
+      "p95_ms": 216.34,
+      "max_ms": 357.04,
+      "error_rate": 0.0,
+      "errors": {},
+      "decisions": {
+        "APPROVE": 526,
+        "REVIEW": 520,
+        "BLOCK_SIMULATED": 515
+      },
+      "pass": true
+    },
+    {
+      "clients": 32,
+      "seconds": 15.14,
+      "attempted": 1945,
+      "created": 1945,
+      "completed_per_second": 128.48,
+      "p50_ms": 238.54,
+      "p95_ms": 345.99,
+      "max_ms": 402.46,
+      "error_rate": 0.0,
+      "errors": {},
+      "decisions": {
+        "APPROVE": 660,
+        "REVIEW": 649,
+        "BLOCK_SIMULATED": 636
+      },
+      "pass": true
+    }
+  ],
+  "model_sha256": "E0B19BF1B8E47E9807E9BF4BA670EF9C725B150EDF9CE6F759FDDD29F04AEEE9",
+  "policy": {
+    "mode": "demo",
+    "version": "demo-v1",
+    "review_threshold": 0.0011758743211919232,
+    "block_threshold": 0.5,
+    "simulated": true
+  },
+  "cpu_count": 11,
+  "max_sustainable": {
+    "clients": 4,
+    "completed_per_second": 130.54,
+    "p95_ms": 40.02
+  },
+  "knee": null,
+  "cleanup": {
+    "analyst_disabled": true,
+    "sessions_revoked": true,
+    "deleted_test_transactions": 9266
+  }
+}

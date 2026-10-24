@@ -60,7 +60,7 @@ kiểm tra health và tải lại dashboard: đủ 12 giao dịch, dữ liệu h
 | UI-08 | Demo walkthrough | Hảo | DONE (2026-10-08: acceptance-6b6d392f8453 chạy 60 created/60 replayed; browser walkthrough scoring → alert → TreeSHAP → nhận xử lý → kết luận LEGITIMATE → audit và reload đạt) |
 | UI-09 | Làm lại UI/UX theo mẫu analyst console | Hảo | DONE (2026-10-24: PR #1 merge; walkthrough với API + PostgreSQL thật qua Chrome: tổng quan → hàng đợi → điều tra/TreeSHAP → kết luận → audit đạt; sửa nhãn ngưỡng review nhỏ bị làm tròn về 0) |
 | QA-01 | End-to-end test | Hảo + cả nhóm | DOING (Ubuntu Docker 111 passed + 48 subtests, ML 124, simulator 24, web lint/typecheck/build/render; CI đã chạy API/web và bổ sung ML/simulator; live UI và reboot/fresh-db acceptance đạt; contract/schema team review còn TODO) |
-| QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | DOING (120 giây, 8 client paced: 4744 created, 0 lỗi, 39.53/s, p95 91.46 ms; còn capacity tối đa/soak dài hạn, xem release-check report) |
+| QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | DOING (2026-10-09: 120 giây, 8 client paced: 4744 created, 0 lỗi, 39.53/s, p95 91.46 ms. 2026-10-24: capacity step-load 1→32 client, 0 lỗi, trần ~130/s tại 4 client p95 40 ms, 32 client p95 346 ms — xem `docs/reports/2026-10-24-capacity.md`; ML 124 test đạt. Còn soak dài hạn) |
 | DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Hảo + cả nhóm | DOING (runbook, project report, contract review, defense walkthrough và source/model checksum candidate đã cập nhật; cần review nhóm) |
 
 ## Task chốt MVP và chuẩn bị bảo vệ
