@@ -33,8 +33,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const closeMenu = () => setMobileOpen(false);
   return (
     <ErrorBoundary>
-      <AuthGate fallback={<Frame mobileOpen={mobileOpen} onOpenMenu={openMenu} onCloseMenu={closeMenu}><PageSkeleton /></Frame>}>
-        <Frame mobileOpen={mobileOpen} onOpenMenu={openMenu} onCloseMenu={closeMenu}>{children}</Frame>
+      <AuthGate fallback={<PageSkeleton />} frame={(content) => <Frame mobileOpen={mobileOpen} onOpenMenu={openMenu} onCloseMenu={closeMenu}>{content}</Frame>}>
+        {children}
       </AuthGate>
     </ErrorBoundary>
   );

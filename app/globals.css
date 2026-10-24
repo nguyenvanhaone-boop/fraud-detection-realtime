@@ -159,11 +159,15 @@ html {
 @view-transition {
   navigation: auto;
 }
+/* Let clicks reach the new page while the fade runs, instead of hitting the transition overlay. */
+::view-transition {
+  pointer-events: none;
+}
 ::view-transition-old(root),
 ::view-transition-new(root),
 ::view-transition-old(page),
 ::view-transition-new(page) {
-  animation-duration: 160ms;
+  animation-duration: 120ms;
   animation-timing-function: ease-out;
 }
 ::view-transition-group(app-sidebar),

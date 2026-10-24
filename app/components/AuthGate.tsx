@@ -5,7 +5,7 @@ import { ShieldCheck, Lock, User as UserIcon } from "lucide-react";
 import { apiFetch, getApiUrl } from "@/lib/api";
 
 type User = { username: string; role: "viewer" | "analyst" };
-type Session = { user: User; logout: () => void; busy: boolean; error: string };
+type Session = { user: User | null; logout: () => void; busy: boolean; error: string };
 const AuthContext = createContext<Session | null>(null);
 export function useUser() { return useContext(AuthContext)?.user ?? null; }
 export function useSession() { return useContext(AuthContext); }
@@ -27,7 +27,12 @@ function cacheUser(user: User | null) {
   } catch { /* storage disabled: fall back to waiting for the API check */ }
 }
 
-export function AuthGate({ children, fallback }: { children: ReactNode; fallback?: ReactNode }) {
+/**
+ * `frame` wraps both the loading skeleton and the real page, so the sidebar and header DOM stay
+ * mounted when the session check finishes; only the page body is swapped. Replacing the whole
+ * tree there used to swallow clicks made right after a page load.
+ */
+export function AuthGate({ children, fallback, frame }: { children: ReactNode; fallback?: ReactNode; frame?: (content: ReactNode) => ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -94,7 +99,10 @@ export function AuthGate({ children, fallback }: { children: ReactNode; fallback
     finally { changingSession.current = false; setBusy(false); }
   }
 
-  if (loading && fallback) return <>{fallback}<span className="sr-only" role="status">FraudShield · Chế độ demo · Đang kiểm tra đăng nhập…</span></>;
+  const session = { user, logout: () => void logout(), busy, error };
+  if (frame && (loading || user)) return <AuthContext.Provider value={session}>{frame(loading
+    ? <>{fallback}<span className="sr-only" role="status">FraudShield · Chế độ demo · Đang kiểm tra đăng nhập…</span></>
+    : children)}</AuthContext.Provider>;
   if (loading) return <div className="grid min-h-screen place-items-center bg-bg-base p-8" role="status">
     <div className="flex items-center gap-3 text-sm text-text-muted">
       <span className="grid size-8 place-items-center rounded-lg gradient-primary text-white"><ShieldCheck className="size-4" /></span>
@@ -102,7 +110,7 @@ export function AuthGate({ children, fallback }: { children: ReactNode; fallback
     </div>
   </div>;
   if (!user) return <LoginScreen busy={busy} error={error} onSubmit={login} />;
-  return <AuthContext.Provider value={{ user, logout: () => void logout(), busy, error }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={session}>{children}</AuthContext.Provider>;
 }
 
 function LoginScreen({ busy, error, onSubmit }: { busy: boolean; error: string; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
