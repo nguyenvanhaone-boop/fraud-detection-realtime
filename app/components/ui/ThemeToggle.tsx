@@ -46,14 +46,11 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      className="p-2 rounded-lg hover:bg-bg-muted transition-colors cursor-pointer"
-      aria-label={`Chuyển sang ${theme === "light" ? "tối" : "sáng"}`}
+      className="grid size-8 place-items-center rounded-lg text-text-muted transition-colors hover:bg-bg-hover hover:text-text-primary"
+      aria-label={`Chuyển sang giao diện ${theme === "light" ? "tối" : "sáng"}`}
+      title={`Giao diện ${theme === "light" ? "tối" : "sáng"}`}
     >
-      {theme === "light" ? (
-        <Moon className="w-4 h-4 text-text-secondary" strokeWidth={2} />
-      ) : (
-        <Sun className="w-4 h-4 text-text-secondary" strokeWidth={2} />
-      )}
+      {theme === "light" ? <Moon className="size-4" strokeWidth={2} /> : <Sun className="size-4" strokeWidth={2} />}
     </button>
   );
 }

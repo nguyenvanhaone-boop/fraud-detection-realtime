@@ -6,47 +6,47 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   ArrowLeftRight,
-  Bell,
+  ShieldAlert,
   BarChart3,
   ShieldCheck,
   ScrollText,
-  Settings,
+  Workflow,
   X,
-  ChevronLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { useState } from "react";
-import { useUser } from "@/components/AuthGate";
 
 const NAV_SECTIONS = [
   {
     title: "Giám sát",
     items: [
       { href: "/", label: "Tổng quan", icon: LayoutDashboard },
+      { href: "/alerts", label: "Hàng đợi cảnh báo", icon: ShieldAlert },
       { href: "/transactions", label: "Giao dịch", icon: ArrowLeftRight },
-      { href: "/alerts", label: "Cảnh báo giao dịch", icon: Bell },
-      { href: "/metrics", label: "Hiệu năng mô hình", icon: BarChart3 },
     ],
   },
   {
-    title: "Hệ thống",
+    title: "Mô hình & hệ thống",
     items: [
+      { href: "/metrics", label: "Đánh giá mô hình", icon: BarChart3 },
       { href: "/audit", label: "Audit log", icon: ScrollText },
-      { href: "/settings", label: "Cấu hình demo", icon: Settings },
+      { href: "/settings", label: "Pipeline demo", icon: Workflow },
     ],
   },
 ];
 
 export function Sidebar({ mobileOpen, onCloseMenu }: { mobileOpen: boolean; onCloseMenu: () => void }) {
-  const user = useUser();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const compact = collapsed && !mobileOpen;
 
   return (
     <>
       {mobileOpen && (
         <button
           aria-label="Đóng menu điều hướng"
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden fade-in"
+          className="fade-in fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
           onClick={onCloseMenu}
         />
       )}
@@ -54,51 +54,37 @@ export function Sidebar({ mobileOpen, onCloseMenu }: { mobileOpen: boolean; onCl
       <aside
         id="main-navigation"
         className={cn(
-          "fixed lg:sticky inset-y-0 left-0 top-0 z-50 h-screen shrink-0 bg-bg-surface flex flex-col transition-all duration-200",
-          collapsed ? "w-[68px]" : "w-[240px]",
+          "fixed inset-y-0 left-0 z-50 flex h-screen shrink-0 flex-col border-r border-border-default bg-bg-sidebar transition-[width,transform] duration-200 lg:sticky lg:top-0",
+          compact ? "w-[64px]" : "w-[232px]",
           mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0"
         )}
       >
-        {/* Brand */}
-        <div className={cn(
-          "flex items-center h-16",
-          collapsed ? "justify-center px-2" : "px-4 gap-3"
-        )}>
-          <Link href="/" className="flex items-center gap-3 group overflow-hidden">
-            <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center shadow-sm shrink-0">
-              <ShieldCheck className="w-5 h-5 text-white" strokeWidth={2} />
-            </div>
-            {!collapsed && (
-              <div className="flex flex-col leading-none min-w-0">
-                <span className="font-bold text-text-primary text-[15px] tracking-tight">FraudShield</span>
-                <span className="text-[9px] text-text-muted uppercase tracking-[0.14em] font-medium mt-0.5">Realtime AI</span>
-              </div>
+        <div className={cn("flex h-14 items-center border-b border-border-default", compact ? "justify-center px-2" : "gap-3 px-4")}>
+          <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label="FraudShield — Tổng quan">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg gradient-primary text-white shadow-sm">
+              <ShieldCheck className="size-[18px]" strokeWidth={2} />
+            </span>
+            {!compact && (
+              <span className="flex min-w-0 flex-col leading-none">
+                <span className="text-[14px] font-semibold tracking-tight text-text-primary">FraudShield</span>
+                <span className="mt-1 text-[10px] font-medium text-text-muted">Analyst console</span>
+              </span>
             )}
           </Link>
-          {!collapsed && (
-            <button
-              className="hidden lg:flex ml-auto p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg-hover transition-colors cursor-pointer"
-              onClick={() => setCollapsed(true)}
-              aria-label="Thu gọn"
-            >
-              <ChevronLeft className="w-4 h-4" strokeWidth={2} />
-            </button>
-          )}
           <button
-            className="lg:hidden p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg-hover transition-colors"
+            className="ml-auto rounded-lg p-1.5 text-text-muted transition-colors hover:bg-bg-hover hover:text-text-primary lg:hidden"
             onClick={onCloseMenu}
             aria-label="Đóng menu"
           >
-            <X className="w-5 h-5" strokeWidth={2} />
+            <X className="size-5" strokeWidth={2} />
           </button>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        <nav className="flex-1 space-y-6 overflow-y-auto px-2.5 py-4" aria-label="Điều hướng chính">
           {NAV_SECTIONS.map((section) => (
-            <div key={section.title} className="space-y-1">
-              {!collapsed && (
-                <div className="px-3 mb-1.5 text-[9px] font-semibold text-text-disabled uppercase tracking-[0.16em]">
+            <div key={section.title} className="space-y-0.5">
+              {!compact && (
+                <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-text-disabled">
                   {section.title}
                 </div>
               )}
@@ -109,19 +95,18 @@ export function Sidebar({ mobileOpen, onCloseMenu }: { mobileOpen: boolean; onCl
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-150 cursor-pointer relative group",
+                      "relative flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13px] font-medium transition-colors",
+                      compact && "justify-center",
                       active
-                        ? "bg-primary-soft text-primary"
-                        : "text-text-muted hover:text-text-primary hover:bg-bg-hover"
+                        ? "bg-bg-surface text-text-primary shadow-[var(--shadow-xs)] ring-1 ring-border-default"
+                        : "text-text-secondary hover:bg-bg-hover hover:text-text-primary"
                     )}
-                    title={collapsed ? item.label : undefined}
+                    title={compact ? item.label : undefined}
                   >
-                    {active && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full gradient-primary" />
-                    )}
-                    <Icon className={cn("w-[18px] h-[18px] shrink-0", active && "text-primary")} strokeWidth={2} />
-                    {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+                    <Icon className={cn("size-[17px] shrink-0", active ? "text-primary" : "text-text-muted")} strokeWidth={2} />
+                    {!compact && <span className="flex-1 truncate">{item.label}</span>}
                   </Link>
                 );
               })}
@@ -129,55 +114,22 @@ export function Sidebar({ mobileOpen, onCloseMenu }: { mobileOpen: boolean; onCl
           ))}
         </nav>
 
-        {/* Footer */}
-        <div className="p-3 space-y-3">
-          {!collapsed ? (
-            <div className="p-2.5 rounded-lg bg-warning-soft">
-              <div className="flex items-center gap-1.5 mb-1">
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider uppercase bg-warning/20 text-warning">
-                  Mô phỏng
-                </span>
-              </div>
-              <p className="text-[10px] text-text-secondary leading-snug">
-                Dữ liệu PaySim. Không kết nối giao dịch thật.
-              </p>
-            </div>
-          ) : (
-            <div className="flex justify-center">
-              <span className="w-1.5 h-1.5 rounded-full bg-warning" title="Dữ liệu mô phỏng" />
-            </div>
+        <div className="space-y-2 border-t border-border-default p-2.5">
+          {!compact && (
+            <p className="rounded-lg bg-bg-elevated px-3 py-2.5 text-[11px] leading-snug text-text-muted">
+              <span className="font-semibold text-text-secondary">Môi trường mô phỏng.</span> Dữ liệu PaySim, không kết nối hay chặn giao dịch thật.
+            </p>
           )}
-
-          {!collapsed ? (
-            <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-bg-hover transition-colors cursor-pointer">
-              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm shrink-0">
-                {user?.username.slice(0, 2).toUpperCase()}
-              </div>
-              <div className="flex flex-col leading-tight min-w-0 flex-1">
-                <span className="text-xs font-semibold text-text-primary truncate">{user?.username}</span>
-                <span className="text-[10px] text-text-muted">{user?.role === "analyst" ? "Analyst · Xử lý giao dịch" : "Viewer · Chỉ xem"}</span>
-              </div>
-            </div>
-          ) : (
-            <div className="flex justify-center">
-              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm">
-                {user?.username.slice(0, 2).toUpperCase()}
-              </div>
-            </div>
-          )}
+          <button
+            type="button"
+            className={cn("hidden w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-text-muted transition-colors hover:bg-bg-hover hover:text-text-primary lg:flex", compact && "justify-center")}
+            onClick={() => setCollapsed((value) => !value)}
+            aria-label={collapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng"}
+          >
+            {collapsed ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" />Thu gọn</>}
+          </button>
         </div>
       </aside>
-
-      {collapsed && (
-        <button
-          className="hidden lg:flex fixed top-4 left-[68px] z-40 p-1.5 rounded-lg bg-bg-surface shadow-md text-text-muted hover:text-text-primary hover:bg-bg-hover cursor-pointer"
-          onClick={() => setCollapsed(false)}
-          aria-label="Mở rộng"
-        >
-          <ChevronLeft className="w-3.5 h-3.5 rotate-180" strokeWidth={2} />
-        </button>
-      )}
-
     </>
   );
 }
