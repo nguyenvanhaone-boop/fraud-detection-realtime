@@ -10,6 +10,9 @@
   chưa được coi là nghiệm thu độc lập trên host Ubuntu khác.
 - Web: `npm run lint`, `npm run typecheck`, `npm test` đạt. Python `.venv`:
   `148 passed` cho ML + simulator. Python hệ thống 3.13 thiếu pytest.
+- README và `docs/KICH_BAN_DEMO_VAN_DAP.md` được bổ sung để chạy nhanh buổi
+  vấn đáp, với các bước khởi động, ba giao dịch minh họa, TreeSHAP, feedback,
+  audit và metrics. Đã kiểm tra các lệnh health/compose trên stack đang chạy.
 
 ## Bàn giao 2026-10-24 - Đo tải tăng dần và rà soát phần AI
 
