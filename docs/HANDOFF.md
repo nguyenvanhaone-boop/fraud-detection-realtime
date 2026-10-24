@@ -1,5 +1,16 @@
 # Team Handoff
 
+## Bàn giao 2026-10-24 - Tiếp tục phần release handoff
+
+- Thêm `scripts/create-release-handoff.py` để tạo source/model archive, manifest
+  và checksum từ một Git ref. Source archive giải nén trực tiếp vào checkout,
+  loại model artifact khỏi source và từ chối credential/generated directories.
+- Tạo `outputs/final-handoff-20261024/` từ commit `842d7f9`; checksum, kiểm tra
+  nội dung và giải nén vào checkout tạm đạt. Gói chưa được coi là nghiệm thu độc
+  lập cho tới khi chạy `scripts/release-check.sh` trên host Ubuntu khác.
+- Web: `npm run lint`, `npm run typecheck`, `npm test` đạt. Python `.venv`:
+  `148 passed` cho ML + simulator. Python hệ thống 3.13 thiếu pytest.
+
 ## Bàn giao 2026-10-24 - Đo tải tăng dần và rà soát phần AI
 
 - QA-02: thêm `scripts/demo-capacity-check.py` và lệnh `demo-service.sh capacity-check`

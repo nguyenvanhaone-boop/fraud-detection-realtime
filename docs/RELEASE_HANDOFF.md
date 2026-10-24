@@ -1,5 +1,27 @@
 # Bàn giao MVP
 
+## Bản ứng viên ngày 2026-10-24
+
+`outputs/final-handoff-20261024/` là gói mới được tạo từ commit `842d7f9` bằng
+`scripts/create-release-handoff.py`. Gói gồm `source.tar.gz`, `model.tar.gz`,
+`manifest.json` và `SHA256SUMS`; source archive giải nén trực tiếp vào checkout
+đích, không chứa model artifact, dataset, credential hay thư mục build.
+
+Kiểm tra checksum và archive trên máy nhận:
+
+```bash
+sha256sum -c SHA256SUMS
+mkdir fraudshield-candidate-20261024
+tar -xzf source.tar.gz -C fraudshield-candidate-20261024
+tar -xzf model.tar.gz -C fraudshield-candidate-20261024
+cd fraudshield-candidate-20261024
+bash scripts/release-check.sh
+```
+
+Lượt kiểm tra local ngày 2026-10-24 đã xác nhận checksum, giải nén sạch và
+không có model trong source archive. `release-check.sh` vẫn cần chạy trên
+Ubuntu/Docker của máy nhận để hoàn tất nghiệm thu độc lập.
+
 ## Bản ứng viên ngày 2026-10-09
 
 `outputs/final-handoff-20261009/` chứa `source.tar.gz`, `model.tar.gz`,
