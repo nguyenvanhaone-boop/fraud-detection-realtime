@@ -51,7 +51,7 @@ export function Header({ mobileOpen, onOpenMenu }: { mobileOpen: boolean; onOpen
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border-default bg-bg-surface/90 px-3 backdrop-blur-xl lg:px-8">
+    <header style={{ viewTransitionName: "app-header" }} className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border-default bg-bg-surface/90 px-3 backdrop-blur-xl lg:px-8">
       <button type="button" className="shrink-0 rounded-lg p-2 text-text-primary hover:bg-bg-hover lg:hidden" onClick={onOpenMenu} aria-label="Mở menu" aria-expanded={mobileOpen} aria-controls="main-navigation">
         <Menu className="size-5" />
       </button>
@@ -74,10 +74,10 @@ export function Header({ mobileOpen, onOpenMenu }: { mobileOpen: boolean; onOpen
         <ThemeToggle />
         <div ref={menuRef} className="relative">
           <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-haspopup="menu" aria-expanded={menuOpen} className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-1.5 hover:bg-bg-hover">
-            <span className="grid size-7 place-items-center rounded-full gradient-primary text-[11px] font-bold text-white">{user?.username.slice(0, 2).toUpperCase()}</span>
+            {user ? <span className="grid size-7 place-items-center rounded-full gradient-primary text-[11px] font-bold text-white">{user.username.slice(0, 2).toUpperCase()}</span> : <span className="shimmer size-7 rounded-full" />}
             <span className="hidden flex-col text-left leading-tight xl:flex">
               <span className="text-xs font-semibold text-text-primary">{user?.username}</span>
-              <span className="text-[10px] text-text-muted">{user?.role === "analyst" ? "Analyst" : "Viewer · chỉ xem"}</span>
+              <span className="text-[10px] text-text-muted">{!user ? "\u00a0" : user.role === "analyst" ? "Analyst" : "Viewer · chỉ xem"}</span>
             </span>
             <ChevronDown className="hidden size-3.5 text-text-muted xl:block" />
           </button>

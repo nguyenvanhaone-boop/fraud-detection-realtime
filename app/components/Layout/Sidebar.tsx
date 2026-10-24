@@ -15,7 +15,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const NAV_SECTIONS = [
   {
@@ -36,9 +36,24 @@ const NAV_SECTIONS = [
   },
 ];
 
+// Remember the collapsed rail across page loads (every nav link is a full document load).
+const COLLAPSE_KEY = "fraudshield-sidebar-collapsed";
+function readCollapsed() {
+  try { return localStorage.getItem(COLLAPSE_KEY) === "1"; } catch { return false; }
+}
+function subscribeCollapsed(notify: () => void) {
+  window.addEventListener("storage", notify);
+  window.addEventListener("sidebar-change", notify);
+  return () => { window.removeEventListener("storage", notify); window.removeEventListener("sidebar-change", notify); };
+}
+function setCollapsedPreference(value: boolean) {
+  try { localStorage.setItem(COLLAPSE_KEY, value ? "1" : "0"); } catch { /* keep default when storage is blocked */ }
+  window.dispatchEvent(new Event("sidebar-change"));
+}
+
 export function Sidebar({ mobileOpen, onCloseMenu }: { mobileOpen: boolean; onCloseMenu: () => void }) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
   const compact = collapsed && !mobileOpen;
 
   return (
@@ -53,6 +68,7 @@ export function Sidebar({ mobileOpen, onCloseMenu }: { mobileOpen: boolean; onCl
 
       <aside
         id="main-navigation"
+        style={{ viewTransitionName: "app-sidebar" }}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex h-screen shrink-0 flex-col border-r border-border-default bg-bg-sidebar transition-[width,transform] duration-200 lg:sticky lg:top-0",
           compact ? "w-[64px]" : "w-[232px]",
@@ -123,7 +139,7 @@ export function Sidebar({ mobileOpen, onCloseMenu }: { mobileOpen: boolean; onCl
           <button
             type="button"
             className={cn("hidden w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-text-muted transition-colors hover:bg-bg-hover hover:text-text-primary lg:flex", compact && "justify-center")}
-            onClick={() => setCollapsed((value) => !value)}
+            onClick={() => setCollapsedPreference(!collapsed)}
             aria-label={collapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng"}
           >
             {collapsed ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" />Thu gọn</>}

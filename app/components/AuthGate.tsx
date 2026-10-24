@@ -10,7 +10,24 @@ const AuthContext = createContext<Session | null>(null);
 export function useUser() { return useContext(AuthContext)?.user ?? null; }
 export function useSession() { return useContext(AuthContext); }
 
-export function AuthGate({ children }: { children: ReactNode }) {
+// Every page link is a full document load (vinext beta Link is unreliable), so remember the last
+// verified user for this tab and render the dashboard immediately while /api/auth/me re-checks it.
+// This is display-only: the API still authorises every request with the session cookie.
+const CACHE_KEY = "fraudshield-session-user";
+function readCachedUser(): User | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? "null");
+    return value && typeof value.username === "string" && (value.role === "viewer" || value.role === "analyst") ? value : null;
+  } catch { return null; }
+}
+function cacheUser(user: User | null) {
+  try {
+    if (user) sessionStorage.setItem(CACHE_KEY, JSON.stringify({ username: user.username, role: user.role }));
+    else sessionStorage.removeItem(CACHE_KEY);
+  } catch { /* storage disabled: fall back to waiting for the API check */ }
+}
+
+export function AuthGate({ children, fallback }: { children: ReactNode; fallback?: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -29,14 +46,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
         const response = await fetch(`${base}/api/auth/me`, { signal, credentials: "include" });
         if (response.ok) {
           const result: User = await response.json();
-          if (valid()) { setUser(result); setError(""); }
-        } else if (response.status === 401) { if (valid()) setUser(null); }
+          if (valid()) { setUser(result); setError(""); cacheUser(result); }
+        } else if (response.status === 401) { if (valid()) { setUser(null); cacheUser(null); } }
         else throw new Error("Không kiểm tra được phiên đăng nhập.");
       } catch { if (valid()) setError("Không kết nối được API. Kiểm tra dịch vụ rồi thử đăng nhập lại."); }
       finally { if (!controller.signal.aborted) setLoading(false); }
     }
-    const expire = () => { generation.current++; setUser(null); setError("Vui lòng đăng nhập để tiếp tục."); };
+    const expire = () => { generation.current++; setUser(null); cacheUser(null); setError("Vui lòng đăng nhập để tiếp tục."); };
     window.addEventListener("fraud-session-expired", expire);
+    queueMicrotask(() => {
+      const cached = readCachedUser();
+      if (cached && !controller.signal.aborted) { setUser(cached); setLoading(false); }
+    });
     void check();
     const timer = setInterval(() => void check(), 30000);
     return () => { controller.abort(); clearInterval(timer); window.removeEventListener("fraud-session-expired", expire); };
@@ -55,7 +76,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         headers: { "Content-Type": "application/json", "X-Requested-With": "FraudShield" }, body: JSON.stringify({ username: values.get("username"), password: values.get("password") }) });
       if (!response.ok) throw new Error(response.status === 429 ? "Thử đăng nhập quá nhiều lần. Hãy thử lại sau 15 phút." : response.status === 401 ? "Sai tên tài khoản hoặc mật khẩu." : "Đăng nhập thất bại. Kiểm tra API và cấu hình origin.");
       const result: User = await response.json();
-      form.reset(); setUser(result);
+      form.reset(); setUser(result); cacheUser(result);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Không đăng nhập được."); }
     finally { changingSession.current = false; setBusy(false); }
   }
@@ -68,11 +89,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
       const base = await getApiUrl(signal);
       const response = await apiFetch(`${base}/api/auth/logout`, { method: "POST", signal });
       if (!response.ok && response.status !== 401) throw new Error("Không đăng xuất được. Hãy thử lại.");
-      setUser(null);
+      setUser(null); cacheUser(null);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Không đăng xuất được."); }
     finally { changingSession.current = false; setBusy(false); }
   }
 
+  if (loading && fallback) return <>{fallback}<span className="sr-only" role="status">FraudShield · Chế độ demo · Đang kiểm tra đăng nhập…</span></>;
   if (loading) return <div className="grid min-h-screen place-items-center bg-bg-base p-8" role="status">
     <div className="flex items-center gap-3 text-sm text-text-muted">
       <span className="grid size-8 place-items-center rounded-lg gradient-primary text-white"><ShieldCheck className="size-4" /></span>
