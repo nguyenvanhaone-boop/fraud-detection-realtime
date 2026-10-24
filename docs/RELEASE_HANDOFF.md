@@ -2,7 +2,7 @@
 
 ## Bản ứng viên ngày 2026-10-24
 
-`outputs/final-handoff-20261024/` là gói mới được tạo từ commit `842d7f9` bằng
+`outputs/final-handoff-20261024/` là gói mới được tạo từ commit `3a78190` bằng
 `scripts/create-release-handoff.py`. Gói gồm `source.tar.gz`, `model.tar.gz`,
 `manifest.json` và `SHA256SUMS`; source archive giải nén trực tiếp vào checkout
 đích, không chứa model artifact, dataset, credential hay thư mục build.

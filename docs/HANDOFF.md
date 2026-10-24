@@ -5,9 +5,9 @@
 - Thêm `scripts/create-release-handoff.py` để tạo source/model archive, manifest
   và checksum từ một Git ref. Source archive giải nén trực tiếp vào checkout,
   loại model artifact khỏi source và từ chối credential/generated directories.
-- Tạo `outputs/final-handoff-20261024/` từ commit `842d7f9`; checksum, kiểm tra
-  nội dung và giải nén vào checkout tạm đạt. Gói chưa được coi là nghiệm thu độc
-  lập cho tới khi chạy `scripts/release-check.sh` trên host Ubuntu khác.
+- Tạo `outputs/final-handoff-20261024/` từ commit `3a78190`; checksum, kiểm tra
+  nội dung, giải nén vào checkout tạm và `scripts/release-check.sh` đạt. Gói
+  chưa được coi là nghiệm thu độc lập trên host Ubuntu khác.
 - Web: `npm run lint`, `npm run typecheck`, `npm test` đạt. Python `.venv`:
   `148 passed` cho ML + simulator. Python hệ thống 3.13 thiếu pytest.
 
