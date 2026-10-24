@@ -52,20 +52,28 @@ export function ScoreMeter({ row, policy }: { row: ScoredTransaction; policy?: D
   const risk = riskOf(row);
   const tone = decisionMeta(row.decision).tone;
   const marks = policy?.mode === "demo" ? [
-    policy.review_threshold != null ? { at: policy.review_threshold * 100, label: "Review" } : null,
-    policy.block_threshold != null ? { at: policy.block_threshold * 100, label: "Block" } : null,
-  ].filter((mark): mark is { at: number; label: string } => mark !== null) : [];
+    policy.review_threshold != null ? { at: policy.review_threshold * 100, label: "Review", raw: policy.review_threshold } : null,
+    policy.block_threshold != null ? { at: policy.block_threshold * 100, label: "Block", raw: policy.block_threshold } : null,
+  ].filter((mark): mark is { at: number; label: string; raw: number } => mark !== null) : [];
   return <div>
     <div className="relative h-2.5 rounded-full bg-bg-elevated">
       <div className={cn("h-full rounded-full", BAR_CLASS[tone])} style={{ width: `${Math.min(100, Math.max(1, risk))}%` }} />
       {marks.map((mark) => <span key={mark.label} className="absolute -top-1 h-[18px] w-0.5 rounded-full bg-text-primary/70" style={{ left: `calc(${Math.min(100, mark.at)}% - 1px)` }} aria-hidden="true" />)}
     </div>
-    {/* First mark's label ends at the mark, second starts at it, so close thresholds never overlap. */}
+    {/* Labels sit beside their mark without leaving the bar: near 0 they start at the left edge,
+        near 100 they end at the right edge, otherwise the first ends at its mark and the next starts at it. */}
     <div className="relative mt-1.5 h-4 text-[10px] font-medium text-text-muted">
-      {marks.map((mark, index) => <span key={mark.label} className="absolute whitespace-nowrap px-1"
-        style={index === 0 && marks.length > 1 ? { right: `${100 - Math.min(100, mark.at)}%` } : mark.at > 80 ? { right: 0 } : { left: `${mark.at}%` }}>
-        {mark.label} ≥ {mark.at.toFixed(0)}
+      {marks.map((mark, index) => <span key={mark.label} title={`${mark.label} ≥ ${mark.raw} (thang điểm mô hình 0–1)`} className="absolute whitespace-nowrap"
+        style={mark.at < 15 ? { left: 0 } : mark.at > 85 ? { right: 0 } : index === 0 && marks.length > 1 ? { right: `${100 - mark.at}%`, paddingRight: 4 } : { left: `${mark.at}%`, paddingLeft: 4 }}>
+        {mark.label} ≥ {formatThreshold(mark.at)}
       </span>)}
     </div>
   </div>;
+}
+
+/** Show threshold on the 0–100 display scale without rounding small values down to 0. */
+export function formatThreshold(value: number) {
+  if (value >= 10) return value.toFixed(0);
+  if (value >= 1) return value.toFixed(1);
+  return Number(value.toPrecision(2)).toString();
 }

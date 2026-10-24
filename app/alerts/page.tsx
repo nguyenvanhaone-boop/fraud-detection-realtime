@@ -11,6 +11,8 @@ import { useApiResource } from "@/components/hooks/useApiResource";
 import type { Alerts } from "@/lib/live-types";
 import { cn, formatAmount, formatRelative } from "@/lib/utils";
 
+const compact = (value: number | null) => value == null ? null : Number(value.toPrecision(4));
+
 const TABS = [
   { value: "all", label: "Tất cả" },
   { value: "BLOCK_SIMULATED", label: "Chặn mô phỏng" },
@@ -40,7 +42,7 @@ export default function AlertsPage() {
       <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-semibold", policy?.mode === "demo" ? "bg-warning-soft text-warning" : "bg-bg-elevated text-text-muted")}>
         <span className="size-1.5 rounded-full bg-current" />{!data ? "Đang tải policy" : policy?.mode === "demo" ? "Policy demo đang bật" : "Policy đang tắt"}
       </span>
-      {policy?.mode === "demo" && <span className="font-mono text-text-secondary">review ≥ {policy.review_threshold} · chặn mô phỏng ≥ {policy.block_threshold ?? "tắt"}</span>}
+      {policy?.mode === "demo" && <span className="font-mono text-text-secondary" title={`review ≥ ${policy.review_threshold} · chặn ≥ ${policy.block_threshold ?? "tắt"}`}>review ≥ {compact(policy.review_threshold)} · chặn mô phỏng ≥ {compact(policy.block_threshold) ?? "tắt"}</span>}
       <span className="text-text-muted">{policy?.mode === "demo" ? "Không chặn tiền thật và không xác nhận gian lận. Kết luận analyst lưu riêng." : "Cảnh báo cũ vẫn được giữ lại."}</span>
     </div>
 
