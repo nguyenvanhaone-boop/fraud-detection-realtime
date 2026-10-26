@@ -64,22 +64,22 @@ export default function AlertDetailPage() {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Link href={queue.backHref} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-muted hover:text-text-primary"><ArrowLeft className="size-4" />Hàng đợi cảnh báo</Link>
       <div className="flex items-center gap-2 text-xs text-text-muted">
-        {queue.index >= 0 && <span className="hidden tabular-nums sm:inline">{queue.index + 1} / {queue.total} trong hàng đợi</span>}
-        <span className="hidden items-center gap-1 lg:inline-flex"><span className="kbd">K</span><span className="kbd">J</span></span>
+        {queue.index >= 0 && <span className="hidden rounded-md bg-bg-elevated px-2 py-1 font-mono tabular-nums sm:inline">#{queue.index + 1} / {queue.total} trong hàng đợi</span>}
+        <span className="hidden items-center gap-1 lg:inline-flex" title="Dùng phím K / J để chuyển nhanh giữa các cảnh báo"><span className="kbd">K</span><span className="kbd">J</span></span>
         {navButton(queue.prev, "Cảnh báo trước", "K", <ChevronLeft className="size-4" />)}
         {navButton(queue.next, "Cảnh báo tiếp theo", "J", <ChevronRight className="size-4" />)}
       </div>
     </div>
 
-    <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border-subtle pb-4">
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-xl font-semibold tracking-tight sm:text-[22px]">{data ? <>{data.transaction.type} · <span className="font-mono">{formatAmount(data.transaction.amount)}</span> <span className="text-sm font-normal text-text-muted">PaySim</span></> : "Điều tra giao dịch"}</h1>
           {data && <DecisionBadge decision={data.decision} />}
         </div>
         <button type="button" onClick={() => { void navigator.clipboard?.writeText(params.id); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
-          className="inline-flex max-w-full items-center gap-1.5 rounded-md font-mono text-xs text-text-muted hover:text-text-primary" title="Sao chép ID giao dịch">
-          <span className="truncate">{params.id}</span>{copied ? <Check className="size-3.5 shrink-0 text-success" /> : <Copy className="size-3.5 shrink-0" />}
+          className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-bg-elevated px-2 py-0.5 font-mono text-xs text-text-secondary ring-1 ring-inset ring-border-default hover:text-text-primary" title="Sao chép ID giao dịch">
+          <span className="truncate">{params.id}</span>{copied ? <><Check className="size-3.5 shrink-0 text-success" /><span className="font-sans text-[11px] text-success">Đã chép</span></> : <Copy className="size-3.5 shrink-0 text-text-muted" />}
         </button>
       </div>
       <ApiStatus error={error} updatedAt={updatedAt} />
