@@ -1,84 +1,116 @@
-# Fraud Detection MLOps on Linux
+# FraudShield - chạy nhanh để demo vấn đáp
 
-Hệ thống mô phỏng phát hiện giao dịch gian lận gần thời gian thực cho ngân
-hàng số, theo Topic 14: triển khai dịch vụ MLOps trên Linux.
+Đây là hệ thống demo phát hiện giao dịch gian lận gần thời gian thực. Khi demo,
+cần chạy **API + PostgreSQL + Web** bằng Docker Compose.
 
-## Trạng thái hiện tại
+## 1. Yêu cầu
 
-- Dashboard React/TypeScript chạy được bằng Node.js.
-- Pipeline PaySim, temporal split, preprocessing, Logistic Regression baseline
-  và LightGBM v1 đã có; bộ test ML đạt 124 tests.
-- Ubuntu 24.04 LTS là môi trường triển khai chuẩn.
-- Có Docker Compose cho dashboard và API FastAPI/PostgreSQL riêng. API đã
-  nhận giao dịch, chấm điểm LightGBM demo và lưu kết quả idempotent. Dashboard
-  nối REST/WebSocket, metrics offline, cảnh báo mô phỏng, phản hồi analyst và
-  audit log. Redis Streams, worker riêng và MLflow là phần mở rộng; policy demo
-  không chặn tiền thật. Trang `/settings` giải thích mục tiêu, pipeline và giới hạn.
+- Docker Desktop hoặc Docker Engine có Docker Compose v2.
+- Đã có file model: `ml/artifacts/lightgbm_v1.json` và
+  `ml/artifacts/lightgbm_v1.txt`.
+- Chạy các lệnh từ thư mục `fraud-detection-realtime`.
 
-## Tài liệu bắt đầu
-
-- [PLAN.md](PLAN.md): mục tiêu, phân công 4 người và lộ trình.
-- [docs/SETUP.md](docs/SETUP.md): cài công cụ trên macOS, Ubuntu và Windows WSL2.
-- [infra/README.md](infra/README.md): ranh giới triển khai Linux và bằng chứng cần thu thập.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): kiến trúc và API contract.
-- [docs/TASKS.md](docs/TASKS.md): bảng công việc.
-- [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md): mục tiêu, luồng demo, bằng chứng và giới hạn để thuyết trình.
-- [docs/RELEASE_HANDOFF.md](docs/RELEASE_HANDOFF.md): nhận gói source/model, kiểm checksum và chạy trên Ubuntu khác.
-- [backend/README.md](backend/README.md): chạy API, contract demo và kiểm thử PostgreSQL.
-
-## Chạy dashboard phát triển
+## 2. Khởi động project
 
 ```bash
-npm ci
-npm run dev:web
+cd fraud-detection-realtime
+
+# Chỉ cần chạy một lần trên máy mới
+bash scripts/demo-service.sh init
+
+# Build và khởi động PostgreSQL, API và Web
+bash scripts/demo-service.sh up
+
+# Kiểm tra container
+bash scripts/demo-service.sh ps
 ```
 
-Mở URL local được in trong terminal. Chạy API demo ở port 8000 theo
-`backend/README.md` để xem giao dịch được chấm điểm và lưu trong PostgreSQL.
-Tạo tài khoản bằng `bash scripts/api-service.sh create-user your_name analyst`
-(hoặc role `viewer` chỉ xem), rồi đăng nhập dashboard. Lệnh hỏi mật khẩu kín.
-Chỉ dùng dữ liệu demo, không kết nối ngân hàng thật.
+Mở Web tại <http://127.0.0.1:3000> hoặc API/Swagger tại
+<http://127.0.0.1:8000/docs>.
 
-Self-host dashboard trên Linux bằng Docker:
+Kiểm tra nhanh API:
 
 ```bash
-bash scripts/web-service.sh up
-bash scripts/web-service.sh smoke
+curl http://127.0.0.1:8000/health/live
+curl http://127.0.0.1:8000/health/ready
 ```
 
-## Phát luồng giao dịch mô phỏng
+Readiness cần có `"status":"ready"` và model `paysim-lightgbm-v1`.
+
+## 3. Tạo tài khoản đăng nhập
+
+Chạy lệnh sau, sau đó nhập mật khẩu khi terminal hỏi:
 
 ```bash
-python3 -m simulator.run --dry-run --run-id bai-hoc-01 --count 12
-python3 -m simulator.run --username your_analyst --run-id bai-hoc-01 --count 20 --interval 1
+bash scripts/api-service.sh create-user analyst_demo analyst
 ```
 
-Lệnh đầu chỉ xem trước; lệnh sau hỏi mật khẩu và gửi một giao dịch mỗi khoảng
-một giây. Cùng run-id và cấu hình giúp gửi lại không tạo trùng. Xem
-[hướng dẫn simulator và thuật ngữ](simulator/README.md). Chưa phải replay CSV.
-
-## Kiểm tra host Linux/macOS
+Tài khoản `analyst` có thể gửi giao dịch và xử lý cảnh báo. Tài khoản `viewer`
+chỉ xem dữ liệu:
 
 ```bash
-./scripts/linux-check.sh
+bash scripts/api-service.sh create-user viewer_demo viewer
 ```
 
-Trên macOS, kết quả chỉ xác nhận môi trường phát triển. Khi triển khai theo
-Topic 14, chạy lại lệnh trên Ubuntu 24.04 và lưu phiên bản OS, Docker/Compose,
-healthcheck, log và kết quả smoke test.
+Sau đó đăng nhập tại Web bằng tài khoản vừa tạo.
 
-## Kiểm tra code
+## 4. Kịch bản demo nhanh
+
+Trong giao diện, vào phần gửi giao dịch và dùng các giá trị sau:
+
+| Loại | Số tiền | Kết quả kỳ vọng |
+|---|---:|---|
+| `PAYMENT` | `100` | `APPROVE` |
+| `TRANSFER` | `100` | `REVIEW` |
+| `CASH_OUT` | `10000000` | `BLOCK_SIMULATED` |
+
+Sau khi gửi giao dịch:
+
+1. Mở **Transactions** để xem giao dịch và risk score.
+2. Mở **Alerts** để xem giao dịch `REVIEW` hoặc `BLOCK_SIMULATED`.
+3. Mở chi tiết để giải thích reason codes/TreeSHAP.
+4. Nhận xử lý, chọn `FRAUD` hoặc `LEGITIMATE`, rồi nhập ghi chú.
+5. Mở **Audit** để chứng minh lịch sử thao tác.
+6. Mở **Metrics** để trình bày chỉ số model và latency.
+
+Có thể phát nhiều giao dịch bằng simulator:
 
 ```bash
-npm run lint
-npm run typecheck
-npm test
-source .venv/bin/activate
-python -m pytest ml/tests -q
+python3 -m simulator.run --username analyst_demo \
+  --run-id van-dap-01 --count 10 --interval 1
 ```
 
-Không commit dữ liệu PaySim, credential, `.env`, `.venv`, `node_modules` hoặc
-model artifact lớn.
+Nếu chỉ muốn xem trước payload:
 
-Xem [quy trình vận hành Linux](docs/LINUX.md) và [runbook demo](docs/DEMO_RUNBOOK.md).
-API/web đã build và nghiệm thu luồng analyst trên Ubuntu qua SSH tunnel.
+```bash
+python3 -m simulator.run --dry-run --run-id xem-truoc --count 5
+```
+
+## 5. Xem log và xử lý lỗi
+
+```bash
+bash scripts/demo-service.sh ps       # trạng thái
+bash scripts/demo-service.sh logs     # log API và Web
+bash scripts/api-service.sh restart   # khởi động lại API
+bash scripts/web-service.sh restart   # khởi động lại Web
+```
+
+Nếu báo thiếu Docker, hãy mở Docker Desktop rồi chạy lại
+`bash scripts/demo-service.sh up`. Nếu báo thiếu model, kiểm tra hai file trong
+`ml/artifacts/`.
+
+## 6. Dừng project sau khi vấn đáp
+
+```bash
+bash scripts/web-service.sh down
+bash scripts/api-service.sh down
+```
+
+Lệnh `down` không xóa database volume, nên dữ liệu demo vẫn còn cho lần chạy sau.
+Không dùng `docker compose down -v` nếu muốn giữ dữ liệu.
+
+Tài liệu kỹ thuật chi tiết nằm trong `docs/`, `backend/README.md` và
+`simulator/README.md`.
+
+Kịch bản thao tác demo để vấn đáp nằm tại
+[`docs/KICH_BAN_DEMO_VAN_DAP.md`](docs/KICH_BAN_DEMO_VAN_DAP.md).

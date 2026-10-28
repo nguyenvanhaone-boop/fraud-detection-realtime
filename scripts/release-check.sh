@@ -43,7 +43,11 @@ for route in / /transactions /alerts /metrics /audit /settings; do
   curl -fsS "http://127.0.0.1:13000$route" -o /dev/null
 done
 curl -fsS http://127.0.0.1:13000/api/config | tee "$report_dir/web-config.json"
-mapfile -t ids < <("${compose[@]}" ps -q)
+# Bash 3.2 (the macOS system shell) has no mapfile/readarray.
+ids=()
+while IFS= read -r id; do
+  [[ -n "$id" ]] && ids+=("$id")
+done < <("${compose[@]}" ps -q)
 (
   while true; do
     # Sample container resource use separately from request latency.

@@ -16,8 +16,8 @@ EOF
       )
     fi
     exit 0 ;;
-  up|ps|logs|acceptance|load-check|rollback) ;;
-  *) echo 'Usage: demo-service.sh {init|up|ps|logs|acceptance|load-check|rollback}' >&2; exit 2 ;;
+  up|ps|logs|acceptance|load-check|capacity-check|rollback) ;;
+  *) echo 'Usage: demo-service.sh {init|up|ps|logs|acceptance|load-check|capacity-check|rollback}' >&2; exit 2 ;;
 esac
 [[ -f infra/.env.api && -f infra/.env.demo ]] || { echo 'Run demo-service.sh init first' >&2; exit 1; }
 api=(docker compose --env-file infra/.env.api --env-file infra/.env.demo -f infra/compose.api.yaml -f infra/compose.lightgbm.yaml -f infra/compose.demo.yaml)
@@ -34,6 +34,7 @@ case "$action" in
   logs) "${api[@]}" logs --tail=60; "${web[@]}" logs --tail=30 ;;
   acceptance) "${api[@]}" exec -T fraud-api python - < scripts/demo-acceptance.py ;;
   load-check) "${api[@]}" exec -T fraud-api python - < scripts/demo-load-check.py ;;
+  capacity-check) "${api[@]}" exec -T fraud-api python - < scripts/demo-capacity-check.py ;;
   rollback)
     SCORING_MODEL=baseline API_BUILD_TARGET=runtime docker compose --env-file infra/.env.api -f infra/compose.api.yaml up --build -d --wait --wait-timeout 180 ;;
 esac

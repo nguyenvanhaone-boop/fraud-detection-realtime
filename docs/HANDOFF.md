@@ -1,5 +1,44 @@
 # Team Handoff
 
+## Bàn giao 2026-10-26 - Nâng cấp UI/UX FinTech Enterprise & Quick Presets cho demo vấn đáp
+
+- Nâng cấp giao diện Analyst Console theo hướng FinTech Enterprise (Stripe Radar / Linear / Sardine), giữ nguyên hoàn toàn API contract, schema, model và threshold:
+  - [`PageHeader.tsx`](../app/components/ui/PageHeader.tsx) và [`globals.css`](../app/globals.css): thẻ `Stat` KPI có vạch màu ngữ nghĩa (`tone`) ở cạnh trên và icon badge; cải thiện phân cấp bề mặt sáng/tối.
+  - [`Decision.tsx`](../app/components/ui/Decision.tsx): `DecisionBadge` có viền `ring-inset` sắc nét; `ScoreMeter` thêm thang chia vạch `0–25–50–75–100` và đánh dấu màu ngưỡng `Review` / `Block` trực quan, giữ nguyên logic `formatThreshold` không làm tròn ngưỡng nhỏ về 0.
+  - [`ScoreExplanation.tsx`](../app/components/transactions/ScoreExplanation.tsx): hiển thị nhãn phương pháp giải thích (`TreeSHAP · LightGBM` / `Đóng góp tuyến tính · Baseline`), số thứ tự, mã kỹ thuật của feature và thanh tỷ lệ đóng góp dương vào log-odds.
+  - [`LiveTransactions.tsx`](../app/components/transactions/LiveTransactions.tsx): thêm 3 nút **Kịch bản mẫu 1-click** trong `DemoSubmitForm` khớp với `docs/KICH_BAN_DEMO_VAN_DAP.md` (`PAYMENT 100`, `TRANSFER 100`, `CASH_OUT 10,000,000` tại `step 350`) và nút **Mở điều tra ngay** ngay sau khi gửi giao dịch thành công.
+  - [`FeedbackPanel.tsx`](../app/components/alerts/FeedbackPanel.tsx): bổ sung các nút điền nhanh mẫu ghi chú điều tra, giữ nguyên khóa lạc quan `expected_version` và `request_id` idempotent.
+  - [`alerts/page.tsx`](../app/alerts/page.tsx), [`alerts/[id]/page.tsx`](../app/alerts/%5Bid%5D/page.tsx), [`metrics/page.tsx`](../app/metrics/page.tsx): thêm dải 4 thẻ KPI đầu trang Hàng đợi cảnh báo, cải thiện nút sao chép ID giao dịch ở trang Điều tra và hiển thị thêm tỷ lệ `%` tổng mẫu trong từng ô Confusion Matrix.
+- Kiểm thử đã chạy: `npm run typecheck`, `npm run lint`, `npm test` (`vinext build` + `tests/rendered-html.test.mjs` trên cả 7 route) và `git diff --check` đều đạt (`exit code 0`).
+- Kiểm thử chưa chạy trong lượt này: không chạy lại suite Python ML/simulator hoặc Docker API container vì chỉ thay đổi giao diện frontend (`app/`), không chạm backend, model hay database.
+
+## Bàn giao 2026-10-24 - Tiếp tục phần release handoff
+
+- Thêm `scripts/create-release-handoff.py` để tạo source/model archive, manifest
+  và checksum từ một Git ref. Source archive giải nén trực tiếp vào checkout,
+  loại model artifact khỏi source và từ chối credential/generated directories.
+- Tạo `outputs/final-handoff-20261024/` từ HEAD hiện tại; checksum, kiểm tra
+  nội dung, giải nén vào checkout tạm và `scripts/release-check.sh` đạt. Gói
+  chưa được coi là nghiệm thu độc lập trên host Ubuntu khác.
+- Web: `npm run lint`, `npm run typecheck`, `npm test` đạt. Python `.venv`:
+  `148 passed` cho ML + simulator. Python hệ thống 3.13 thiếu pytest.
+- README và `docs/KICH_BAN_DEMO_VAN_DAP.md` được bổ sung để chạy nhanh buổi
+  vấn đáp, với các bước khởi động, ba giao dịch minh họa, TreeSHAP, feedback,
+  audit và metrics. Đã kiểm tra các lệnh health/compose trên stack đang chạy.
+
+## Bàn giao 2026-10-24 - Đo tải tăng dần và rà soát phần AI
+
+- QA-02: thêm `scripts/demo-capacity-check.py` và lệnh `demo-service.sh capacity-check`
+  (tải vòng kín 1→32 client, 15 giây mỗi mức, tự dọn dữ liệu thử). Trên MacBook/Docker:
+  0 lỗi ở mọi mức, trần ~130 giao dịch/giây tại 4 client (p95 40 ms); 32 client p95 346 ms.
+  Thông lượng bão hoà do API xử lý đồng bộ một tiến trình. Báo cáo:
+  `docs/reports/2026-10-24-capacity.md`. ML test: 124 passed.
+- FINAL-01 (phần AI): `docs/reports/2026-10-24-ai-review.md` đối chiếu hash model, feature
+  contract, temporal split, ngưỡng và ngữ nghĩa điểm; không thấy sai lệch. Dòng xác nhận của
+  BauThai04 trong CONTRACT_REVIEW.md vẫn chờ người duyệt tự điền.
+- UI: sửa nhãn ngưỡng nhỏ trên thước điểm, giật màn hình và lỡ click khi chuyển trang
+  (nhánh `fix/ui-navigation-jank`).
+
 ## Bàn giao 2026-10-23 - Làm lại UI/UX dashboard theo mẫu analyst console
 
 - Tham khảo Stripe Radar review queue (xếp theo rủi ro, Previous/Next + phím J/K,

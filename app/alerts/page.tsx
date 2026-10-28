@@ -1,15 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Search, ShieldAlert, ShieldX, Eye, SlidersHorizontal } from "lucide-react";
 import { PageLink as Link } from "@/components/ui/PageLink";
 import { Card } from "@/components/ui/Card";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, Stat } from "@/components/ui/PageHeader";
 import { ApiStatus } from "@/components/ui/ApiStatus";
 import { DecisionBadge, ScoreBar } from "@/components/ui/Decision";
 import { useApiResource } from "@/components/hooks/useApiResource";
 import type { Alerts } from "@/lib/live-types";
 import { cn, formatAmount, formatRelative } from "@/lib/utils";
+
+const compact = (value: number | null) => value == null ? null : Number(value.toPrecision(4));
 
 const TABS = [
   { value: "all", label: "Tất cả" },
@@ -28,6 +30,8 @@ export default function AlertsPage() {
     return sort === "score" ? [...rows].sort((a, b) => b.model_score - a.model_score) : rows;
   }, [all, search, decision, sort]);
   const count = (value: string) => value === "all" ? all.length : all.filter((row) => row.decision === value).length;
+  const blockTotal = count("BLOCK_SIMULATED");
+  const reviewTotal = count("REVIEW");
   const policy = data?.policy;
   const href = (id: string) => `/alerts/${encodeURIComponent(id)}${sort === "recent" ? "?sort=recent" : ""}`;
 
@@ -36,11 +40,18 @@ export default function AlertsPage() {
       description="100 cảnh báo mới nhất có quyết định Review hoặc Chặn mô phỏng. Mở một cảnh báo để xem lý do, nhận xử lý và ghi kết luận."
       meta={<ApiStatus error={error} updatedAt={updatedAt} />} />
 
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Stat tone="primary" icon={<ShieldAlert className="size-4" />} label="Tổng cảnh báo trong hàng đợi" value={data ? all.length : "—"} hint="Tối đa 100 cảnh báo gần nhất" />
+      <Stat tone="danger" icon={<ShieldX className="size-4" />} label="Chặn mô phỏng" value={data ? blockTotal : "—"} hint="Ưu tiên điều tra cao nhất" />
+      <Stat tone="warning" icon={<Eye className="size-4" />} label="Cần xem xét (Review)" value={data ? reviewTotal : "—"} hint="Vượt ngưỡng review demo" />
+      <Stat tone={policy?.mode === "demo" ? "warning" : "default"} icon={<SlidersHorizontal className="size-4" />} label="Chế độ Policy" value={<span className="font-sans text-base">{!data ? "—" : policy?.mode === "demo" ? "Demo đang bật" : "Đang tắt"}</span>} hint={policy?.mode === "demo" ? `Review ≥ ${compact(policy.review_threshold)} · Block ≥ ${compact(policy.block_threshold) ?? "tắt"}` : "Không chặn tiền thật"} />
+    </div>
+
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border-default bg-bg-surface px-4 py-3 text-xs">
       <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-semibold", policy?.mode === "demo" ? "bg-warning-soft text-warning" : "bg-bg-elevated text-text-muted")}>
         <span className="size-1.5 rounded-full bg-current" />{!data ? "Đang tải policy" : policy?.mode === "demo" ? "Policy demo đang bật" : "Policy đang tắt"}
       </span>
-      {policy?.mode === "demo" && <span className="font-mono text-text-secondary">review ≥ {policy.review_threshold} · chặn mô phỏng ≥ {policy.block_threshold ?? "tắt"}</span>}
+      {policy?.mode === "demo" && <span className="font-mono text-text-secondary" title={`review ≥ ${policy.review_threshold} · chặn ≥ ${policy.block_threshold ?? "tắt"}`}>review ≥ {compact(policy.review_threshold)} · chặn mô phỏng ≥ {compact(policy.block_threshold) ?? "tắt"}</span>}
       <span className="text-text-muted">{policy?.mode === "demo" ? "Không chặn tiền thật và không xác nhận gian lận. Kết luận analyst lưu riêng." : "Cảnh báo cũ vẫn được giữ lại."}</span>
     </div>
 
