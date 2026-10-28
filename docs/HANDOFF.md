@@ -1,5 +1,17 @@
 # Team Handoff
 
+## Bàn giao 2026-10-26 - Nâng cấp UI/UX FinTech Enterprise & Quick Presets cho demo vấn đáp
+
+- Nâng cấp giao diện Analyst Console theo hướng FinTech Enterprise (Stripe Radar / Linear / Sardine), giữ nguyên hoàn toàn API contract, schema, model và threshold:
+  - [`PageHeader.tsx`](../app/components/ui/PageHeader.tsx) và [`globals.css`](../app/globals.css): thẻ `Stat` KPI có vạch màu ngữ nghĩa (`tone`) ở cạnh trên và icon badge; cải thiện phân cấp bề mặt sáng/tối.
+  - [`Decision.tsx`](../app/components/ui/Decision.tsx): `DecisionBadge` có viền `ring-inset` sắc nét; `ScoreMeter` thêm thang chia vạch `0–25–50–75–100` và đánh dấu màu ngưỡng `Review` / `Block` trực quan, giữ nguyên logic `formatThreshold` không làm tròn ngưỡng nhỏ về 0.
+  - [`ScoreExplanation.tsx`](../app/components/transactions/ScoreExplanation.tsx): hiển thị nhãn phương pháp giải thích (`TreeSHAP · LightGBM` / `Đóng góp tuyến tính · Baseline`), số thứ tự, mã kỹ thuật của feature và thanh tỷ lệ đóng góp dương vào log-odds.
+  - [`LiveTransactions.tsx`](../app/components/transactions/LiveTransactions.tsx): thêm 3 nút **Kịch bản mẫu 1-click** trong `DemoSubmitForm` khớp với `docs/KICH_BAN_DEMO_VAN_DAP.md` (`PAYMENT 100`, `TRANSFER 100`, `CASH_OUT 10,000,000` tại `step 350`) và nút **Mở điều tra ngay** ngay sau khi gửi giao dịch thành công.
+  - [`FeedbackPanel.tsx`](../app/components/alerts/FeedbackPanel.tsx): bổ sung các nút điền nhanh mẫu ghi chú điều tra, giữ nguyên khóa lạc quan `expected_version` và `request_id` idempotent.
+  - [`alerts/page.tsx`](../app/alerts/page.tsx), [`alerts/[id]/page.tsx`](../app/alerts/%5Bid%5D/page.tsx), [`metrics/page.tsx`](../app/metrics/page.tsx): thêm dải 4 thẻ KPI đầu trang Hàng đợi cảnh báo, cải thiện nút sao chép ID giao dịch ở trang Điều tra và hiển thị thêm tỷ lệ `%` tổng mẫu trong từng ô Confusion Matrix.
+- Kiểm thử đã chạy: `npm run typecheck`, `npm run lint`, `npm test` (`vinext build` + `tests/rendered-html.test.mjs` trên cả 7 route) và `git diff --check` đều đạt (`exit code 0`).
+- Kiểm thử chưa chạy trong lượt này: không chạy lại suite Python ML/simulator hoặc Docker API container vì chỉ thay đổi giao diện frontend (`app/`), không chạm backend, model hay database.
+
 ## Bàn giao 2026-10-24 - Tiếp tục phần release handoff
 
 - Thêm `scripts/create-release-handoff.py` để tạo source/model archive, manifest
