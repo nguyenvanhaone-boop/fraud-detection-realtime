@@ -1,5 +1,21 @@
 # Team Handoff
 
+## Bàn giao 2026-11-04 - Gói release ứng viên từ main sau PR #7
+
+- PR #7 đã merge (`e70e7c9`). Tạo `outputs/final-handoff-20261104/` từ `main`;
+  `SHA256SUMS` đạt, source 280 file không chứa model/credential/báo cáo, model
+  mode 644 và hash khớp các lần nghiệm thu trước.
+- Giải nén source + model vào thư mục mới ngoài repo và chạy
+  `scripts/release-check.sh`: PASS. Acceptance 60/60, sustained 120 giây/8
+  client 4720 created, 0 lỗi, p95 77.43 ms, restart giữ fingerprint. Báo cáo:
+  `docs/reports/2026-11-04-release-check.md` kèm `2026-11-04-release-acceptance.json`
+  và `2026-11-04-sustained.json`.
+- Chạy trên MacBook/Docker Desktop, không phải Ubuntu; FINAL-04 vẫn DOING chờ
+  người nhận chạy độc lập trên host Ubuntu khác. Không chạy lại suite pytest
+  API/ML/simulator riêng; CI PR #7 (api, python, web) đã pass.
+- Việc tiếp theo: FINAL-01 chờ leader/Backend/AI ký `CONTRACT_REVIEW.md`, sau
+  đó mới FINAL-06 (tag release).
+
 ## Bàn giao 2026-11-04 - Gỡ model/báo cáo đã commit nhầm khỏi Git
 
 - Commit `f2cd0c2` đã track `model-lightgbm-v1.zip`, bản trùng `ziSMTzi9`
