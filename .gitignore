@@ -62,3 +62,10 @@ yarn-error.log*
 /tmp/
 /.deck-build/
 /Claude outputs/
+
+# packaged model archives and local reports/logs (model ships via release handoff)
+/model-*.zip
+/ziSMTzi9
+/BaoCaoThucTap_*.docx
+/BaoCaoThucTap_*.pdf
+/.dev-server.log

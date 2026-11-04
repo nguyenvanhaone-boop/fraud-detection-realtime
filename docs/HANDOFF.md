@@ -1,5 +1,25 @@
 # Team Handoff
 
+## Bàn giao 2026-11-04 - Gỡ model/báo cáo đã commit nhầm khỏi Git
+
+- Commit `f2cd0c2` đã track `model-lightgbm-v1.zip`, bản trùng `ziSMTzi9`
+  (cùng nội dung: `lightgbm_v1.json` + `lightgbm_v1.txt`),
+  `BaoCaoThucTap_FraudShield*.docx/.pdf` (~18 MB) và `.dev-server.log`. Trái
+  DEC-017 (model không commit) và tách source/model của release handoff.
+- Đã `git rm --cached` các file trên (file local giữ nguyên) và thêm vào
+  `.gitignore`. Model vẫn bàn giao qua `model.tar.gz` của release handoff hoặc
+  `ml/artifacts/`. Lịch sử Git vẫn còn blob cũ; không rewrite history.
+- `scripts/create-release-handoff.py` trước đây chỉ chặn model trong
+  `ml/artifacts/`, nên zip ở thư mục gốc lọt vào `source.tar.gz`. Nay chặn thêm
+  file `lightgbm_v1.*` ở mọi đường dẫn và mọi file zip (kể cả không đuôi) chứa chúng.
+- Kiểm thử: chạy script với `--ref HEAD` (còn zip) bị từ chối đúng; chạy với
+  tree đã dọn tạo gói thành công (280 source file, 2 model file); `py_compile` và
+  `git diff --check` đạt. Gói `outputs/final-handoff-20261024` tạo trước
+  `f2cd0c2` nên không chứa các file này. Không chạy lại suite API/ML/web vì
+  không đổi runtime, contract, schema hay threshold.
+- Báo cáo thực tập nếu cần lưu nên đặt trong `deliverables/` theo quyết định
+  của leader; chưa di chuyển.
+
 ## Bàn giao 2026-10-26 - Nâng cấp UI/UX FinTech Enterprise & Quick Presets cho demo vấn đáp
 
 - Nâng cấp giao diện Analyst Console theo hướng FinTech Enterprise (Stripe Radar / Linear / Sardine), giữ nguyên hoàn toàn API contract, schema, model và threshold:
