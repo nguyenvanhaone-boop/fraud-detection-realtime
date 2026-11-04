@@ -72,6 +72,21 @@ Bổ sung 2026-10-09: source build trong thư mục sạch và database tmpfs ri
 giữ nguyên fingerprints. Xem [báo cáo release](reports/2026-10-09-release-check.md)
 và [kịch bản bảo vệ 6 phút](DEFENSE_WALKTHROUGH.md).
 
+Bổ sung 2026-10-24: tải tăng dần 1→32 client, 0 lỗi, trần khoảng 130 giao dịch/giây
+tại 4 client; xem [báo cáo capacity](reports/2026-10-24-capacity.md).
+
+## 8. Chốt MVP 2026-11-04
+
+- Leader chấp nhận contract/schema DEC-011 đến DEC-021; owner Backend/AI không
+  ký riêng ([CONTRACT_REVIEW.md](CONTRACT_REVIEW.md)).
+- Gói `outputs/final-handoff-20261104` từ `main` `e70e7c9`: giải nén sạch và
+  `release-check.sh` PASS trên MacBook/Docker Desktop, 120 giây/8 client 4720
+  giao dịch, 0 lỗi, p95 77.43 ms ([báo cáo](reports/2026-11-04-release-check.md)).
+- Kiểm thử cuối trên Mac (code trùng `e70e7c9`): API Docker `111 passed + 48
+  subtests`, ML `124 passed`, simulator `24/24`, web lint/typecheck/build/render đạt.
+- Release tag `v1.0.0` đặt trên merge commit chốt MVP.
+- Còn mở: chạy gói trên host Ubuntu khác (FINAL-04), máy Ubuntu mới cài (OPS-04).
+
 MVP chưa triển khai Redis worker, MLflow, calibration production, tự động retrain,
-Kubernetes hoặc benchmark capacity tối đa/soak dài hạn. Các phần này là hướng mở rộng sau
-khi nhóm review contract/schema và chốt ngưỡng vận hành phù hợp nghiệp vụ.
+Kubernetes hoặc soak test dài hạn. Đây là hướng mở rộng sau khi chốt ngưỡng vận
+hành phù hợp nghiệp vụ.

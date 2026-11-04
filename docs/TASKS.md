@@ -17,7 +17,7 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 | SETUP-01 | Xác nhận 4 thành viên và quyền repository | Leader | DOING | Hảo, BauThai04, hiep-hiep186 và Hoanglv253 clone/pull/push được |
 | SETUP-02 | Chuẩn hóa context cho Codex trong repository | Cả hai | DONE | Có `AGENTS.md` và bộ tài liệu trong `docs/` |
 | SETUP-03 | Chốt tên 4 thành viên và trách nhiệm | Leader | DONE | Có trong `PLAN.md` và `docs/TEAM.md` |
-| SETUP-04 | Chốt API transaction schema v1 | Leader + Backend | DOING | Có contract demo trong backend/README.md và DEC-011; chờ review |
+| SETUP-04 | Chốt API transaction schema v1 | Leader + Backend | DONE (leader chốt contract/schema 2026-11-04, owner không ký riêng) | Có contract demo trong backend/README.md và DEC-011; chờ review |
 | SETUP-05 | Chạy project hiện tại và xác nhận môi trường | Linux/MLOps | TODO | Có hướng dẫn chạy tái lập được |
 
 ## P0 - Nghiệm thu Linux
@@ -51,9 +51,9 @@ nhóm 4 người; từ đó `ml/` thuộc `BauThai04` (xem `docs/TEAM.md`).
 | ML-04 | LightGBM model v1 | Hảo | DONE (LightGBM v1 đạt PR-AUC validation/test 0,3401/0,2385; artifact local và báo cáo đã tạo; model file không commit) |
 | ML-05 | Threshold và reason codes | Hảo | DONE (người dùng xác nhận hoàn tất phạm vi ML offline: threshold validation, risk policy utility và TreeSHAP; calibration/operational threshold và tích hợp API còn riêng) |
 | SIM-01 | Transaction simulator | Hảo | DONE (local và Ubuntu simulator 23/23; PaySim live 12/12 created trên Ubuntu và replay cùng run-id đạt 0 created, 12 replayed; payload chỉ whitelist step/type/amount) |
-| API-01 | Transaction ingestion API | hiep-hiep186 | DOING (baseline ingest/idempotency/auth và reason codes đã tích hợp; 91 Docker tests + 48 subtests đạt; chờ review contract) |
-| API-02 | Alert và feedback API | hiep-hiep186 | DOING (feedback/audit và alert persisted REVIEW/BLOCK_SIMULATED đã có; contract/schema review còn chờ) |
-| DB-01 | Schema và migration | hiep-hiep186 | DOING (001 transactions, 002 feedback/audit, 003 auth, 004 alert index; chờ review schema) |
+| API-01 | Transaction ingestion API | hiep-hiep186 | DONE (baseline ingest/idempotency/auth và reason codes đã tích hợp; 91 Docker tests + 48 subtests đạt; leader chốt contract/schema 2026-11-04, owner không ký riêng) |
+| API-02 | Alert và feedback API | hiep-hiep186 | DONE (feedback/audit và alert persisted REVIEW/BLOCK_SIMULATED đã có; leader chốt contract/schema 2026-11-04, owner không ký riêng) |
+| DB-01 | Schema và migration | hiep-hiep186 | DONE (001 transactions, 002 feedback/audit, 003 auth, 004 alert index; leader chốt contract/schema 2026-11-04, owner không ký riêng) |
 | RT-01 | Scoring worker | BauThai04 + hiep-hiep186 | DOING (synchronous baseline/LightGBM runtime switch; explicit demo policy and persisted decisions; chưa Redis worker/queue) |
 | RT-02 | WebSocket event stream | hiep-hiep186 | DOING (snapshot 2 giây, origin guard, reconnect và đóng frame client/DB lỗi đã có) |
 | WEB-01 | Dashboard KPI và biểu đồ | Hảo + hiep-hiep186 | DOING (Tổng quan/Giao dịch/Alerts/Metrics nối API; Tổng quan có donut và cảnh báo mới nhất; Alerts có KPI/thẻ/lọc, Metrics có thanh đọc nhanh; đã kiểm tra qua tunnel, chờ team review) |
@@ -62,7 +62,7 @@ nhóm 4 người; từ đó `ml/` thuộc `BauThai04` (xem `docs/TEAM.md`).
 | UI-07 | Responsive và visual QA | Hảo | DONE (2026-10-08: kiểm tra desktop 1280x900 và mobile 390x844 qua SSH tunnel; sửa bố cục header/menu mobile, không tràn ngang; web rebuild healthy) |
 | UI-08 | Demo walkthrough | Hảo | DONE (2026-10-08: acceptance-6b6d392f8453 chạy 60 created/60 replayed; browser walkthrough scoring → alert → TreeSHAP → nhận xử lý → kết luận LEGITIMATE → audit và reload đạt) |
 | UI-09 | Làm lại UI/UX theo mẫu analyst console | Hảo | DONE (2026-10-24: PR #1 merge; walkthrough với API + PostgreSQL thật qua Chrome đạt; 2026-10-26: bổ sung quick presets kịch bản demo 1-click, gợi ý ghi chú nhanh ở FeedbackPanel, nâng cấp KPI/ScoreMeter/TreeSHAP/Confusion Matrix theo chuẩn FinTech Enterprise; lint/typecheck/build/render đạt) |
-| QA-01 | End-to-end test | Hảo + cả nhóm | DOING (Ubuntu Docker 111 passed + 48 subtests, ML 124, simulator 24, web lint/typecheck/build/render; CI đã chạy API/web và bổ sung ML/simulator; live UI và reboot/fresh-db acceptance đạt; contract/schema team review còn TODO) |
+| QA-01 | End-to-end test | Hảo + cả nhóm | DONE (2026-11-04 trên Mac: API Docker 111 + 48 subtests, ML 124, simulator 24, web lint/typecheck/build/render và release-check PASS; trước đó: Ubuntu Docker 111 passed + 48 subtests, ML 124, simulator 24, web lint/typecheck/build/render; CI đã chạy API/web và bổ sung ML/simulator; live UI và reboot/fresh-db acceptance đạt; leader chốt contract/schema 2026-11-04, owner không ký riêng) |
 | QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | DOING (2026-10-09: 120 giây, 8 client paced: 4744 created, 0 lỗi, 39.53/s, p95 91.46 ms. 2026-10-24: capacity step-load 1→32 client, 0 lỗi, trần ~130/s tại 4 client p95 40 ms, 32 client p95 346 ms — xem `docs/reports/2026-10-24-capacity.md`; ML 124 test đạt. Còn soak dài hạn) |
 | DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Hảo + cả nhóm | DOING (runbook, project report, contract review, defense walkthrough và source/model checksum candidate đã cập nhật; cần review nhóm) |
 
@@ -73,12 +73,12 @@ Chỉ chuyển sang `DONE` khi có bằng chứng ghi trong handoff hoặc báo 
 
 | ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
 |---|---|---|---|---|
-| FINAL-01 | Review API contract và schema | Leader + Backend + AI | DOING (đối chiếu kỹ thuật đã ghi trong `docs/CONTRACT_REVIEW.md`; người duyệt còn chờ xác nhận) | Review `backend/README.md`, `docs/ARCHITECTURE.md`, DEC-011/014/015/021; chốt field, status code, migration checksum và người duyệt; cập nhật DECISIONS.md |
+| FINAL-01 | Review API contract và schema | Leader + Backend + AI | DONE (2026-11-04: leader Hảo chấp nhận DEC-011 đến DEC-021 theo `docs/CONTRACT_REVIEW.md`; hiep-hiep186 và BauThai04 không ký riêng, leader miễn) | Review `backend/README.md`, `docs/ARCHITECTURE.md`, DEC-011/014/015/021; chốt field, status code, migration checksum và người duyệt; cập nhật DECISIONS.md |
 | FINAL-02 | Acceptance trên Ubuntu sạch | Hảo + Linux/MLOps | DONE (2026-10-09: source checkout riêng, build API/web, tmpfs DB, 60 acceptance, web smoke, restart fingerprint giữ nguyên) | Dùng checkout và database tạm riêng; chạy `scripts/demo-isolated-check.sh`, health/readiness, web smoke và lưu fingerprint trước/sau; không dùng volume demo hiện tại |
 | FINAL-03 | Capacity và failure test | Backend + Linux/MLOps | DONE (2026-10-09: 120 giây/8 client, 4744 created, 0 lỗi, 39.53/s, p95 91.46 ms; restart API và WS snapshot đạt) | Chạy sustained load có giới hạn, ghi throughput/p95/error rate/resource; kiểm tra restart API, mất WebSocket và Docker bridge recovery; báo cáo giới hạn rõ ràng |
 | FINAL-04 | Release handoff reproducibility | Hảo + cả nhóm | DOING (2026-10-24: `outputs/final-handoff-20261024` tạo từ HEAD hiện tại; checksum, giải nén checkout sạch và `release-check.sh` đạt, source không chứa model/credential; 2026-11-04: gỡ model zip/báo cáo commit nhầm ở `f2cd0c2`, script release chặn model zip ở mọi đường dẫn; gói `outputs/final-handoff-20261104` tạo từ `main` `e70e7c9`, giải nén sạch và `release-check.sh` PASS trên Mac — xem `docs/reports/2026-11-04-release-check.md`; chờ chạy độc lập trên host Ubuntu khác) | Kiểm tra archive/checksum trên một checkout sạch; `docs/RELEASE_HANDOFF.md`, `docs/SETUP.md`, `docs/DEMO_RUNBOOK.md` khớp lệnh thực tế; không chứa credential/dataset lớn |
 | FINAL-05 | Bản trình bày và kịch bản bảo vệ | Hảo | DONE (2026-10-09: `docs/DEFENSE_WALKTHROUGH.md`, kịch bản 6 phút và số liệu acceptance/release đã xác minh) | Tạo walkthrough 5–7 phút: mục tiêu → kiến trúc → scoring/TreeSHAP → alert/feedback/audit → metrics → giới hạn; dùng số liệu acceptance đã xác minh |
-| FINAL-06 | Chốt trạng thái MVP và tag release | Leader | TODO | Các blocker P0 được review; cập nhật PROJECT_REPORT/HANDOFF, ghi ngày nghiệm thu, tạo tag release và lưu danh sách kiểm thử cuối |
+| FINAL-06 | Chốt trạng thái MVP và tag release | Leader | DONE (2026-11-04: FINAL-01 chốt, PROJECT_REPORT/HANDOFF cập nhật, danh sách kiểm thử cuối trong HANDOFF; tag `v1.0.0` trên merge commit chốt MVP. FINAL-04 chạy host Ubuntu khác còn mở) | Các blocker P0 được review; cập nhật PROJECT_REPORT/HANDOFF, ghi ngày nghiệm thu, tạo tag release và lưu danh sách kiểm thử cuối |
 
 ## Task vừa hoàn thành — ML-01
 
