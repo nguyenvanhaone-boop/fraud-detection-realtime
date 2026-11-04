@@ -1,5 +1,26 @@
 # Bàn giao MVP
 
+## Bản ứng viên ngày 2026-11-04
+
+`outputs/final-handoff-20261104/` là gói hiện hành, tạo từ `main` tại `e70e7c9`
+bằng `scripts/create-release-handoff.py --ref main`. Khác bản 2026-10-24: tính
+cả UI 2026-10-26 và PR #7; script nay từ chối model hoặc zip chứa model ở mọi
+đường dẫn trong source archive.
+
+```bash
+sha256sum -c SHA256SUMS
+mkdir fraudshield-candidate-20261104
+tar -xzf source.tar.gz -C fraudshield-candidate-20261104
+tar -xzf model.tar.gz -C fraudshield-candidate-20261104
+cd fraudshield-candidate-20261104
+bash scripts/release-check.sh
+```
+
+Lượt kiểm tra 2026-11-04 trên MacBook/Docker Desktop: checksum, giải nén sạch
+và `release-check.sh` PASS (build, 60 acceptance, web smoke, 120 giây/8 client
+0 lỗi, restart giữ fingerprint). Xem [báo cáo](reports/2026-11-04-release-check.md).
+Vẫn cần người nhận chạy lại trên Ubuntu/Docker của máy khác.
+
 ## Bản ứng viên ngày 2026-10-24
 
 `outputs/final-handoff-20261024/` là gói mới được tạo từ commit tích hợp cuối
