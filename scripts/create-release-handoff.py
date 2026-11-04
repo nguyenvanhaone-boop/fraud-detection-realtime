@@ -5,10 +5,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import subprocess
 import tarfile
 import tempfile
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,6 +19,7 @@ REQUIRED_MODEL_FILES = (
     Path("ml/artifacts/lightgbm_v1.json"),
     Path("ml/artifacts/lightgbm_v1.txt"),
 )
+MODEL_FILE_NAMES = {path.name for path in REQUIRED_MODEL_FILES}
 
 
 def sha256(path: Path) -> str:
@@ -34,6 +37,22 @@ def git(repo: Path, *args: str) -> str:
 def archive_members(archive: Path) -> list[str]:
     with tarfile.open(archive, "r:gz") as handle:
         return [member.name for member in handle.getmembers() if member.isfile()]
+
+
+def packaged_model_members(archive: Path) -> list[str]:
+    """Return members that are zip files bundling model artifacts, whatever their name."""
+    found = []
+    with tarfile.open(archive, "r:gz") as handle:
+        for member in handle.getmembers():
+            if not member.isfile():
+                continue
+            data = handle.extractfile(member).read()
+            if not zipfile.is_zipfile(io.BytesIO(data)):
+                continue
+            with zipfile.ZipFile(io.BytesIO(data)) as bundle:
+                if any(Path(name).name in MODEL_FILE_NAMES for name in bundle.namelist()):
+                    found.append(member.name)
+    return found
 
 
 def package_files(archive: Path) -> dict[str, str]:
@@ -90,6 +109,11 @@ def main() -> int:
         raise SystemExit("source archive contains a non-example environment file")
     if any(name.startswith("ml/artifacts/") and not name.endswith(".gitkeep") for name in source_members):
         raise SystemExit("source archive unexpectedly contains model artifacts")
+    if any(Path(name).name in MODEL_FILE_NAMES for name in source_members):
+        raise SystemExit("source archive contains model artifacts outside ml/artifacts/")
+    bundled = packaged_model_members(source_archive)
+    if bundled:
+        raise SystemExit(f"source archive contains packaged model artifacts: {', '.join(bundled)}")
 
     manifest = {
         "format_version": 2,
