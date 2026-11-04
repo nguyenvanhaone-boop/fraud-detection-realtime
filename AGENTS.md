@@ -9,7 +9,7 @@ Trước khi lập kế hoạch hoặc sửa code, đọc theo thứ tự:
 3. `docs/DECISIONS.md`
 4. `docs/TASKS.md`
 5. `docs/HANDOFF.md`
-6. `KE_HOACH_DU_AN_FRAUD_DETECTION.md` khi cần xem kế hoạch đầy đủ
+6. `PLAN.md` khi cần xem kế hoạch đầy đủ; `KE_HOACH_DU_AN_FRAUD_DETECTION.md` chỉ là bản lịch sử của nhóm cũ
 
 Nếu code và tài liệu khác nhau, kiểm tra thay đổi gần nhất rồi cập nhật tài liệu trong cùng task. Không âm thầm giả định tài liệu cũ vẫn đúng.
 

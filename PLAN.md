@@ -16,7 +16,7 @@ Linux là trọng tâm nghiệm thu: Ubuntu, user/quyền truy cập, process/se
 
 Đầu việc chung của leader: contract, cấu hình triển khai, điều phối và minh chứng. Mỗi thành viên chịu trách nhiệm module của mình chạy trên Linux, cung cấp lệnh kiểm tra và log.
 
-Xem [docs/LINUX.md](docs/LINUX.md) cho các mốc kiểm tra. Hiện có cấu hình Compose **chỉ cho dashboard**, backend/MLflow chưa triển khai.
+Xem [docs/LINUX.md](docs/LINUX.md) cho các mốc kiểm tra. Hiện Compose chạy **PostgreSQL + API + dashboard** (`bash scripts/demo-service.sh up`, ghép các file trong `infra/`); Redis Streams, scoring worker riêng và MLflow chưa triển khai.
 
 ## 2. Phạm vi sản phẩm
 

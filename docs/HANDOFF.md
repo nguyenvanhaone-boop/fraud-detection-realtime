@@ -19,6 +19,10 @@
   không đổi runtime, contract, schema hay threshold.
 - Báo cáo thực tập nếu cần lưu nên đặt trong `deliverables/` theo quyết định
   của leader; chưa di chuyển.
+- Đồng bộ tài liệu: AGENTS.md trỏ kế hoạch đầy đủ về `PLAN.md` (khớp
+  PROJECT_CONTEXT; `KE_HOACH_...` là bản lịch sử). PLAN.md bỏ câu cũ "Compose
+  chỉ cho dashboard". TASKS ghi rõ ML-01–05 do Hảo thực hiện trước khi `ml/`
+  giao cho BauThai04. Chỉ sửa tài liệu, không chạy test.
 
 ## Bàn giao 2026-10-26 - Nâng cấp UI/UX FinTech Enterprise & Quick Presets cho demo vấn đáp
 

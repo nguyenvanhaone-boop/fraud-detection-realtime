@@ -40,6 +40,9 @@ kiểm tra health và tải lại dashboard: đủ 12 giao dịch, dữ liệu h
 
 ## P0 – MVP
 
+Cột Owner ghi người đã thực hiện. ML-01 đến ML-05 do Hảo làm trước khi phân công
+nhóm 4 người; từ đó `ml/` thuộc `BauThai04` (xem `docs/TEAM.md`).
+
 | ID | Công việc | Owner | Trạng thái |
 |---|---|---|---|
 | ML-01 | EDA PaySim và data dictionary | Hảo | DONE |
