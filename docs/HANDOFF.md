@@ -1,5 +1,24 @@
 # Team Handoff
 
+## Bàn giao 2026-11-04 - Chốt MVP và release v1.0.0
+
+- FINAL-01: leader Hảo chấp nhận DEC-011 đến DEC-021 dựa trên
+  `CONTRACT_REVIEW.md`, AI review 2026-10-24 và release check 2026-11-04.
+  hiep-hiep186 và BauThai04 không ký riêng; leader quyết định miễn, ghi rõ trong
+  DECISIONS/CONTRACT_REVIEW, không điền thay tên owner. Không đổi contract,
+  migration, feature hay threshold.
+- SETUP-04, API-01, API-02, DB-01 (chỉ còn chờ review) và QA-01 chuyển DONE.
+  RT-01/RT-02 (chưa Redis worker), WEB-01/02/03 và OPS giữ nguyên trạng thái.
+- Danh sách kiểm thử cuối (MacBook arm64, Docker 29.8.0, commit `63112f1`, code
+  trùng `main` `e70e7c9`):
+  - `bash scripts/api-test.sh`: 111 passed, 48 subtests passed.
+  - `.venv/bin/python -m pytest ml/tests -q`: 124 passed.
+  - `.venv/bin/python -m unittest discover -s simulator/tests -q`: 24 OK.
+  - `npm run lint`, `npm run typecheck`, `npm test` (build + render): đạt.
+  - `release-check.sh` từ gói `final-handoff-20261104` giải nén sạch: PASS.
+- FINAL-06: tag annotated `v1.0.0` trên merge commit chốt MVP vào `main`.
+- Còn mở: FINAL-04/OPS-04 cần chạy trên host Ubuntu khác hoặc mới cài.
+
 ## Bàn giao 2026-11-04 - Gói release ứng viên từ main sau PR #7
 
 - PR #7 đã merge (`e70e7c9`). Tạo `outputs/final-handoff-20261104/` từ `main`;

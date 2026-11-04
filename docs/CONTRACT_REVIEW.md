@@ -21,14 +21,16 @@ và owner Backend/AI theo AGENTS.md. Các DEC Proposed giữ nguyên trạng th�
 tại; score/alert/model không có bảng riêng trong runtime hiện tại. Không thay
 API, schema hoặc threshold.
 
-## Xác nhận còn cần
+## Xác nhận
 
 | Người duyệt | Phạm vi | Trạng thái |
 |---|---|---|
-| Hảo (leader) | Scope MVP, DEC-011/014/015/021 | Chờ xác nhận |
-| hiep-hiep186 | API/status codes, migration và concurrency | Chờ xác nhận |
-| BauThai04 | Feature/score semantics, model và demo thresholds | Chờ xác nhận |
+| Hảo (leader) | Scope MVP, DEC-011 đến DEC-021 | Accepted 2026-11-04 |
+| hiep-hiep186 | API/status codes, migration và concurrency | Không ký riêng; leader miễn ngày 2026-11-04 |
+| BauThai04 | Feature/score semantics, model và demo thresholds | Không ký riêng; leader miễn ngày 2026-11-04 |
 
-Ghi tên, ngày và link review thực tế vào đây khi có; không tự điền thay người duyệt.
+Leader chấp nhận dựa trên bảng đối chiếu trên, [AI review 2026-10-24](reports/2026-10-24-ai-review.md)
+và [release check 2026-11-04](reports/2026-11-04-release-check.md). Hai dòng owner
+không phải xác nhận của chính người đó.
 Các giới hạn còn lại: score chưa calibration, DB admin không bị audit chống sửa,
 dashboard/WS chỉ giữ 100 bản ghi mới nhất, chưa có queue/worker độc lập.
