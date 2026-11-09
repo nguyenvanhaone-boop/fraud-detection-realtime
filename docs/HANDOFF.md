@@ -1,5 +1,19 @@
 # Team Handoff
 
+## Bàn giao 2026-11-09 - Giao BauThai04 kiểm tra v1.0.0 trên WSL2
+
+- Tạo `outputs/final-handoff-v1.0.0/` từ tag `v1.0.0`, checksum đạt; đóng gói
+  `fraudshield-v1.0.0-handoff.tar.gz` (SHA-256 `61c84f66…7bd9`), leader gửi riêng
+  ngoài Git vì có model.
+- Hướng dẫn `docs/HUONG_DAN_KIEM_TRA_WSL.md`: WSL2 Ubuntu 24.04 + Docker Desktop,
+  `release-check.sh` (FINAL-04), soak 4 × 1000 giao dịch ở 1/giây (~67 phút, QA-02),
+  restart Docker Desktop. Không dùng `ubuntu-bootstrap.sh` trong WSL.
+- Kết quả WSL không đóng OPS-04 vì Windows/WSL2 là môi trường phát triển theo
+  PROJECT_CONTEXT. Tham số simulator đã thử trên Mac; toàn bộ hướng dẫn chưa
+  chạy thử trên Windows.
+- Đã biết: `manifest.json` ghi `source_commit` là tag object `3fb539c`, commit
+  thật là `d69734b`; script cần dùng `ref^{commit}`. Chưa sửa.
+
 ## Bàn giao 2026-11-04 - Chốt MVP và release v1.0.0
 
 - FINAL-01: leader Hảo chấp nhận DEC-011 đến DEC-021 dựa trên
