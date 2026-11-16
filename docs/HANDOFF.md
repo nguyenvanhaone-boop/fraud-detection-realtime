@@ -1,5 +1,18 @@
 # Team Handoff
 
+## Bàn giao 2026-11-16 - Kết quả kiểm tra v1.0.0 của BauThai04 trên WSL2
+
+- Báu chạy gói `v1.0.0` trên Windows/WSL2 Ubuntu 24.04.5 + Docker Desktop
+  (Ryzen 5 5600H, RAM WSL 7.4 GiB) ngày 2026-11-09. Leader đối chiếu file kết quả.
+- FINAL-04 DONE: checksum, linux-check 0 lỗi, `release-check.sh` PASS
+  (4793 giao dịch 120 giây, 0 lỗi, p95 141.36 ms; restart giữ fingerprint).
+- QA-02 DONE với giới hạn: soak 4 × 1000 giao dịch đều exit=0, 0 lỗi, RAM ổn
+  định; máy ngủ ở lượt 3 nên tải liên tục khoảng 65 phút chia hai đoạn.
+  Restart Docker Desktop giữ nguyên 4000 transactions.
+- OPS-04 vẫn mở: WSL2 không phải Ubuntu cài mới.
+- Báo cáo: `docs/reports/2026-11-09-wsl-check.md` và hai file JSON cùng ngày.
+  Chỉ thêm tài liệu, không chạy lại test.
+
 ## Bàn giao 2026-11-09 - Giao BauThai04 kiểm tra v1.0.0 trên WSL2
 
 - Tạo `outputs/final-handoff-v1.0.0/` từ tag `v1.0.0`, checksum đạt; đóng gói
