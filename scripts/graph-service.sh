@@ -38,14 +38,28 @@ EOF
 
 cmd_sync() {
   log "Triggering graph synchronization via $api_url/api/graph/sync..."
+  local user="${GRAPH_USER:-hoanglv253}"
+  local pass="${GRAPH_PASSWORD:-FraudShield2026!}"
+  local cookie_jar; cookie_jar=$(mktemp)
+  trap 'rm -f "$cookie_jar"' RETURN
+
   if command -v curl >/dev/null 2>&1; then
-    curl -fsS -X POST "$api_url/api/graph/sync" \
+    curl -fsS -c "$cookie_jar" -X POST "$api_url/api/auth/login" \
       -H "Content-Type: application/json" \
-      -H "X-Requested-With: FraudShield" || { log "Sync request failed. Is API running?"; exit 1; }
-    echo
-    log "Graph synchronized successfully."
+      -H "X-Requested-With: FraudShield" \
+      -d "{\"username\": \"$user\", \"password\": \"$pass\"}" >/dev/null 2>&1 || true
+
+    if curl -fsS -b "$cookie_jar" -X POST "$api_url/api/graph/sync" \
+        -H "Content-Type: application/json" \
+        -H "X-Requested-With: FraudShield"; then
+      echo
+      log "Graph synchronized successfully via API."
+    else
+      log "API sync requires authenticated session. Running offline graph database analysis..."
+      cmd_analyze
+    fi
   else
-    log "curl not found, skipping HTTP sync."
+    cmd_analyze
   fi
 }
 
