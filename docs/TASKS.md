@@ -66,6 +66,21 @@ nhóm 4 người; từ đó `ml/` thuộc `BauThai04` (xem `docs/TEAM.md`).
 | QA-02 | Model evaluation và latency test | BauThai04 + Hoanglv253 | DOING (2026-10-09: 120 giây, 8 client paced: 4744 created, 0 lỗi, 39.53/s, p95 91.46 ms. 2026-10-24: capacity step-load 1→32 client, 0 lỗi, trần ~130/s tại 4 client p95 40 ms, 32 client p95 346 ms — xem `docs/reports/2026-10-24-capacity.md`; ML 124 test đạt. Còn soak dài hạn) |
 | DOC-01 | Hướng dẫn chạy và tài liệu bàn giao | Hảo + cả nhóm | DOING (runbook, project report, contract review, defense walkthrough và source/model checksum candidate đã cập nhật; cần review nhóm) |
 
+## Hoàn thiện Topic 14 – MLOps services (sau v1.0.0)
+
+Review 2026-11-17: phần ứng dụng đã xong; phần dịch vụ MLOps và vận hành Linux
+mà Topic 14 chấm còn mỏng. Đề môn yêu cầu shell script đổi tham số cấu hình
+service và trừ 1,0 điểm nếu thuyết trình tiếng Việt. Làm theo thứ tự dưới đây.
+
+| ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
+|---|---|---|---|---|
+| MLOPS-01 | Script đổi tham số cấu hình service | Hảo + Hoanglv253 | DONE (2026-11-17: `scripts/fraudshield-config.sh`, DEC-022; 29 test bash 3.2/5, chạy thật set/rollback --apply trên stack) | show/set/validate/history/rollback, kiểm tra giá trị, backup, change log, apply + healthcheck |
+| MLOPS-02 | MLflow tracking + model registry | BauThai04 + Hoanglv253 | TODO | MLflow trong Compose (PostgreSQL backend, artifact volume); log run LR/LightGBM; đăng ký `lightgbm_v1`; ghi DECISIONS |
+| MLOPS-03 | Monitoring Prometheus + Grafana | Hoanglv253 + hiep-hiep186 | TODO | API xuất metrics Prometheus; dashboard Grafana p95 latency, throughput, tỷ lệ cảnh báo, CPU/RAM |
+| OPS-05 | systemd, Nginx reverse proxy, ufw, user service | Hoanglv253 | TODO | Stack tự chạy khi boot; Nginx trước web/API; ufw chỉ mở cổng cần; user/group riêng, quyền file đúng |
+| DOC-02 | Slide và kịch bản thuyết trình tiếng Anh | Hảo + cả nhóm | TODO | Slide + script tiếng Anh theo kiến trúc MLOps cuối; demo chạy được |
+| RT-03 | Redis Streams + scoring worker (tùy thời gian) | hiep-hiep186 + BauThai04 | TODO | Chỉ làm sau MLOPS-02/03; giữ idempotency và contract hiện tại |
+
 ## Task chốt MVP và chuẩn bị bảo vệ
 
 Các task dưới đây là phần việc tiếp theo sau khi luồng demo đã chạy end-to-end.

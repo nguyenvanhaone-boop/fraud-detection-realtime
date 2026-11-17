@@ -59,6 +59,22 @@ bash scripts/web-service.sh logs
 Dừng môi trường bằng `bash scripts/web-service.sh down`. Script chỉ điều khiển
 Compose web của repo; không xoá volume/dữ liệu ngoài dự án.
 
+## Đổi tham số cấu hình service
+
+Dùng `scripts/fraudshield-config.sh` thay vì sửa tay file env (DEC-022):
+
+```bash
+bash scripts/fraudshield-config.sh show                 # giá trị đang dùng và nguồn
+bash scripts/fraudshield-config.sh set --dry-run DEMO_REVIEW_THRESHOLD=0.05
+bash scripts/fraudshield-config.sh set --apply DEMO_REVIEW_THRESHOLD=0.05
+bash scripts/fraudshield-config.sh history              # backup + change log
+bash scripts/fraudshield-config.sh rollback --apply     # trả về backup gần nhất
+```
+
+Script kiểm tra giá trị, backup `infra/.env.*` vào `infra/config-backups/`, ghi
+log người đổi và giá trị cũ/mới, giữ quyền 600; `--apply` chỉ recreate service
+bị ảnh hưởng và gọi healthcheck. Kiểm thử: `bash scripts/test-fraudshield-config.sh`.
+
 ## API baseline và PostgreSQL
 
 Dashboard/API đã yêu cầu đăng nhập (DEC-015). Sau khi API healthy, tạo tài khoản:

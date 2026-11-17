@@ -1,5 +1,18 @@
 # Team Handoff
 
+## Bàn giao 2026-11-17 - Script cấu hình service (MLOPS-01)
+
+- Review theo Topic 14 và đề môn: thêm nhóm task MLOPS-01..03, OPS-05, DOC-02,
+  RT-03 vào TASKS. Thứ tự: script cấu hình → MLflow + Prometheus/Grafana →
+  systemd/Nginx/ufw → slide tiếng Anh → Redis worker nếu còn thời gian.
+- `scripts/fraudshield-config.sh` (DEC-022): đổi ngưỡng demo, cổng, bind address,
+  URL và origins có kiểm tra, backup `infra/config-backups/`, change log, rollback.
+  `POSTGRES_PASSWORD` không hiển thị, không đổi. Thư mục backup đã Git ignore.
+- Kiểm thử: `scripts/test-fraudshield-config.sh` 29/29 đạt với bash 3.2 (macOS)
+  và đã thêm vào CI job python (Ubuntu). Chạy thật trên stack: `set --apply
+  DEMO_REVIEW_THRESHOLD=0.05` → container nhận 0.05, API ready; `rollback --apply`
+  trả về 0.0011758743211919232. Không có shellcheck trên máy nên chưa lint.
+
 ## Bàn giao 2026-11-09 - Giao BauThai04 kiểm tra v1.0.0 trên WSL2
 
 - Tạo `outputs/final-handoff-v1.0.0/` từ tag `v1.0.0`, checksum đạt; đóng gói
