@@ -75,6 +75,7 @@ service và trừ 1,0 điểm nếu thuyết trình tiếng Việt. Làm theo th
 | ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
 |---|---|---|---|---|
 | MLOPS-01 | Script đổi tham số cấu hình service | Hảo + Hoanglv253 | DONE (2026-11-17: `scripts/fraudshield-config.sh`, DEC-022; 29 test bash 3.2/5, chạy thật set/rollback --apply trên stack) | show/set/validate/history/rollback, kiểm tra giá trị, backup, change log, apply + healthcheck |
+| GRAPH-01 | Phân tích mạng lưới giao dịch & Đồ thị (5 mảng) | Hoanglv253 | DONE (2026-11-17: `backend/app/graph.py`, `app/network/page.tsx`, `scripts/graph-service.sh`, `scripts/test-graph-analytics.sh`; xem `docs/GRAPH_ANALYTICS.md`) | Adjacency list, BFS/DFS, Cycle detection, Graph features AI, REST API subgraph, Canvas force-directed graph |
 | MLOPS-02 | MLflow tracking + model registry | BauThai04 + Hoanglv253 | TODO | MLflow trong Compose (PostgreSQL backend, artifact volume); log run LR/LightGBM; đăng ký `lightgbm_v1`; ghi DECISIONS |
 | MLOPS-03 | Monitoring Prometheus + Grafana | Hoanglv253 + hiep-hiep186 | TODO | API xuất metrics Prometheus; dashboard Grafana p95 latency, throughput, tỷ lệ cảnh báo, CPU/RAM |
 | OPS-05 | systemd, Nginx reverse proxy, ufw, user service | Hoanglv253 | TODO | Stack tự chạy khi boot; Nginx trước web/API; ufw chỉ mở cổng cần; user/group riêng, quyền file đúng |

@@ -73,3 +73,6 @@ yarn-error.log*
 # local configuration backups and change log written by scripts/fraudshield-config.sh
 /infra/config-backups/
 /infra/.config.lock/
+
+# graph service logs and runtime pid files
+/logs/
