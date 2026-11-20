@@ -75,7 +75,7 @@ service và trừ 1,0 điểm nếu thuyết trình tiếng Việt. Làm theo th
 | ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
 |---|---|---|---|---|
 | MLOPS-01 | Script đổi tham số cấu hình service | Hảo + Hoanglv253 | DONE (2026-11-17: `scripts/fraudshield-config.sh`, DEC-022; 29 test bash 3.2/5, chạy thật set/rollback --apply trên stack) | show/set/validate/history/rollback, kiểm tra giá trị, backup, change log, apply + healthcheck |
-| MLOPS-02 | MLflow tracking + model registry | BauThai04 + Hoanglv253 | TODO | MLflow trong Compose (PostgreSQL backend, artifact volume); log run LR/LightGBM; đăng ký `lightgbm_v1`; ghi DECISIONS |
+| MLOPS-02 | MLflow tracking + model registry | BauThai04 + Hoanglv253 | DONE (2026-11-20, branch `feat/mlops-02-mlflow`, DEC-023: `infra/compose.mlflow.yaml` + `scripts/mlflow-service.sh`, MLflow 3.15.2 với PostgreSQL riêng và volume artifact; train thật LR/LightGBM trên PaySim temporal split ghi run, `lightgbm_v1` v1/v2 READY cùng SHA với model API; 132 test ML đạt; tùy chọn, không đặt `MLFLOW_TRACKING_URI` thì chạy như cũ; chờ owner review, Ubuntu chưa chạy) | MLflow trong Compose (PostgreSQL backend, artifact volume); log run LR/LightGBM; đăng ký `lightgbm_v1`; ghi DECISIONS |
 | MLOPS-03 | Monitoring Prometheus + Grafana | Hoanglv253 + hiep-hiep186 | TODO | API xuất metrics Prometheus; dashboard Grafana p95 latency, throughput, tỷ lệ cảnh báo, CPU/RAM |
 | OPS-05 | systemd, Nginx reverse proxy, ufw, user service | Hoanglv253 | TODO | Stack tự chạy khi boot; Nginx trước web/API; ufw chỉ mở cổng cần; user/group riêng, quyền file đúng |
 | DOC-02 | Slide và kịch bản thuyết trình tiếng Anh | Hảo + cả nhóm | TODO | Slide + script tiếng Anh theo kiến trúc MLOps cuối; demo chạy được |
