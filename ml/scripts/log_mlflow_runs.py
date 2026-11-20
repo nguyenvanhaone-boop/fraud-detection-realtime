@@ -54,7 +54,7 @@ def main(argv=None) -> int:
                 raise ValueError("unsupported Logistic Regression artifact")
             run = tracking.log_logistic_baseline(
                 baseline, files=[args.baseline, args.baseline_report],
-                project_root=ROOT, source="log_mlflow_runs.py",
+                project_root=ROOT, source=tracking.IMPORT_SOURCE,
             )
             print(f"logistic_baseline_v1 -> {tracking.describe(run)}")
         if not args.skip_lightgbm:
@@ -64,7 +64,7 @@ def main(argv=None) -> int:
             run = tracking.log_lightgbm(
                 artifact, model_path=args.lightgbm_model,
                 files=[args.lightgbm_artifact, args.lightgbm_report],
-                project_root=ROOT, source="log_mlflow_runs.py",
+                project_root=ROOT, source=tracking.IMPORT_SOURCE,
                 registered_model_name=args.register_name or None,
             )
             print(f"lightgbm_v1 -> {tracking.describe(run)}")

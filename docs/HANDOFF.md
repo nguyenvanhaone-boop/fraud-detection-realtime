@@ -17,6 +17,9 @@
   khóa mà không train lại, kiểm SHA-256 file model trước khi đăng ký. Client:
   `ml/requirements-mlflow.txt` (`mlflow-skinny==3.15.2`), không thêm vào
   `ml/requirements.txt`. API, contract, threshold, feature không đổi.
+- Tên run có hậu tố `-trained`/`-imported` theo tag `fraudshield.source` (các run
+  cũ trên server Mac trước thay đổi này vẫn mang tên không hậu tố). MLflow không
+  có xác thực: chỉ bind 127.0.0.1, xem qua SSH tunnel, không mở qua Nginx/ufw.
 - Xác minh trên Mac (Docker 29.8.0): stack healthy, bảng MLflow nằm trong
   PostgreSQL; backfill tạo run LR + LightGBM và `lightgbm_v1` v1; train thật
   trên PaySim (output ra thư mục tạm, không ghi đè `ml/config`) tạo run LR

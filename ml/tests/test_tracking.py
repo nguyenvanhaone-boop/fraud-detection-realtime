@@ -101,8 +101,10 @@ def test_lightgbm_training_logs_run_and_registers_model(experiment, monkeypatch,
 
     assert ("uri", "http://mlflow.test:5000") in calls
     assert ("experiment", tracking.DEFAULT_EXPERIMENT) in calls
+    assert by_kind(calls, "run") == [("run", "lightgbm_v1-trained")]
     tags = by_kind(calls, "tags")[0][1]
     assert tags["fraudshield.model_sha256"] == artifact["model_sha256"]
+    assert tags["fraudshield.source"] == "train_lightgbm.py"
     assert tags["fraudshield.dataset_sha256"] == artifact["dataset"]["sha256"]
     metrics = by_kind(calls, "metrics")[0][1]
     assert metrics["test_average_precision_pr_auc"] == artifact["metrics"]["test"]["average_precision_pr_auc"]
@@ -155,6 +157,36 @@ def test_backfill_rejects_model_that_differs_from_artifact(experiment, monkeypat
     assert code == 1
     assert "SHA-256" in capsys.readouterr().err
     assert by_kind(calls, "run") == []
+
+
+def test_run_name_suffix_follows_source():
+    assert tracking.run_name_for("lightgbm_v1", tracking.IMPORT_SOURCE) == "lightgbm_v1-imported"
+    assert tracking.run_name_for("lightgbm_v1", "train_lightgbm.py") == "lightgbm_v1-trained"
+    assert tracking.run_name_for("logistic_baseline_v1", "train_logistic_baseline.py") == (
+        "logistic_baseline_v1-trained")
+
+
+def test_backfill_logs_imported_runs(experiment, monkeypatch, tmp_path):  # noqa: F811
+    argv, _ = experiment
+    monkeypatch.delenv(tracking.TRACKING_URI_ENV, raising=False)
+    assert trainer.main(argv) == 0
+    args = trainer.parse_args(argv)
+    baseline = tmp_path / "baseline.json"
+    baseline.write_text(json.dumps({"version": "paysim-logistic-baseline-v1",
+                                    "metrics": {"test": {"f1": .1}}}))
+    calls = []
+    monkeypatch.setenv(tracking.TRACKING_URI_ENV, "http://mlflow.test:5000")
+    monkeypatch.setitem(sys.modules, "mlflow", fake_mlflow(calls))
+    code = log_mlflow_runs.main(["--baseline", str(baseline),
+                                 "--baseline-report", str(tmp_path / "missing.md"),
+                                 "--lightgbm-artifact", str(args.artifact),
+                                 "--lightgbm-model", str(args.model),
+                                 "--lightgbm-report", str(args.report)])
+    assert code == 0
+    assert by_kind(calls, "run") == [("run", "logistic_baseline_v1-imported"),
+                                     ("run", "lightgbm_v1-imported")]
+    assert {tags["fraudshield.source"] for _, tags in by_kind(calls, "tags")} == {
+        tracking.IMPORT_SOURCE}
 
 
 def test_backfill_requires_tracking_uri(monkeypatch):

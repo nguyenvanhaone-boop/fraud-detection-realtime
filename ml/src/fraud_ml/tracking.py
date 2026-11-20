@@ -25,6 +25,7 @@ EXPERIMENT_ENV = "MLFLOW_EXPERIMENT_NAME"
 DEFAULT_EXPERIMENT = "fraudshield-paysim"
 LIGHTGBM_REGISTERED_MODEL = "lightgbm_v1"
 INSTALL_HINT = "pip install -r ml/requirements-mlflow.txt"
+IMPORT_SOURCE = "log_mlflow_runs.py"
 
 _CONFUSION_SHORT = {
     "true_negative": "tn",
@@ -60,6 +61,12 @@ def tracking_enabled(environ: Mapping[str, str] | None = None) -> bool:
 def experiment_name(environ: Mapping[str, str] | None = None) -> str:
     value = (environ if environ is not None else os.environ).get(EXPERIMENT_ENV, "")
     return value.strip() or DEFAULT_EXPERIMENT
+
+
+def run_name_for(base: str, source: str) -> str:
+    """``<base>-imported`` for locked-artifact imports, ``<base>-trained`` otherwise."""
+
+    return f"{base}-{'imported' if source == IMPORT_SOURCE else 'trained'}"
 
 
 def _is_number(value: object) -> bool:
@@ -197,7 +204,7 @@ def log_logistic_baseline(
     files: Sequence[Path],
     project_root: Path,
     source: str,
-    run_name: str = "logistic_baseline_v1",
+    run_name: str | None = None,
     environ: Mapping[str, str] | None = None,
 ) -> TrackedRun | None:
     """Log one Logistic Regression run; returns ``None`` when tracking is off."""
@@ -205,8 +212,9 @@ def log_logistic_baseline(
     if not tracking_enabled(environ):
         return None
     mlflow = _import_mlflow()
+    name = run_name or run_name_for("logistic_baseline_v1", source)
     try:
-        with _start_run(mlflow, run_name, environ) as run:
+        with _start_run(mlflow, name, environ) as run:
             mlflow.set_tags(
                 {
                     **_common_tags(artifact, source=source, project_root=project_root),
@@ -231,7 +239,7 @@ def log_lightgbm(
     project_root: Path,
     source: str,
     registered_model_name: str | None = LIGHTGBM_REGISTERED_MODEL,
-    run_name: str = "lightgbm_v1",
+    run_name: str | None = None,
     environ: Mapping[str, str] | None = None,
 ) -> TrackedRun | None:
     """Log one LightGBM run and optionally register the booster.
@@ -250,7 +258,8 @@ def log_lightgbm(
     try:
         import lightgbm as lgb  # noqa: PLC0415
 
-        with _start_run(mlflow, run_name, environ) as run:
+        name = run_name or run_name_for("lightgbm_v1", source)
+        with _start_run(mlflow, name, environ) as run:
             mlflow.set_tags(
                 {
                     **_common_tags(artifact, source=source, project_root=project_root),

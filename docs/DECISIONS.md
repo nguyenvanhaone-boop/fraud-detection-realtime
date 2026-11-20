@@ -13,7 +13,13 @@
   `MLFLOW_TRACKING_URI`; experiment mặc định `fraudshield-paysim`
   (`MLFLOW_EXPERIMENT_NAME`). Run LightGBM đăng ký model `lightgbm_v1`; mỗi version
   có tag `model_sha256` của file `.txt` API tải. `log_mlflow_runs.py` ghi artifact
-  đã khóa mà không train lại.
+  đã khóa mà không train lại. Tên run có hậu tố theo tag `fraudshield.source`:
+  `-trained` (script training) hoặc `-imported` (`log_mlflow_runs.py`).
+- Bảo mật: MLflow server không có xác thực (ai gọi được cổng là đọc/ghi được run
+  và registry). Chỉ bảo vệ bằng bind `127.0.0.1` và truy cập từ máy khác qua SSH
+  tunnel (`ssh -L 5050:127.0.0.1:5050 ...`). Không được mở MLflow ra ngoài qua
+  Nginx, ufw hay bind `0.0.0.0`; cấu hình reverse proxy/firewall của OPS-05
+  (DEC-025) không được thêm route hoặc cổng cho MLflow.
 - Metric ghi: PR-AUC, precision, recall, F1, alert rate, ROC-AUC phụ,
   amount-weighted recall và confusion matrix theo split temporal; không ghi Accuracy.
 - Lý do: không dùng chung database ứng dụng để migration MLflow không lẫn với
