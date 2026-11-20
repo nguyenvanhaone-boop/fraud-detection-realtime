@@ -1,5 +1,40 @@
 # Team Handoff
 
+## Bàn giao 2026-11-20 - Monitoring Prometheus + Grafana (MLOPS-03)
+
+- Branch `feat/mlops-03-monitoring`, DEC-024 Proposed (chờ Hoanglv253 +
+  hiep-hiep186 review). MLOPS-03 để DOING.
+- API thêm `GET /metrics` (Prometheus text, không cần đăng nhập, chỉ counter tổng
+  hợp, label là route template). `/api/metrics` JSON giữ nguyên. Dependency mới
+  `prometheus-client==0.25.0`. Middleware tách `access_guard` để request bị từ chối
+  (401/403) cũng được đếm và ghi log; logic auth/CSRF không đổi.
+- Metrics: `fraud_api_ingest_duration_seconds` (histogram, cùng phạm vi đo với p95
+  `/api/metrics`), `fraud_api_transactions_scored_total{decision,scoring_mode}`,
+  `fraud_api_transactions_replayed_total`, `fraud_api_http_requests_total`,
+  `fraud_api_http_request_duration_seconds`, `fraud_api_model_info`,
+  `fraud_api_ingest_window_p95_milliseconds`, process CPU/RSS. Counter tính theo
+  process, reset khi restart API.
+- Hạ tầng: `infra/compose.monitoring.yaml` (override cùng project fraud-api:
+  Prometheus v3.5.0, Grafana 12.1.0, node-exporter v1.9.1; cổng 127.0.0.1:9090 và
+  127.0.0.1:3300), config trong `infra/monitoring/`, dashboard `FraudShield API -
+  Monitoring (demo)` provisioning bằng file (p95, throughput, tỷ lệ cảnh báo,
+  CPU/RAM API + host). Grafana mặc định `admin`/`fraudshield-demo` chỉ cho demo;
+  đặt `GRAFANA_ADMIN_PASSWORD` trước lần chạy đầu (mật khẩu lưu trong volume).
+- Chạy: sau `bash scripts/demo-service.sh up` (hoặc `api-service.sh up`), chạy
+  `bash scripts/monitoring-service.sh up`, rồi `bash scripts/monitoring-service.sh check`.
+  Truy cập qua SSH tunnel 9090/3300. Script dùng `--no-deps`, không recreate API.
+- Kiểm thử: `bash scripts/api-test.sh` 114 passed + 48 subtests (3 test mới trong
+  `backend/tests/test_monitoring.py`); promtool check config đạt; stack cô lập
+  (`COMPOSE_PROJECT_NAME=fraud-mlops03`, cổng 8180/9190/3390, baseline + demo policy
+  0.05/0.5) với ~3.400 giao dịch synthetic: targets fraud-api/node up,
+  `monitoring-service.sh check` PASS, cả 19 truy vấn panel có dữ liệu (p95 ingest
+  ~70 ms, ~19.6 tx/s, tỷ lệ cảnh báo ~39% do ngưỡng demo thấp), Grafana proxy datasource
+  và dashboard provisioning đạt. Chỉ kiểm tra trên Docker Desktop Mac.
+- Chưa làm: chạy trên Ubuntu VM; mode demo LightGBM của script (máy kiểm tra không
+  có `ml/artifacts`); thêm `/metrics` vào bảng endpoint `docs/ARCHITECTURE.md` (để
+  tránh xung đột song song); chưa thêm `compose.monitoring.yaml config` vào CI. Nếu
+  OPS-05 dựng Nginx, không proxy `/metrics` ra ngoài.
+
 ## Bàn giao 2026-11-17 - Script cấu hình service (MLOPS-01)
 
 - Review theo Topic 14 và đề môn: thêm nhóm task MLOPS-01..03, OPS-05, DOC-02,
