@@ -1,5 +1,28 @@
 # Decision Log
 
+## DEC-023 - MLflow tracking và model registry tùy chọn
+
+- Ngày: 2026-11-20
+- Trạng thái: Proposed (chờ leader + BauThai04/Hoanglv253 review)
+- Quyết định: MLflow 3.15.2 chạy bằng Compose project riêng
+  `infra/compose.mlflow.yaml` (`fraud-mlflow`), backend store là PostgreSQL 16
+  riêng (`mlflow-postgres`, volume `mlflow-db`), artifact ở volume
+  `mlflow-artifacts` do server phục vụ (`--serve-artifacts`), chỉ bind
+  `127.0.0.1:5050`. Mật khẩu sinh bởi `scripts/mlflow-service.sh init` vào
+  `infra/.env.mlflow` (Git ignore). Training ghi run khi và chỉ khi có
+  `MLFLOW_TRACKING_URI`; experiment mặc định `fraudshield-paysim`
+  (`MLFLOW_EXPERIMENT_NAME`). Run LightGBM đăng ký model `lightgbm_v1`; mỗi version
+  có tag `model_sha256` của file `.txt` API tải. `log_mlflow_runs.py` ghi artifact
+  đã khóa mà không train lại.
+- Metric ghi: PR-AUC, precision, recall, F1, alert rate, ROC-AUC phụ,
+  amount-weighted recall và confusion matrix theo split temporal; không ghi Accuracy.
+- Lý do: không dùng chung database ứng dụng để migration MLflow không lẫn với
+  `schema_migrations`; project riêng tránh sửa file compose đang dùng cho demo;
+  tag SHA giúp đối chiếu registry với model runtime khi rollback.
+- Ảnh hưởng: không đổi API contract, schema ứng dụng, feature hay threshold. API
+  vẫn đọc model từ `ml/artifacts` (DEC-020); dùng registry để triển khai là việc
+  sau. Lỗi MLflow không xóa artifact local nhưng script trả exit code 3.
+
 ## DEC-022 - Script đổi tham số cấu hình service
 
 - Ngày: 2026-11-17. Trạng thái: Proposed (leader triển khai; owner Linux/MLOps review).
@@ -259,29 +282,6 @@ Các quyết định đã chấp nhận không được thay đổi âm thầm. 
 - Lưu trữ: migration 002 thêm analyst_feedback/audit_logs; runner áp dụng mọi migration theo thứ tự và kiểm checksum. Khóa row giao dịch để serialize update đầu tiên/cạnh tranh; version cũ trả 409. Request UUID trùng cùng payload trả kết quả cũ, khác payload trả 409. Feedback và audit ghi cùng SQL transaction, audit lỗi thì rollback toàn bộ.
 - Giao diện: bản đang nhập không bị polling ghi đè; khi 409 giữ draft và yêu cầu tải bản mới chủ động. Lỗi mạng giữ request_id để thử lại an toàn. Audit polling 5 giây, hiển thị trước/sau và tên người thao tác.
 - Giới hạn: actor/assigned_to là tên tự khai, chưa có đăng nhập/phân quyền. Audit chỉ append qua API nhưng không chống sửa trực tiếp bởi tài khoản database. Không tự tạo cảnh báo/threshold; dữ liệu chỉ là demo.
-
-## DEC-023 - MLflow tracking và model registry tùy chọn
-
-- Ngày: 2026-11-20
-- Trạng thái: Proposed (chờ leader + BauThai04/Hoanglv253 review)
-- Quyết định: MLflow 3.15.2 chạy bằng Compose project riêng
-  `infra/compose.mlflow.yaml` (`fraud-mlflow`), backend store là PostgreSQL 16
-  riêng (`mlflow-postgres`, volume `mlflow-db`), artifact ở volume
-  `mlflow-artifacts` do server phục vụ (`--serve-artifacts`), chỉ bind
-  `127.0.0.1:5050`. Mật khẩu sinh bởi `scripts/mlflow-service.sh init` vào
-  `infra/.env.mlflow` (Git ignore). Training ghi run khi và chỉ khi có
-  `MLFLOW_TRACKING_URI`; experiment mặc định `fraudshield-paysim`
-  (`MLFLOW_EXPERIMENT_NAME`). Run LightGBM đăng ký model `lightgbm_v1`; mỗi version
-  có tag `model_sha256` của file `.txt` API tải. `log_mlflow_runs.py` ghi artifact
-  đã khóa mà không train lại.
-- Metric ghi: PR-AUC, precision, recall, F1, alert rate, ROC-AUC phụ,
-  amount-weighted recall và confusion matrix theo split temporal; không ghi Accuracy.
-- Lý do: không dùng chung database ứng dụng để migration MLflow không lẫn với
-  `schema_migrations`; project riêng tránh sửa file compose đang dùng cho demo;
-  tag SHA giúp đối chiếu registry với model runtime khi rollback.
-- Ảnh hưởng: không đổi API contract, schema ứng dụng, feature hay threshold. API
-  vẫn đọc model từ `ml/artifacts` (DEC-020); dùng registry để triển khai là việc
-  sau. Lỗi MLflow không xóa artifact local nhưng script trả exit code 3.
 
 ## Mẫu quyết định mới
 
