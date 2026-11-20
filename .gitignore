@@ -69,3 +69,7 @@ yarn-error.log*
 /BaoCaoThucTap_*.docx
 /BaoCaoThucTap_*.pdf
 /.dev-server.log
+
+# local configuration backups and change log written by scripts/fraudshield-config.sh
+/infra/config-backups/
+/infra/.config.lock/

@@ -1,5 +1,22 @@
 # Decision Log
 
+## DEC-022 - Script đổi tham số cấu hình service
+
+- Ngày: 2026-11-17. Trạng thái: Proposed (leader triển khai; owner Linux/MLOps review).
+- `scripts/fraudshield-config.sh` là cách vận hành chuẩn để đổi tham số runtime
+  trong `infra/.env.api` và `infra/.env.demo`: `show`, `get`, `set`, `validate`,
+  `history`, `rollback`. Chỉ cho phép danh sách khóa cố định: hai ngưỡng demo,
+  `API_PORT`, `WEB_PORT`, `WEB_BIND_ADDRESS`, `PUBLIC_API_URL`, `WEB_ORIGINS`.
+- Mỗi lần `set` kiểm tra kiểu/khoảng giá trị và ràng buộc chéo (block > review,
+  hai cổng khác nhau, cảnh báo origin/URL lệch), khóa bằng thư mục lock, backup
+  cả hai file vào `infra/config-backups/<id>/` (mode 700), ghi atomic mode 600 và
+  log `user`, giá trị cũ/mới vào `changes.log`. `--apply` chỉ recreate container
+  bị ảnh hưởng rồi kiểm tra health. `POSTGRES_PASSWORD` không bao giờ hiển thị
+  hay đổi vì phải khớp volume database.
+- Không đổi API contract, schema, mặc định Compose hay ngưỡng đã chốt trong
+  DEC-021. Đổi ngưỡng bằng script chỉ áp dụng cho cấu hình local bị Git ignore;
+  ngưỡng mặc định của repo vẫn chỉ đổi qua quyết định mới.
+
 ## Chốt review contract MVP 2026-11-04
 
 Leader Hảo (`nguyenvanhaone-boop`) chấp nhận DEC-011 đến DEC-021 dựa trên rà
