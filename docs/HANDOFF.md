@@ -18,10 +18,13 @@
   Prometheus v3.5.0, Grafana 12.1.0, node-exporter v1.9.1; cổng 127.0.0.1:9090 và
   127.0.0.1:3300), config trong `infra/monitoring/`, dashboard `FraudShield API -
   Monitoring (demo)` provisioning bằng file (p95, throughput, tỷ lệ cảnh báo,
-  CPU/RAM API + host). Grafana mặc định `admin`/`fraudshield-demo` chỉ cho demo;
-  đặt `GRAFANA_ADMIN_PASSWORD` trước lần chạy đầu (mật khẩu lưu trong volume).
+  CPU/RAM API + host). Không có mật khẩu Grafana mặc định:
+  `monitoring-service.sh init` sinh `infra/.env.monitoring` (mode 600, Git ignore)
+  với `GRAFANA_ADMIN_PASSWORD` ngẫu nhiên và cổng; Compose báo lỗi nếu thiếu.
+  Mật khẩu lưu trong volume Grafana từ lần chạy đầu. Prometheus tắt lifecycle API;
+  reload config bằng `monitoring-service.sh reload` (SIGHUP) hoặc restart service.
 - Chạy: sau `bash scripts/demo-service.sh up` (hoặc `api-service.sh up`), chạy
-  `bash scripts/monitoring-service.sh up`, rồi `bash scripts/monitoring-service.sh check`.
+  `bash scripts/monitoring-service.sh init`, `bash scripts/monitoring-service.sh up`, rồi `bash scripts/monitoring-service.sh check`.
   Truy cập qua SSH tunnel 9090/3300. Script dùng `--no-deps`, không recreate API.
 - Kiểm thử: `bash scripts/api-test.sh` 114 passed + 48 subtests (3 test mới trong
   `backend/tests/test_monitoring.py`); promtool check config đạt; stack cô lập

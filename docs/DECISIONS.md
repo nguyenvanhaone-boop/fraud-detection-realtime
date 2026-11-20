@@ -19,8 +19,15 @@
 - Hạ tầng: Prometheus, Grafana, node-exporter nằm trong override
   `infra/compose.monitoring.yaml` (không sửa Compose chính), config/dashboards trong
   `infra/monitoring/`, Grafana provisioning bằng file (datasource + dashboard
-  read-only). Mọi cổng bind 127.0.0.1. Mật khẩu Grafana lấy từ
-  `GRAFANA_ADMIN_PASSWORD`, mặc định `fraudshield-demo` chỉ cho demo.
+  read-only). Mọi cổng bind 127.0.0.1.
+- Bí mật: không có mật khẩu Grafana mặc định trong file commit. `scripts/monitoring-service.sh
+  init` tạo `infra/.env.monitoring` (umask 077, noclobber, Git ignore qua `.env*`) với
+  `GRAFANA_ADMIN_PASSWORD` từ `openssl rand -hex 24` và cổng; các lệnh khác truyền file
+  qua `--env-file`. Compose dùng `${GRAFANA_ADMIN_PASSWORD:?...}` nên thiếu file thì
+  dừng ngay. `check` đọc mật khẩu từ file và đưa cho curl qua stdin.
+- Prometheus không bật `--web.enable-lifecycle` (tránh endpoint reload/quit không xác
+  thực); reload config bằng SIGHUP (`monitoring-service.sh reload`) hoặc
+  `docker compose ... restart prometheus`.
 - Lý do: đáp ứng Topic 14 (monitoring) mà không đổi API cũ; `/metrics` ngoài
   `/api/` để không cần nới lỏng middleware xác thực.
 - Ảnh hưởng: thêm dependency `prometheus-client==0.25.0`. Reverse proxy công khai
