@@ -1,6 +1,6 @@
 # FraudShield — Expected Defense Questions (English)
 
-Status: DRAFT for DOC-02. Short answers for examiners' questions. Numbers come
+Status: DRAFT for DOC-02 (21 questions). Short answers for examiners' questions. Numbers come
 from the same sources as [SLIDES_EN.md](SLIDES_EN.md). Answers about MLflow,
 Prometheus/Grafana and systemd/Nginx/ufw must be updated after MLOPS-02,
 MLOPS-03 and OPS-05 are DONE. Suggested answerer in brackets.
@@ -104,13 +104,23 @@ SSH tunnel. Backup is `pg_dump -Fc` under `umask 077`; `demo-service.sh
 rollback` switches back to the baseline model without changing stored data. We
 rebooted the Ubuntu VM and all data fingerprints matched afterwards.
 
-**17. Where are MLflow and monitoring? (OPS)**
+**17. How do you change service parameters without editing files by hand? (OPS)**
+With `scripts/fraudshield-config.sh` (DEC-022). It only accepts a fixed list of
+keys (review/block thresholds, API/web ports, bind address, public API URL,
+allowed origins), validates each value and the combination (block > review,
+ports differ), and supports `--dry-run`. A real change takes a lock, backs up
+both env files, writes atomically with mode 600 and logs the user with old and
+new values; `--apply` recreates only the affected container and checks health;
+`rollback --apply` restores the last backup. It never shows or changes the
+database password. 29 automated tests pass, also in CI.
+
+**18. Where are MLflow and monitoring? (OPS)**
 In progress. Today, the model version is enforced by SHA-256 and the API fails
 closed if the artifact or metadata do not match; `/api/metrics` exposes offline
 model metrics and runtime p95. `[TBD: after MLOPS-02/03 — MLflow URL, run IDs,
 registered model version, Prometheus metrics and Grafana dashboard.]`
 
-**18. How is the server secured? (OPS)**
+**19. How is the server secured? (OPS)**
 Within demo scope: non-root containers, loopback-only ports, PostgreSQL on an
 internal network, random credentials in a mode-600 Git-ignored file, scrypt
 password hashes, HttpOnly SameSite=Strict cookies, login rate limits.
@@ -118,13 +128,13 @@ systemd, Nginx and ufw hardening are in progress. `[TBD: final ufw rules and
 Nginx/TLS setup from OPS-05.]` It is not bank-grade security, and we do not
 claim it is.
 
-**19. Can someone else reproduce your results? (HAO / AI)**
+**20. Can someone else reproduce your results? (HAO / AI)**
 Yes. BauThai04 ran the `v1.0.0` release package on a different machine
 (WSL2 Ubuntu 24.04): checksums matched and `release-check.sh` passed, with 4,793
 transactions in 120 seconds, 0 errors, p95 141 ms. Still open: a brand-new
 physical Ubuntu install (OPS-04).
 
-**20. Is this production-ready? (HAO)**
+**21. Is this production-ready? (HAO)**
 No. It is a course demo. Production would need calibration and a cost-based
 threshold, a fresh holdout evaluation, queue/worker scaling, long continuous
 soak tests, monitoring and alerting, and a real security review.

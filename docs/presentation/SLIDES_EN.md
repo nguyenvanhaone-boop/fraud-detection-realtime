@@ -6,8 +6,8 @@ MLOPS-02 (MLflow), MLOPS-03 (Prometheus/Grafana) and OPS-05
 DONE in `docs/TASKS.md` and must not be presented as deployed.
 
 Audience: course examiners and defense attendees (Topic 14 — Configure and
-Deploy MLOps Services in Linux). Target length: 15 slides, ~15 minutes
-including a ~4-minute live demo. Speaker notes: [SCRIPT_EN.md](SCRIPT_EN.md).
+Deploy MLOps Services in Linux). Target length: 16 slides, ~15 minutes
+including a ~4.5-minute live demo. Speaker notes: [SCRIPT_EN.md](SCRIPT_EN.md).
 Expected questions: [QA_EN.md](QA_EN.md).
 
 Number sources (do not edit numbers without updating the source):
@@ -17,7 +17,11 @@ Number sources (do not edit numbers without updating the source):
 - Demo thresholds: DEC-021, `docs/PROJECT_REPORT.md`.
 - Performance: `docs/reports/2026-10-09-release-check.md`, `2026-10-24-capacity.md`,
   `2026-11-04-release-check.md`, `2026-11-09-wsl-check.md`.
-- Test counts: `docs/HANDOFF.md` (2026-11-04 final test list).
+- Test counts: full suite re-run 2026-11-16 at commit `5e54fc7` (same counts as the
+  2026-11-04 list in `docs/HANDOFF.md`) `[TBD: add a HANDOFF/report entry for the
+  2026-11-16 re-run — reported by QA, not yet recorded in the repo]`; config-script
+  tests 29/29 from the MLOPS-01 entry (2026-11-17) in `docs/HANDOFF.md` on `main`.
+- Config script: `scripts/fraudshield-config.sh`, DEC-022, `docs/LINUX.md`.
 
 ---
 
@@ -122,7 +126,8 @@ Visual: screenshot of the investigation page (score meter + TreeSHAP bars + feed
 ## Slide 9 — Linux Operations: Compose, Scripts, Healthchecks, Backup/Rollback
 
 - Docker Compose stack: PostgreSQL 16 + FastAPI (LightGBM target) + Node web; loopback-only ports
-- Shell automation: `demo-service.sh {init|up|ps|logs|rollback}`, `api-service.sh`, `web-service.sh`
+- Shell automation: `demo-service.sh {init|up|ps|logs|rollback}`, `api-service.sh`, `web-service.sh`;
+  parameter changes go through `fraudshield-config.sh` (next slide)
 - Healthchecks: `/health/live`, `/health/ready` (reports model `paysim-lightgbm-v1`); `--wait` on start
 - Backup: `pg_dump -Fc` with `umask 077`; rollback rebuilds baseline model, stored data untouched
 - Credentials generated into `infra/.env.api` (mode 600, Git-ignored); containers run as non-root
@@ -131,7 +136,21 @@ Visual: terminal screenshot of `demo-service.sh ps` (all healthy) + `curl /healt
 
 ---
 
-## Slide 10 — Host Services: systemd, Nginx, ufw (in progress)
+## Slide 10 — Changing Service Parameters: `fraudshield-config.sh`
+
+- One script to change service configuration safely (MLOPS-01, DEC-022): `show`, `get`, `set`, `validate`, `history`, `rollback`
+- Fixed allow-list of keys: review/block thresholds, `API_PORT`, `WEB_PORT`, `WEB_BIND_ADDRESS`, `PUBLIC_API_URL`, `WEB_ORIGINS`
+- Every `set` validates type/range and cross-rules (block > review, ports differ), supports `--dry-run`
+- Lock → backup of both env files to `infra/config-backups/<id>/` (mode 700) → atomic write (mode 600) → change log with user, old and new value
+- `--apply` recreates only the affected container and checks health; `rollback --apply` restores the last backup; `POSTGRES_PASSWORD` is never shown or changed
+
+Visual: terminal capture of `show` → `set --dry-run` → `set --apply` (health OK) → `history` → `rollback --apply`.
+Footnote: tested by `scripts/test-fraudshield-config.sh`, 29/29 pass (also in CI).
+Note: changing the threshold this way only affects the local, Git-ignored config; repo defaults change only via a new decision (DEC-021/022).
+
+---
+
+## Slide 11 — Host Services: systemd, Nginx, ufw (in progress)
 
 - systemd unit to start the Compose stack on boot **(in progress)** — `[TBD: unit name and path from OPS-05]`
 - Nginx reverse proxy in front of web/API **(in progress)** — `[TBD: server block, TLS yes/no, WebSocket upgrade config]`
@@ -143,7 +162,7 @@ Visual: `[TBD: screenshot of systemctl status + ufw status verbose]`; until then
 
 ---
 
-## Slide 11 — MLOps: MLflow and Prometheus/Grafana (in progress)
+## Slide 12 — MLOps: MLflow and Prometheus/Grafana (in progress)
 
 - Today: model versioning by SHA-256-checked artifact (`E0B19BF1…AEEE9`), fail-closed load
 - MLflow tracking for baseline + LightGBM runs **(in progress)** — `[TBD: MLflow URL, run IDs, registered model name/version]`
@@ -155,9 +174,10 @@ Visual: `[TBD: MLflow run comparison screenshot]` and `[TBD: Grafana panel scree
 
 ---
 
-## Slide 12 — Testing and Performance Evidence
+## Slide 13 — Testing and Performance Evidence
 
-- Tests: API 111 + 48 subtests · ML 124 · simulator 24 · web lint/typecheck/build/render — all pass (2026-11-04)
+- Tests re-run 2026-11-16 (commit `5e54fc7`): API 111 + 48 subtests · ML 124 · simulator 24 · web lint/typecheck/build/render — all pass
+- Config script tests: 29/29 pass (2026-11-17, bash 3.2 and Ubuntu CI)
 - Ubuntu VM sustained load: 120 s, 8 clients → 4,744 created, 0 errors, 39.5 tx/s, p95 91.46 ms
 - Capacity step-load (Mac/Docker): best ~130 tx/s at 4 clients (p95 40 ms); 32 clients p95 346 ms, 0 errors
 - Independent run on WSL2 (BauThai04): release-check PASS; soak 4 × 1,000 tx, 0 errors, stable RAM
@@ -167,19 +187,20 @@ Visual: bar/line chart from `docs/reports/2026-10-24-capacity.md` (clients vs. t
 
 ---
 
-## Slide 13 — Live Demo Plan
+## Slide 14 — Live Demo Plan
 
 - Start: `demo-service.sh up` → `/health/ready` = ready, model `paysim-lightgbm-v1`
 - Send 3 demo transactions at step 350: PAYMENT 100 → `APPROVE`; TRANSFER 100 → `REVIEW`; CASH_OUT 10,000,000 → `BLOCK_SIMULATED`
 - Open the alert → TreeSHAP reasons → claim → resolve as FRAUD with a note
 - Show audit log entry, then the Model Evaluation page (test tab)
+- Config change live: `fraudshield-config.sh show` → `set --dry-run` → `set --apply` → `rollback --apply`
 - Fallback: stored run `acceptance-6b6d392f8453` if the live stack fails (said out loud)
 
 Visual: numbered checklist; the three example rows as a small table.
 
 ---
 
-## Slide 14 — Limitations and Future Work
+## Slide 15 — Limitations and Future Work
 
 - Score is uncalibrated; block cutoff 0.5 is illustrative, not a business policy
 - Precision at 80% recall is low (2.5% on test) → high review volume; needs cost-based threshold
@@ -191,7 +212,7 @@ Visual: two columns "Known limits" / "Next steps".
 
 ---
 
-## Slide 15 — Team Roles and Q&A
+## Slide 16 — Team Roles and Q&A
 
 - Nguyễn Văn Hảo (`nguyenvanhaone-boop`) — Leader: contract, simulator, integration, docs, release
 - `BauThai04` — AI/Data: EDA, split, models, metrics, explainability, WSL2 verification

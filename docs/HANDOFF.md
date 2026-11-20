@@ -972,3 +972,14 @@
   Chưa tập dượt demo theo kịch bản tiếng Anh trên stack thật.
 - Người tiếp theo nên làm: cả nhóm review; Hoanglv253 điền `[TBD]` slide 10/11
   sau OPS-05/MLOPS-02/03; leader chuyển các slide tiếng Anh sang `.pptx` nếu cần.
+- Bổ sung theo QA (cùng ngày): thêm slide 10 và đoạn demo 3:15–4:30 cho
+  `scripts/fraudshield-config.sh` (MLOPS-01, DEC-022): `show` → `set --dry-run`
+  → `set --apply` → `history` → `rollback --apply` → `get`; lệnh đọc từ
+  `origin/main` (branch này chưa có script, không merge). Slide kiểm thử dẫn lần
+  chạy lại 2026-11-16 tại `5e54fc7` (số liệu như 2026-11-04, do QA báo; chưa có
+  bản ghi trong repo nên để `[TBD]`) và test script cấu hình 29/29 (HANDOFF
+  MLOPS-01 2026-11-17 trên `main`). Thêm nhắc người trình bày dịch nhãn nút
+  tiếng Việt khi demo, nhãn đã đối chiếu với `app/`. Bảng thời gian mới 14:15
+  (16 slide), QA thêm câu 17 về script cấu hình (tổng 21).
+- Lưu ý merge: `main` đã có dòng DOC-02 (TODO) trong TASKS.md; khi merge cần
+  gộp với dòng DOING của branch này, không để hai dòng.
