@@ -14,7 +14,25 @@
   `/ws/events` (Upgrade) → API theo allowlist; `/metrics` (DEC-024, không xác
   thực) bị Nginx trả 404. `PUBLIC_API_URL=http://<server-name>` và origin
   đó thêm vào `WEB_ORIGINS` qua `fraudshield-config.sh`. Không đổi API contract,
-  schema, Compose hay ngưỡng.
+  schema hay ngưỡng.
+- IP client cho giới hạn đăng nhập. Rủi ro: API đếm 50 lần/15 phút theo
+  `request.client.host`; sau Nginx + docker-proxy mọi client có cùng IP gateway
+  Docker, nên một người có thể khoá đăng nhập của tất cả. Sửa hai lớp:
+  (1) Nginx `limit_req` 5r/m, burst 5, trả 429 trên `= /api/auth/login`, theo IP
+  thật; (2) Nginx ghi đè `X-Forwarded-For $remote_addr` (không nối header client)
+  và uvicorn chỉ tin header này từ `FORWARDED_ALLOW_IPS`. Compose chỉ thêm một
+  dòng truyền biến, mặc định `127.0.0.1` đúng bằng mặc định của uvicorn nên triển
+  khai cũ không Nginx giữ nguyên hành vi (không có peer nào ngoài container là
+  127.0.0.1); không bao giờ dùng `*`. Gateway khác nhau giữa Docker Desktop và
+  Linux nên không hardcode: `fraudshield-host.sh` lấy bằng `docker network inspect
+  fraud-api_default` rồi ghi vào `infra/.env.api` qua `fraudshield-config.sh`
+  (khoá mới `FORWARDED_ALLOW_IPS`, chặn `*`); `verify` kiểm tra lại khớp gateway.
+- Giới hạn còn lại: gateway cũng là nguồn của mọi kết nối thẳng tới
+  `127.0.0.1:8000` (curl trên host, SSH tunnel). Người có quyền local/tunnel có thể
+  đổi `X-Forwarded-For` để né bucket theo IP; bucket theo user (10/15 phút) vẫn áp
+  dụng. Chấp nhận cho demo; trên host đã cài, Nginx là lối vào duy nhất được
+  khuyến nghị. Nếu `docker compose down` tạo lại mạng với gateway khác, API quay
+  về hành vi cũ (bucket chung) đến khi chạy lại `install`.
 - User: system user `fraudshield` (nologin), sở hữu `infra/` và env file 600 trong
   `/opt/fraudshield`; code thuộc root, dịch vụ chỉ đọc. Unit chạy bằng user này với
   hardening systemd. Thuộc group `docker` là tương đương root; chấp nhận cho demo vì

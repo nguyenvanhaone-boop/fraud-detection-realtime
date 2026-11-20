@@ -6,7 +6,7 @@
   `install` (idempotent, `--dry-run`), `verify`, `rollback [ID]`, `uninstall`,
   `history`, `render DIR`. Mẫu cấu hình: `infra/systemd/fraudshield.service`,
   `infra/nginx/fraudshield.conf`. Runbook và lệnh nghiệm thu: `docs/HOST_SERVICE.md`.
-  Quyết định cổng/user: DEC-025. Không sửa file Compose.
+  Quyết định cổng/user: DEC-025. Compose chỉ thêm một dòng `FORWARDED_ALLOW_IPS`.
 - Cài vào `/opt/fraudshield`, user `fraudshield` (nologin, group docker); unit
   oneshot chạy `docker compose up --no-build --wait` API rồi web khi boot. Nginx
   :80 một origin cho web + API + WebSocket. ufw chỉ mở SSH (limit) và 80/tcp;
@@ -15,8 +15,9 @@
   `fraudshield-config.sh` (DEC-022). Mọi file hệ thống được backup vào
   `/var/backups/fraudshield/` trước khi ghi; `uninstall` trả về trạng thái trước cài.
 - Kiểm thử (macOS chỉ `bash -n`; còn lại trong container `ubuntu:24.04`):
-  `scripts/test-fraudshield-host.sh` 40/40 đạt root, 39/39 non-root (đã thêm vào CI job python),
-  shellcheck 0.9.0 không còn warning, `nginx -t` (nginx 1.24) và
+  `scripts/test-fraudshield-host.sh` 42/42 đạt root (bỏ qua `systemd-analyze` khi
+  không có docker) và 42/42 non-root (đã thêm vào CI job python), shellcheck 0.9.0
+  không có warning ở dòng mới, `nginx -t` (nginx 1.24) và
   `systemd-analyze verify` (systemd 255) đạt với stub `docker.service`; nginx chạy
   thật trả 404 cho `/metrics`, `/metrics/x`. Chạy thật
   install x2 → uninstall trong container với `docker`/`systemctl` giả: backup,
@@ -29,6 +30,19 @@
   Kiểm tra với file giả `infra/.env.test` và `.env.test`: build stage không có file
   `.env*` nào ngoài node_modules, image runtime (tìm bằng root) cũng không có; đã xoá
   file giả và image thử.
+- Đã sửa: khoá đăng nhập dùng chung sau Nginx (mọi client cùng IP gateway Docker).
+  Nginx `limit_req` 5r/m burst 5 → 429 trên `/api/auth/login`, ghi đè
+  `X-Forwarded-For $remote_addr`; API (uvicorn) chỉ tin header từ
+  `FORWARDED_ALLOW_IPS`, mặc định `127.0.0.1` như cũ, `install` đặt bằng gateway lấy
+  từ `docker network inspect` (khoá mới trong `fraudshield-config.sh`, chặn `*`).
+  Kiểm tra trong container (Nginx thật + API + PostgreSQL): hai client 172.30.0.11/.12
+  có bucket riêng (3 và 2 lần); header giả `X-Forwarded-For: 1.2.3.4` vẫn tính theo
+  IP thật; gọi thẳng API với XFF giả không được tin; 10 lần liên tiếp → 6 lần 401
+  rồi 4 lần 429, API chỉ nhận 6. `scripts/api-test.sh` 111 + 48 subtests đạt,
+  `test-fraudshield-config.sh` 34/34. Còn lại: ai có quyền local/tunnel tới
+  `127.0.0.1:8000` vẫn giả được XFF (bucket user 10/15 phút vẫn áp dụng).
+- SSH trên Ubuntu 24.04 có thể dùng socket activation: kiểm tra
+  `systemctl status ssh.socket`, cổng khác 22 thì truyền `--ssh-port`.
 
 ## Bàn giao 2026-11-17 - Script cấu hình service (MLOPS-01)
 

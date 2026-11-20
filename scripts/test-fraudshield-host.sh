@@ -33,8 +33,11 @@ has "$site" 'proxy_set_header Upgrade \$http_upgrade;' "nginx forwards WebSocket
 has "$site" 'location = /ws/events' "nginx routes /ws/events"
 has "$site" 'location = /api/config' "nginx keeps /api/config on the web"
 has "$site" 'location \^~ /metrics' "nginx blocks API /metrics"
+has "$site" 'proxy_set_header X-Forwarded-For \$remote_addr;' "nginx overwrites X-Forwarded-For"
+grep -q 'proxy_add_x_forwarded_for' "$site" && bad "client X-Forwarded-For never appended" || ok "client X-Forwarded-For never appended"
+has "$site" 'limit_req zone=fraudshield_login burst=5 nodelay;' "nginx rate-limits login"
 api_locs=$(awk '/^ *location/ { loc = $0 } /proxy_pass http:\/\/fraudshield_api;/ { print loc }' "$site")
-if [[ -n "$api_locs" ]] && ! grep -Ev 'location (/api/|/health/|= /ws/events) \{' <<<"$api_locs" | grep -q .; then
+if [[ -n "$api_locs" ]] && ! grep -Ev 'location (/api/|/health/|= /ws/events|= /api/auth/login) \{' <<<"$api_locs" | grep -q .; then
   ok "API upstream only behind allowlisted paths"
 else bad "API upstream only behind allowlisted paths"; echo "$api_locs"; fi
 
@@ -81,7 +84,9 @@ if [[ "$(id -u)" -eq 0 ]] && command -v nginx >/dev/null; then
   expect_ok "nginx -t on rendered site" nginx -t -c "$tmp/nginx.conf"
 fi
 if [[ "$(id -u)" -eq 0 ]] && command -v systemd-analyze >/dev/null; then
-  if systemd-analyze verify "$unit" >"$tmp/out" 2>&1 && ! grep -qi 'fraudshield.service:' "$tmp/out"; then
+  if [[ ! -x /usr/bin/docker ]]; then
+    echo "skip: docker not installed (systemd-analyze verify needs /usr/bin/docker)"
+  elif systemd-analyze verify "$unit" >"$tmp/out" 2>&1 && ! grep -qi 'fraudshield.service:' "$tmp/out"; then
     ok "systemd-analyze verify on rendered unit"
   else bad "systemd-analyze verify on rendered unit"; cat "$tmp/out"; fi
 fi

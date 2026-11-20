@@ -291,12 +291,31 @@ setup_nginx() {
   systemctl reload-or-restart nginx
 }
 
+api_network=fraud-api_default
+# Nginx reaches the API through docker-proxy, so the API sees the network gateway as
+# the peer. Trust X-Forwarded-For from that address only (never '*'); the reload/start
+# below recreates the API with it. Derived at install time: it differs per host.
+docker_gateway() {
+  docker network inspect "$api_network" --format '{{range .IPAM.Config}}{{.Gateway}} {{end}}' 2>/dev/null \
+    | tr ' ' '\n' | grep -E '^[0-9]+(\.[0-9]+){3}$' | head -1
+}
+configure_proxy_trust() {
+  local gw; gw=$(docker_gateway || true)
+  if [[ -z "$gw" ]]; then
+    echo "warning: no IPv4 gateway for $api_network; API keeps trusting 127.0.0.1 only (login buckets shared)" >&2
+    return 0
+  fi
+  if [[ "$(cfg_get FORWARDED_ALLOW_IPS)" == "$gw" ]]; then echo "FORWARDED_ALLOW_IPS already $gw"; return 0; fi
+  (cd "$app_dir" && as_service bash scripts/fraudshield-config.sh set "FORWARDED_ALLOW_IPS=$gw")
+}
+
 setup_systemd() {
   local tmp; tmp=$(mktemp); render_unit > "$tmp"
   install_file "$tmp" "$unit_path"; rm -f "$tmp"
   if (( dry )); then
     echo "[dry-run] systemd-analyze verify $unit_path; systemctl daemon-reload"
     echo "[dry-run] runuser -u $service_user -- bash scripts/demo-service.sh up   # build images, first start"
+    echo "[dry-run] fraudshield-config.sh set FORWARDED_ALLOW_IPS=<gateway of Docker network $api_network>"
     echo "[dry-run] systemctl enable $unit_name; systemctl start (or reload if active)"
     return 0
   fi
@@ -304,6 +323,7 @@ setup_systemd() {
   systemctl daemon-reload
   note "build images and start the stack as $service_user (may take several minutes)"
   (cd "$app_dir" && as_service bash scripts/demo-service.sh up)
+  configure_proxy_trust
   systemctl enable "$unit_name"
   if systemctl is-active --quiet "$unit_name"; then systemctl reload "$unit_name"; else systemctl start "$unit_name"; fi
 }
@@ -397,6 +417,8 @@ cmd_verify() {
   check "WebSocket upgrade via nginx (101 on /ws/events)" ws_upgrade
   check "web :$web, API :$api, MLflow 5050, Prometheus 9090, Grafana 3300 not public" loopback_only
   check "GET /metrics via nginx is 403/404" metrics_hidden
+  proxy_trust() { local gw; gw=$(docker_gateway) && [[ -n "$gw" && "$(cfg_get FORWARDED_ALLOW_IPS)" == "$gw" ]]; }
+  check "API trusts X-Forwarded-For only from the Docker gateway" proxy_trust
   check "ufw active, only SSH $ssh and HTTP 80 allowed" ufw_only_needed
   check "service user $service_user has no login shell" nologin
   check "infra/.env.api is $service_user 600" owner_mode "$app_dir/infra/.env.api" "$service_user 600"

@@ -39,7 +39,12 @@ sudo bash /opt/fraudshield/scripts/fraudshield-host.sh verify
 `hostname -I`). Script đặt `PUBLIC_API_URL=http://<server-name>` và thêm origin đó
 vào `WEB_ORIGINS` qua `fraudshield-config.sh` (có backup/change log, DEC-022).
 Tùy chọn: `--allow-from 192.168.64.0/24` (chỉ mạng này được SSH/HTTP),
-`--ssh-port N`, `--no-ufw`, `--app-dir DIR`. Chạy lại `install` là an toàn:
+`--ssh-port N`, `--no-ufw`, `--app-dir DIR`.
+
+SSH: Ubuntu 24.04 có thể chạy sshd bằng socket activation; khi đó `ListenStream`
+của `ssh.socket` quyết định cổng, không phải `Port` trong `sshd_config`. Kiểm tra
+bằng `systemctl status ssh.socket` (và `sudo ss -lntp | grep sshd`). Nếu SSH không ở
+cổng 22, luôn truyền `--ssh-port N` để ufw không chặn phiên SSH. Chạy lại `install` là an toàn:
 file giống nhau thì không ghi, rule ufw có rồi thì bỏ qua.
 
 Mở `http://<server-name>/` từ Mac (UTM Shared Network). Sau khi cài, luồng SSH
@@ -68,6 +73,11 @@ sudo ls -l /opt/fraudshield/infra/.env.api /opt/fraudshield/infra/.env.demo
 id fraudshield; getent passwd fraudshield
 curl -fsS http://127.0.0.1/health/ready; curl -fsS http://127.0.0.1/api/config
 curl -i http://<server-name>/metrics        # phải là 404, không phải text Prometheus
+systemctl status ssh.socket --no-pager       # cổng SSH thật nếu dùng socket activation
+sudo -u fraudshield bash /opt/fraudshield/scripts/fraudshield-config.sh get FORWARDED_ALLOW_IPS
+sudo docker network inspect fraud-api_default --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}'   # phải khớp dòng trên
+for i in $(seq 12); do curl -s -o /dev/null -w '%{http_code} ' -H 'Content-Type: application/json' \
+  -d '{"username":"nobody","password":"x"}' http://127.0.0.1/api/auth/login; done; echo   # sau ~6 lần: 429
 sudo bash /opt/fraudshield/scripts/fraudshield-host.sh verify
 ```
 
@@ -103,8 +113,11 @@ riêng bằng `fraudshield-config.sh rollback`.
 - Group `docker` tương đương quyền root; chấp nhận cho demo (DEC-025). Rootless
   Docker nằm ngoài phạm vi.
 - Chỉ HTTP; không có domain/chứng chỉ nên giữ `COOKIE_SECURE=false`.
-- Sau Nginx, API thấy IP nguồn là gateway Docker, nên giới hạn đăng nhập theo IP
-  dùng chung cho mọi client (giống khi dùng SSH tunnel).
+- Đăng nhập: Nginx giới hạn `/api/auth/login` 5 lần/phút, burst 5 theo IP thật (vượt
+  thì 429) và ghi đè `X-Forwarded-For`; API tin header này chỉ từ gateway Docker
+  (`FORWARDED_ALLOW_IPS`, `install` tự lấy). Ai có quyền local hoặc SSH tunnel tới
+  `127.0.0.1:8000` vẫn giả được header (bucket theo user 10/15 phút vẫn còn), nên
+  trên host đã cài hãy chỉ dùng Nginx làm lối vào, không mở tunnel tới 8000.
 - Đồng bộ code vào `/opt` chỉ ghi đè/thêm file, không xoá file đã bị xoá khỏi repo.
 - Kiểm tra trong container: `bash scripts/test-fraudshield-host.sh` (dry-run, render,
   `nginx -t`, `systemd-analyze verify` khi chạy root). Chưa nghiệm thu trên VM thật.
