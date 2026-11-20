@@ -944,3 +944,31 @@
 - Blocker:
 - Người tiếp theo nên làm:
 ```
+
+### 2026-11-20 — Hảo (agent) — `docs/doc-02-english-presentation`
+
+- Đã làm: DOC-02 bản nháp tiếng Anh cho buổi bảo vệ trong `docs/presentation/`:
+  `SLIDES_EN.md` (15 slide, mỗi slide có bullet và gợi ý hình),
+  `SCRIPT_EN.md` (lời nói theo slide, chia người nói theo AGENTS.md, tổng
+  ~14:50, demo trực tiếp từng bước và phương án dự phòng), `QA_EN.md` (20 câu
+  hỏi phản biện kèm trả lời ngắn).
+- Nguồn số liệu: `ml/reports/ml04_lightgbm.md` (PR-AUC 0.340137/0.238533;
+  test Precision 2.5002%, Recall 83.9526%, F1 0.048557, CM 830140/121594/596/3118
+  tại ngưỡng 0.0011758743), `ml03_logistic_baseline.md`, `eda_summary.md`,
+  DEC-006/017/021, `docs/reports/2026-10-09-release-check.md`,
+  `2026-10-24-capacity.md`, `2026-11-04-release-check.md`, `2026-11-09-wsl-check.md`.
+  Không dùng Accuracy làm metric; ghi rõ không dùng IP/thiết bị/vị trí, nếu thêm
+  phải là dữ liệu mô phỏng.
+- MLflow, Prometheus/Grafana, systemd/Nginx/ufw đánh dấu "(in progress)" vì
+  MLOPS-02/03 và OPS-05 đang làm song song ở worktree khác (chưa có dòng trong
+  TASKS.md lúc viết). Các chỗ còn `[TBD: ...]`: tên unit systemd, cấu hình Nginx,
+  luật ufw, URL/run ID/model version MLflow, metric Prometheus, ảnh Grafana,
+  metric tại block threshold 0.5, họ tên đầy đủ ba thành viên, quyết định thêm
+  đoạn demo MLflow/Grafana.
+- File/contract đã thay đổi: chỉ tài liệu; không đổi code, contract, schema
+  hay threshold.
+- Kiểm thử đã chạy: không chạy test vì chỉ thêm tài liệu; đã đối chiếu số liệu
+  với báo cáo nguồn và logic reconnect trong `app/components/hooks/useRealtimeData.ts`.
+  Chưa tập dượt demo theo kịch bản tiếng Anh trên stack thật.
+- Người tiếp theo nên làm: cả nhóm review; Hoanglv253 điền `[TBD]` slide 10/11
+  sau OPS-05/MLOPS-02/03; leader chuyển các slide tiếng Anh sang `.pptx` nếu cần.
