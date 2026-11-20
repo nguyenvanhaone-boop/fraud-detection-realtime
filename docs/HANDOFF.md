@@ -1,5 +1,42 @@
 # Team Handoff
 
+## Bàn giao 2026-11-20 - Slide và kịch bản thuyết trình tiếng Anh (DOC-02)
+
+- Branch `docs/doc-02-english-presentation`. Bản nháp tiếng Anh cho buổi bảo vệ
+  trong `docs/presentation/`: `SLIDES_EN.md` (16 slide, bullet + gợi ý hình),
+  `SCRIPT_EN.md` (lời nói theo slide, chia người nói theo AGENTS.md, tổng 14:15,
+  demo trực tiếp 4:30 từng bước, dự phòng, nhắc dịch nhãn nút tiếng Việt khi
+  demo), `QA_EN.md` (21 câu hỏi phản biện).
+- Slide 10 + đoạn demo 3:15–4:30 cho `scripts/fraudshield-config.sh` (MLOPS-01,
+  DEC-022): `show` → `set --dry-run` → `set --apply` → `history` →
+  `rollback --apply` → `get`.
+- Nguồn số liệu: `ml/reports/ml04_lightgbm.md` (PR-AUC 0.340137/0.238533;
+  test Precision 2.5002%, Recall 83.9526%, F1 0.048557, CM 830140/121594/596/3118
+  tại ngưỡng 0.0011758743), `ml03_logistic_baseline.md`, `eda_summary.md`,
+  DEC-006/017/021/022, `docs/reports/2026-10-09-release-check.md`,
+  `2026-10-24-capacity.md`, `2026-11-04-release-check.md`, `2026-11-09-wsl-check.md`.
+  Không dùng Accuracy làm metric; ghi rõ không dùng IP/thiết bị/vị trí, nếu thêm
+  phải là dữ liệu mô phỏng.
+- Kiểm thử QA chạy lại (phiên fraud-detection-realtime-51, MacBook arm64,
+  Docker 29.8.0, commit `5e54fc7`, 2026-11-16), slide 13 dẫn mục này:
+  - `bash scripts/api-test.sh`: 111 passed, 1 warning, 48 subtests passed in 28.16s.
+  - `.venv/bin/python -m pytest ml/tests -q`: 124 passed in 18.97s.
+  - `.venv/bin/python -m unittest discover -s simulator/tests -q`: Ran 24 tests, OK.
+  - `npm run lint`, `npm run typecheck`: exit 0.
+  - `npm test` (build + render): tests 1, pass 1, fail 0.
+  - Riêng script cấu hình: `scripts/test-fraudshield-config.sh` 29/29 ngày
+    2026-11-17 trên macOS bash 3.2, và đạt CI (Ubuntu) ở PR #12.
+- MLflow, Prometheus/Grafana, systemd/Nginx/ufw đánh dấu "(in progress)" vì
+  MLOPS-02/03 và OPS-05 còn TODO. `[TBD: ...]` còn lại: tên unit systemd, cấu
+  hình Nginx, luật ufw, URL/run ID/model version MLflow, metric Prometheus, ảnh
+  Grafana, metric tại block threshold 0.5, họ tên đầy đủ ba thành viên, quyết
+  định thêm đoạn demo MLflow/Grafana, quyết định TRANSFER 100 ở review 0.05 (đo
+  khi tập dượt).
+- Chỉ thay đổi tài liệu; không đổi code, contract, schema hay threshold. Lượt
+  này không chạy test (chỉ tài liệu); chưa tập dượt demo tiếng Anh trên stack thật.
+- Người tiếp theo nên làm: cả nhóm review; Hoanglv253 điền `[TBD]` slide 11/12
+  sau OPS-05/MLOPS-02/03; leader chuyển sang `.pptx` nếu cần.
+
 ## Bàn giao 2026-11-17 - Script cấu hình service (MLOPS-01)
 
 - Review theo Topic 14 và đề môn: thêm nhóm task MLOPS-01..03, OPS-05, DOC-02,
@@ -944,42 +981,3 @@
 - Blocker:
 - Người tiếp theo nên làm:
 ```
-
-### 2026-11-20 — Hảo (agent) — `docs/doc-02-english-presentation`
-
-- Đã làm: DOC-02 bản nháp tiếng Anh cho buổi bảo vệ trong `docs/presentation/`:
-  `SLIDES_EN.md` (15 slide, mỗi slide có bullet và gợi ý hình),
-  `SCRIPT_EN.md` (lời nói theo slide, chia người nói theo AGENTS.md, tổng
-  ~14:50, demo trực tiếp từng bước và phương án dự phòng), `QA_EN.md` (20 câu
-  hỏi phản biện kèm trả lời ngắn).
-- Nguồn số liệu: `ml/reports/ml04_lightgbm.md` (PR-AUC 0.340137/0.238533;
-  test Precision 2.5002%, Recall 83.9526%, F1 0.048557, CM 830140/121594/596/3118
-  tại ngưỡng 0.0011758743), `ml03_logistic_baseline.md`, `eda_summary.md`,
-  DEC-006/017/021, `docs/reports/2026-10-09-release-check.md`,
-  `2026-10-24-capacity.md`, `2026-11-04-release-check.md`, `2026-11-09-wsl-check.md`.
-  Không dùng Accuracy làm metric; ghi rõ không dùng IP/thiết bị/vị trí, nếu thêm
-  phải là dữ liệu mô phỏng.
-- MLflow, Prometheus/Grafana, systemd/Nginx/ufw đánh dấu "(in progress)" vì
-  MLOPS-02/03 và OPS-05 đang làm song song ở worktree khác (chưa có dòng trong
-  TASKS.md lúc viết). Các chỗ còn `[TBD: ...]`: tên unit systemd, cấu hình Nginx,
-  luật ufw, URL/run ID/model version MLflow, metric Prometheus, ảnh Grafana,
-  metric tại block threshold 0.5, họ tên đầy đủ ba thành viên, quyết định thêm
-  đoạn demo MLflow/Grafana.
-- File/contract đã thay đổi: chỉ tài liệu; không đổi code, contract, schema
-  hay threshold.
-- Kiểm thử đã chạy: không chạy test vì chỉ thêm tài liệu; đã đối chiếu số liệu
-  với báo cáo nguồn và logic reconnect trong `app/components/hooks/useRealtimeData.ts`.
-  Chưa tập dượt demo theo kịch bản tiếng Anh trên stack thật.
-- Người tiếp theo nên làm: cả nhóm review; Hoanglv253 điền `[TBD]` slide 10/11
-  sau OPS-05/MLOPS-02/03; leader chuyển các slide tiếng Anh sang `.pptx` nếu cần.
-- Bổ sung theo QA (cùng ngày): thêm slide 10 và đoạn demo 3:15–4:30 cho
-  `scripts/fraudshield-config.sh` (MLOPS-01, DEC-022): `show` → `set --dry-run`
-  → `set --apply` → `history` → `rollback --apply` → `get`; lệnh đọc từ
-  `origin/main` (branch này chưa có script, không merge). Slide kiểm thử dẫn lần
-  chạy lại 2026-11-16 tại `5e54fc7` (số liệu như 2026-11-04, do QA báo; chưa có
-  bản ghi trong repo nên để `[TBD]`) và test script cấu hình 29/29 (HANDOFF
-  MLOPS-01 2026-11-17 trên `main`). Thêm nhắc người trình bày dịch nhãn nút
-  tiếng Việt khi demo, nhãn đã đối chiếu với `app/`. Bảng thời gian mới 14:15
-  (16 slide), QA thêm câu 17 về script cấu hình (tổng 21).
-- Lưu ý merge: `main` đã có dòng DOC-02 (TODO) trong TASKS.md; khi merge cần
-  gộp với dòng DOING của branch này, không để hai dòng.

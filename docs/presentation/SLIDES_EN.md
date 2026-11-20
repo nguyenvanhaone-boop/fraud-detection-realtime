@@ -17,10 +17,10 @@ Number sources (do not edit numbers without updating the source):
 - Demo thresholds: DEC-021, `docs/PROJECT_REPORT.md`.
 - Performance: `docs/reports/2026-10-09-release-check.md`, `2026-10-24-capacity.md`,
   `2026-11-04-release-check.md`, `2026-11-09-wsl-check.md`.
-- Test counts: full suite re-run 2026-11-16 at commit `5e54fc7` (same counts as the
-  2026-11-04 list in `docs/HANDOFF.md`) `[TBD: add a HANDOFF/report entry for the
-  2026-11-16 re-run — reported by QA, not yet recorded in the repo]`; config-script
-  tests 29/29 from the MLOPS-01 entry (2026-11-17) in `docs/HANDOFF.md` on `main`.
+- Test counts: full suite re-run 2026-11-16 at commit `5e54fc7` (QA session, MacBook
+  arm64, Docker 29.8.0), recorded in the 2026-11-20 DOC-02 entry of `docs/HANDOFF.md`;
+  config-script tests 29/29 (2026-11-17, macOS bash 3.2; CI Ubuntu on PR #12), same entry
+  and the MLOPS-01 entry of 2026-11-17.
 - Config script: `scripts/fraudshield-config.sh`, DEC-022, `docs/LINUX.md`.
 
 ---
