@@ -1,5 +1,32 @@
 # Team Handoff
 
+## Bàn giao 2026-11-20 - systemd, Nginx, ufw, user dịch vụ (OPS-05)
+
+- Branch `feat/ops-05-systemd-nginx`. `scripts/fraudshield-host.sh`:
+  `install` (idempotent, `--dry-run`), `verify`, `rollback [ID]`, `uninstall`,
+  `history`, `render DIR`. Mẫu cấu hình: `infra/systemd/fraudshield.service`,
+  `infra/nginx/fraudshield.conf`. Runbook và lệnh nghiệm thu: `docs/HOST_SERVICE.md`.
+  Quyết định cổng/user: DEC-025. Không sửa file Compose.
+- Cài vào `/opt/fraudshield`, user `fraudshield` (nologin, group docker); unit
+  oneshot chạy `docker compose up --no-build --wait` API rồi web khi boot. Nginx
+  :80 một origin cho web + API + WebSocket. ufw chỉ mở SSH (limit) và 80/tcp;
+  3000/8000/5050/9090/3300 giữ loopback; API chỉ proxy `/api/`, `/health/`,
+  `/ws/events`, còn `/metrics` trả 404. Đặt `PUBLIC_API_URL`/`WEB_ORIGINS` bằng
+  `fraudshield-config.sh` (DEC-022). Mọi file hệ thống được backup vào
+  `/var/backups/fraudshield/` trước khi ghi; `uninstall` trả về trạng thái trước cài.
+- Kiểm thử (macOS chỉ `bash -n`; còn lại trong container `ubuntu:24.04`):
+  `scripts/test-fraudshield-host.sh` 40/40 đạt root, 39/39 non-root (đã thêm vào CI job python),
+  shellcheck 0.9.0 không còn warning, `nginx -t` (nginx 1.24) và
+  `systemd-analyze verify` (systemd 255) đạt với stub `docker.service`; nginx chạy
+  thật trả 404 cho `/metrics`, `/metrics/x`. Chạy thật
+  install x2 → uninstall trong container với `docker`/`systemctl` giả: backup,
+  quyền file, rule ufw, idempotent và khôi phục site default/ufw inactive đều đúng.
+- Chưa chạy: install thật trên Ubuntu VM (Docker build, systemd PID 1, reboot test,
+  truy cập từ Mac, WebSocket qua Nginx). Hoanglv253 chạy theo `docs/HOST_SERVICE.md`,
+  lưu output `verify` + reboot vào `docs/reports/` rồi chuyển OPS-05 sang DONE.
+- Lưu ý: `.dockerignore` chỉ loại `.env*` ở gốc, nên `infra/.env.*` vẫn vào build
+  context của web (đã có từ trước, không thuộc OPS-05; nên bổ sung `**/.env*`).
+
 ## Bàn giao 2026-11-17 - Script cấu hình service (MLOPS-01)
 
 - Review theo Topic 14 và đề môn: thêm nhóm task MLOPS-01..03, OPS-05, DOC-02,

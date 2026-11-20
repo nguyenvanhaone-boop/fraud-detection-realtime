@@ -1,5 +1,30 @@
 # Decision Log
 
+## DEC-025 - Stack chạy bằng systemd sau Nginx, ufw và user dịch vụ riêng
+
+- Ngày: 2026-11-20. Trạng thái: Proposed (OPS-05; leader và owner Linux/MLOps
+  review sau khi nghiệm thu trên Ubuntu VM).
+- Cổng: chỉ 22/tcp (SSH, `ufw limit`) và 80/tcp (Nginx) mở ra ngoài; ufw deny
+  incoming, allow outgoing. Web 3000, API 8000, MLflow 5050, Prometheus 9090,
+  Grafana 3300 giữ bind 127.0.0.1 (xem qua SSH tunnel);
+  PostgreSQL chỉ trong mạng Compose. Không mở 443 vì demo không có domain/chứng
+  chỉ; `COOKIE_SECURE` giữ false. Installer từ chối `WEB_BIND_ADDRESS` khác
+  loopback vì cổng Docker publish đi vòng qua ufw.
+- Nginx là một origin duy nhất: `/` và `/api/config` → web, `/api/`, `/health/`,
+  `/ws/events` (Upgrade) → API theo allowlist; `/metrics` (DEC-024, không xác
+  thực) bị Nginx trả 404. `PUBLIC_API_URL=http://<server-name>` và origin
+  đó thêm vào `WEB_ORIGINS` qua `fraudshield-config.sh`. Không đổi API contract,
+  schema, Compose hay ngưỡng.
+- User: system user `fraudshield` (nologin), sở hữu `infra/` và env file 600 trong
+  `/opt/fraudshield`; code thuộc root, dịch vụ chỉ đọc. Unit chạy bằng user này với
+  hardening systemd. Thuộc group `docker` là tương đương root; chấp nhận cho demo vì
+  Compose cần Docker socket, rootless Docker ngoài phạm vi. Container giữ user
+  non-root sẵn có.
+- systemd là nơi khởi động khi boot (`ExecStop` dừng container nên restart policy
+  Docker không chạy song song sau shutdown sạch). Thay thế ghi chú trong DEC-010
+  rằng bootstrap không đổi firewall/nhóm user: việc đó nay chỉ do
+  `fraudshield-host.sh install` làm, có backup và `uninstall`.
+
 ## DEC-022 - Script đổi tham số cấu hình service
 
 - Ngày: 2026-11-17. Trạng thái: Proposed (leader triển khai; owner Linux/MLOps review).
