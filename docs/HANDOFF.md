@@ -24,8 +24,11 @@
 - Chưa chạy: install thật trên Ubuntu VM (Docker build, systemd PID 1, reboot test,
   truy cập từ Mac, WebSocket qua Nginx). Hoanglv253 chạy theo `docs/HOST_SERVICE.md`,
   lưu output `verify` + reboot vào `docs/reports/` rồi chuyển OPS-05 sang DONE.
-- Lưu ý: `.dockerignore` chỉ loại `.env*` ở gốc, nên `infra/.env.*` vẫn vào build
-  context của web (đã có từ trước, không thuộc OPS-05; nên bổ sung `**/.env*`).
+- Đã sửa: `.dockerignore` trước chỉ loại `.env*` ở gốc nên `infra/.env.*` (có mật
+  khẩu DB) lọt vào layer build stage của web qua `COPY . .`. Nay dùng `**/.env*`.
+  Kiểm tra với file giả `infra/.env.test` và `.env.test`: build stage không có file
+  `.env*` nào ngoài node_modules, image runtime (tìm bằng root) cũng không có; đã xoá
+  file giả và image thử.
 
 ## Bàn giao 2026-11-17 - Script cấu hình service (MLOPS-01)
 
