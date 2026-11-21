@@ -60,3 +60,25 @@ Kết quả nằm tại `ml/reports/ml04_lightgbm.md`; model text/JSON nằm tro
 `ml/artifacts/` và bị Git ignore. LightGBM dùng `scale_pos_weight=1` vì đây là
 cấu hình tốt hơn trong validation so với class-weight cân bằng; lựa chọn này
 được ghi trong báo cáo và không được hiểu là calibration.
+
+## MLflow tracking và model registry (MLOPS-02, tùy chọn)
+
+Không đặt `MLFLOW_TRACKING_URI` thì training chạy y như cũ và không cần cài
+MLflow. Khi muốn ghi run/registry (DEC-023):
+
+```bash
+bash scripts/mlflow-service.sh init   # tạo infra/.env.mlflow (bị Git ignore)
+bash scripts/mlflow-service.sh up     # MLflow + PostgreSQL riêng, cổng 127.0.0.1:5050
+.venv/bin/python -m pip install -r ml/requirements-mlflow.txt
+export MLFLOW_TRACKING_URI=http://127.0.0.1:5050
+.venv/bin/python ml/scripts/train_logistic_baseline.py   # run logistic_baseline_v1
+.venv/bin/python ml/scripts/train_lightgbm.py            # run lightgbm_v1 + đăng ký model lightgbm_v1
+.venv/bin/python ml/scripts/log_mlflow_runs.py           # hoặc: ghi artifact đã khóa, không train lại
+bash scripts/mlflow-service.sh smoke
+```
+
+Run ghi PR-AUC/Precision/Recall/F1/alert rate/confusion matrix theo từng split
+(không ghi Accuracy), tham số training, hash dataset/contract và file artifact.
+Model version được gắn tag `model_sha256` của đúng file `.txt` mà API tải.
+`--mlflow-register-name ""` bỏ bước đăng ký. Lỗi MLflow không xóa artifact local
+nhưng lệnh trả exit code 3.
