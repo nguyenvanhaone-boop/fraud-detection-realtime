@@ -1,0 +1,59 @@
+# MLOPS-02 (DEC-023): MLflow tracking server + model registry.
+# Separate Compose project so the API/demo stack files stay unchanged:
+#   bash scripts/mlflow-service.sh init && bash scripts/mlflow-service.sh up
+# Backend store: dedicated PostgreSQL (not the application database).
+# Artifacts: named volume served by the tracking server (--serve-artifacts).
+name: fraud-mlflow
+services:
+  mlflow-postgres:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: mlflow
+      POSTGRES_USER: mlflow
+      POSTGRES_PASSWORD: ${MLFLOW_DB_PASSWORD:?Run scripts/mlflow-service.sh init first}
+    volumes:
+      - mlflow-db:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U mlflow -d mlflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  mlflow:
+    build:
+      context: mlflow
+    image: fraudshield-mlflow:3.15.2
+    init: true
+    environment:
+      MLFLOW_BACKEND_STORE_URI: postgresql+psycopg2://mlflow:${MLFLOW_DB_PASSWORD:?Run scripts/mlflow-service.sh init first}@mlflow-postgres:5432/mlflow
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --workers=2
+      - --serve-artifacts
+      - --artifacts-destination=/mlflow/artifacts
+    volumes:
+      - mlflow-artifacts:/mlflow/artifacts
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5050}:5000"
+    depends_on:
+      mlflow-postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 10
+    logging: *logging
+volumes:
+  mlflow-db:
+  mlflow-artifacts:
