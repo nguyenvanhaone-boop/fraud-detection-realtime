@@ -19,6 +19,7 @@ expect_ok "validate accepts the demo defaults" "${cfg[@]}" validate
 expect_ok "show runs" "${cfg[@]}" show
 grep -q secret-not-shown "$tmp/out" && bad "show hides POSTGRES_PASSWORD" || ok "show hides POSTGRES_PASSWORD"
 [[ "$("${cfg[@]}" get WEB_PORT)" == 3000 ]] && ok "get falls back to compose default" || bad "get falls back to compose default"
+[[ "$("${cfg[@]}" get FORWARDED_ALLOW_IPS)" == 127.0.0.1 ]] && ok "proxy trust defaults to uvicorn's 127.0.0.1" || bad "proxy trust defaults to uvicorn's 127.0.0.1"
 
 expect_fail "rejects threshold above 1" "${cfg[@]}" set DEMO_REVIEW_THRESHOLD=1.5
 expect_fail "rejects non-numeric threshold" "${cfg[@]}" set DEMO_BLOCK_THRESHOLD=abc
@@ -28,6 +29,8 @@ expect_fail "rejects equal api and web ports" "${cfg[@]}" set WEB_PORT=8000
 expect_fail "rejects bad bind address" "${cfg[@]}" set WEB_BIND_ADDRESS=999.1.1.1
 expect_fail "rejects shell metacharacters" "${cfg[@]}" set 'PUBLIC_API_URL=http://x;rm'
 expect_fail "rejects unknown key" "${cfg[@]}" set FOO=1
+expect_fail "rejects trusting every proxy" "${cfg[@]}" set 'FORWARDED_ALLOW_IPS=*'
+expect_fail "rejects bad proxy CIDR" "${cfg[@]}" set FORWARDED_ALLOW_IPS=172.18.0.1/40
 expect_fail "refuses POSTGRES_PASSWORD" "${cfg[@]}" set POSTGRES_PASSWORD=x
 [[ ! -d "$tmp/config-backups" ]] && ok "rejected changes write nothing" || bad "rejected changes write nothing"
 
@@ -44,6 +47,8 @@ mode=$(stat -c %a "$tmp/.env.demo" 2>/dev/null || stat -f %Lp "$tmp/.env.demo")
 grep -q "DEMO_REVIEW_THRESHOLD: '0.0011758743211919232' -> '0.01'" "$tmp/config-backups/changes.log" && ok "change logged with old and new value" || bad "change logged with old and new value"
 [[ "$(ls "$tmp/config-backups" | grep -c '^[0-9]')" == 1 ]] && ok "one backup created" || bad "one backup created"
 
+expect_ok "set proxy gateway and subnet" "${cfg[@]}" set FORWARDED_ALLOW_IPS=172.18.0.1,172.19.0.0/16
+grep -q '^FORWARDED_ALLOW_IPS=172.18.0.1,172.19.0.0/16$' "$tmp/.env.api" && ok "proxy trust written to .env.api" || bad "proxy trust written to .env.api"
 expect_ok "set empty block disables block" "${cfg[@]}" set DEMO_BLOCK_THRESHOLD=
 expect_ok "validate after changes" "${cfg[@]}" validate
 expect_ok "rollback restores previous backup" "${cfg[@]}" rollback

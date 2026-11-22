@@ -1,0 +1,58 @@
+# FraudShield demo stack (OPS-05, DEC-025). Template rendered by
+# scripts/fraudshield-host.sh into /etc/systemd/system/fraudshield.service.
+# Placeholders: @APP_DIR@ @SERVICE_USER@ @SERVICE_HOME@
+#
+# systemd owns start-up at boot: it brings up PostgreSQL + API (LightGBM, demo
+# policy) and then the web dashboard with images built by the install script.
+# ExecStop stops the containers, so Docker's own restart policy does not race
+# with this unit after a clean shutdown.
+[Unit]
+Description=FraudShield demo stack (PostgreSQL, API, web) via Docker Compose
+Documentation=file:@APP_DIR@/docs/HOST_SERVICE.md
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=@SERVICE_USER@
+Group=@SERVICE_USER@
+# Docker socket access. Membership of the docker group is root-equivalent;
+# see DEC-025 for why this is accepted for the demo.
+SupplementaryGroups=docker
+WorkingDirectory=@APP_DIR@
+Environment=HOME=@SERVICE_HOME@
+UMask=0077
+
+ExecStartPre=/usr/bin/test -r @APP_DIR@/infra/.env.api
+ExecStartPre=/usr/bin/test -r @APP_DIR@/infra/.env.demo
+ExecStart=/usr/bin/docker compose --env-file infra/.env.api --env-file infra/.env.demo -f infra/compose.api.yaml -f infra/compose.lightgbm.yaml -f infra/compose.demo.yaml up -d --no-build --wait --wait-timeout 180
+ExecStart=/usr/bin/docker compose -p infra --env-file infra/.env.demo -f infra/compose.web.yaml up -d --no-build --wait --wait-timeout 180
+# Reload re-applies changed env files (for example after fraudshield-config.sh set).
+ExecReload=/usr/bin/docker compose --env-file infra/.env.api --env-file infra/.env.demo -f infra/compose.api.yaml -f infra/compose.lightgbm.yaml -f infra/compose.demo.yaml up -d --no-build --wait --wait-timeout 180
+ExecReload=/usr/bin/docker compose -p infra --env-file infra/.env.demo -f infra/compose.web.yaml up -d --no-build --wait --wait-timeout 180
+ExecStop=/usr/bin/docker compose -p infra --env-file infra/.env.demo -f infra/compose.web.yaml stop
+ExecStop=/usr/bin/docker compose --env-file infra/.env.api --env-file infra/.env.demo -f infra/compose.api.yaml -f infra/compose.lightgbm.yaml -f infra/compose.demo.yaml stop
+TimeoutStartSec=420
+TimeoutStopSec=120
+
+# Hardening for the Compose client process. Containers keep their own users
+# (API uid 10001 "app", web "node"); data stays in the Docker volume.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=@SERVICE_HOME@
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

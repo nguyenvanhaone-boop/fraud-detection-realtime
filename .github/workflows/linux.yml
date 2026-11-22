@@ -37,6 +37,7 @@ jobs:
       - run: python -m pytest ml/tests -q
       - run: python -m unittest discover -s simulator/tests -q
       - run: bash scripts/test-fraudshield-config.sh
+      - run: bash scripts/test-fraudshield-host.sh
   api:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
