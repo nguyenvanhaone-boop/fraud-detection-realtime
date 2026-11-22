@@ -1,13 +1,16 @@
 # FraudShield — Slide Outline (English)
 
-Status: DRAFT for DOC-02. Waiting for team review and an update after
-MLOPS-02 (MLflow), MLOPS-03 (Prometheus/Grafana) and OPS-05
-(systemd/Nginx/ufw) are finished. Items marked **(in progress)** are not yet
-DONE in `docs/TASKS.md` and must not be presented as deployed.
+Status: DRAFT for DOC-02, waiting for team review. MLOPS-02 (MLflow) and
+MLOPS-03 (Prometheus/Grafana) work and are verified on Docker Desktop (Mac).
+OPS-05 (systemd/Nginx/ufw) is verified in an `ubuntu:24.04` container but not
+yet accepted on a real Ubuntu VM — say so whenever slide 11 is shown. These
+three are on branches `feat/mlops-02-mlflow`, `feat/mlops-03-monitoring`,
+`feat/ops-05-systemd-nginx` (DEC-023/024/025, all Proposed); update this deck if
+they change before merge.
 
 Audience: course examiners and defense attendees (Topic 14 — Configure and
-Deploy MLOps Services in Linux). Target length: 16 slides, ~15 minutes
-including a ~4.5-minute live demo. Speaker notes: [SCRIPT_EN.md](SCRIPT_EN.md).
+Deploy MLOps Services in Linux). Target length: 17 slides, ~15 minutes
+including a 5-minute live demo. Speaker notes: [SCRIPT_EN.md](SCRIPT_EN.md).
 Expected questions: [QA_EN.md](QA_EN.md).
 
 Number sources (do not edit numbers without updating the source):
@@ -22,6 +25,14 @@ Number sources (do not edit numbers without updating the source):
   config-script tests 29/29 (2026-11-17, macOS bash 3.2; CI Ubuntu on PR #12), same entry
   and the MLOPS-01 entry of 2026-11-17.
 - Config script: `scripts/fraudshield-config.sh`, DEC-022, `docs/LINUX.md`.
+- MLflow: DEC-023, `infra/compose.mlflow.yaml`, `scripts/mlflow-service.sh`, MLOPS-02
+  HANDOFF entry (branch `feat/mlops-02-mlflow` @ `dda4eeb`).
+- Monitoring: DEC-024, `infra/compose.monitoring.yaml`,
+  `infra/monitoring/grafana/dashboards/fraudshield-api.json`, `scripts/monitoring-service.sh`,
+  MLOPS-03 HANDOFF entry (branch `feat/mlops-03-monitoring` @ `a28fbd5`).
+- Host service: DEC-025, `infra/systemd/fraudshield.service`, `infra/nginx/fraudshield.conf`,
+  `docs/HOST_SERVICE.md`, `scripts/fraudshield-host.sh`, OPS-05 HANDOFF entry
+  (branch `feat/ops-05-systemd-nginx` @ `fc53440`).
 
 ---
 
@@ -67,9 +78,9 @@ Visual: `ml/reports/figures/01_class_distribution.png` + `03_fraud_rate_by_type.
 - Dashboard reads REST and a WebSocket snapshot stream (every 2 s) with auto-reconnect
 - Synchronous scoring by design (DEC-004): simplest end-to-end flow first
 - **Target / follow-up:** Redis Streams + separate scoring worker (RT-01, not deployed)
-- Ops layer: MLflow, Prometheus/Grafana, systemd/Nginx/ufw **(in progress)**
+- Ops layer: MLflow tracking/registry, Prometheus + Grafana, systemd + Nginx + ufw on the host
 
-Visual: two-row diagram — solid boxes for implemented path, dashed boxes for Redis/worker/MLflow/monitoring.
+Visual: two-row diagram — solid boxes for the implemented path plus MLflow, Prometheus/Grafana and Nginx/systemd; dashed boxes only for Redis/worker.
 
 ---
 
@@ -95,7 +106,7 @@ Visual: horizontal timeline 1 → 743 with the four colored segments; `04_fraud_
 
 Visual: 2×2 confusion matrix + small table (Split | PR-AUC | Precision | Recall | F1).
 Footnote: score is an *uncalibrated ranking score*, not a probability. Block cutoff 0.5 is an
-illustrative demo value; its precision/recall: `[TBD: test precision/recall/F1 at block threshold 0.5 — not yet computed]`.
+illustrative demo value and has not been evaluated offline; we report metrics only at the validated review threshold.
 
 ---
 
@@ -150,74 +161,85 @@ Note: changing the threshold this way only affects the local, Git-ignored config
 
 ---
 
-## Slide 11 — Host Services: systemd, Nginx, ufw (in progress)
+## Slide 11 — Host Services: systemd, Nginx, ufw
 
-- systemd unit to start the Compose stack on boot **(in progress)** — `[TBD: unit name and path from OPS-05]`
-- Nginx reverse proxy in front of web/API **(in progress)** — `[TBD: server block, TLS yes/no, WebSocket upgrade config]`
-- ufw default-deny, allow SSH + proxy port **(in progress)** — `[TBD: final ufw rule list]`
-- Already verified without these: VM reboot kept 86 transactions, 3 feedback, 4 audit rows; services healthy again
-- Remote access today: SSH tunnel (web 3100 / API 8100)
+- systemd unit `fraudshield.service` (`/etc/systemd/system/`) starts PostgreSQL + API + web at boot, runs as system user `fraudshield` (nologin) from `/opt/fraudshield`, with systemd hardening
+- Nginx on port 80 = one origin; allowlist `/api/`, `/health/`, `/ws/events` (WebSocket upgrade) → API, `/` → web; `/metrics` → 404; plain HTTP (no domain/TLS)
+- Login brute-force guard: Nginx `limit_req` 5 req/min, burst 5 → HTTP 429 per real client IP
+- ufw: deny incoming; only SSH (`limit`) and 80/tcp open; web 3000, API 8000, MLflow 5050, Prometheus 9090, Grafana 3300 stay on 127.0.0.1 (SSH tunnel)
+- `fraudshield-host.sh install --dry-run | install | verify | rollback | uninstall`, backups in `/var/backups/fraudshield/`; tests 42/42 in an `ubuntu:24.04` container — **real-VM install and reboot test not yet accepted**
 
-Visual: `[TBD: screenshot of systemctl status + ufw status verbose]`; until then, a network diagram (Internet → ufw → Nginx → Compose).
-
----
-
-## Slide 12 — MLOps: MLflow and Prometheus/Grafana (in progress)
-
-- Today: model versioning by SHA-256-checked artifact (`E0B19BF1…AEEE9`), fail-closed load
-- MLflow tracking for baseline + LightGBM runs **(in progress)** — `[TBD: MLflow URL, run IDs, registered model name/version]`
-- Prometheus scraping API metrics **(in progress)** — `[TBD: exported metric names, scrape interval]`
-- Grafana dashboard: throughput, p95 latency, error rate, decisions **(in progress)** — `[TBD: screenshot]`
-- Current metrics source: `GET /api/metrics` (offline model metrics + runtime p95)
-
-Visual: `[TBD: MLflow run comparison screenshot]` and `[TBD: Grafana panel screenshot]`.
+Visual: network diagram (Internet → ufw :22/:80 → Nginx → 127.0.0.1 services); `[TBD: screenshot of systemctl status fraudshield + ufw status verbose from the real VM]`.
 
 ---
 
-## Slide 13 — Testing and Performance Evidence
+## Slide 12 — MLOps: MLflow Tracking and Model Registry
+
+- MLflow 3.15.2 in its own Compose project, backend store PostgreSQL 16 (separate from the app DB), artifact volume; bound to `127.0.0.1:5050`
+- Experiment `fraudshield-paysim`; runs `logistic_baseline_v1-*` and `lightgbm_v1-*` with suffix `-trained` (training script) or `-imported` (locked artifact)
+- Logged: PR-AUC, precision, recall, F1, alert rate, confusion matrix per temporal split — no accuracy
+- Registry `lightgbm_v1` v1 and v2, both tagged `model_sha256` `E0B19BF1…AEEE9` = the file the API serves; re-training reproduced PR-AUC 0.3401 / 0.2385
+- No authentication in MLflow → loopback + SSH tunnel only, never exposed via Nginx/ufw (DEC-023); API still loads from `ml/artifacts`, not from the registry
+
+Visual: `[TBD: screenshot of the MLflow run comparison and the lightgbm_v1 versions page]`.
+
+---
+
+## Slide 13 — Monitoring: Prometheus and Grafana
+
+- API exposes `GET /metrics` (Prometheus text, aggregates only — no transaction IDs or usernames); `/api/metrics` JSON unchanged
+- Key metrics: `fraud_api_ingest_duration_seconds` (histogram), `fraud_api_transactions_scored_total{decision,scoring_mode}`, `fraud_api_http_requests_total`, `fraud_api_model_info`
+- Prometheus 3.5.0 (`127.0.0.1:9090`) scrapes API, node-exporter and itself every 5 s; lifecycle API disabled
+- Grafana 12.1.0 (`127.0.0.1:3300`), provisioned dashboard "FraudShield API - Monitoring (demo)": 11 panels in 3 rows, refresh 5 s — ingest p95, throughput, alert rate, decisions, p95 per route, CPU/RAM
+- Admin password generated by `monitoring-service.sh init` (mode 600, no default password); `/metrics` blocked by Nginx
+
+Visual: `[TBD: screenshot of the Grafana dashboard during the demo traffic]`.
+
+---
+
+## Slide 14 — Testing and Performance Evidence
 
 - Tests re-run 2026-11-16 (commit `5e54fc7`): API 111 + 48 subtests · ML 124 · simulator 24 · web lint/typecheck/build/render — all pass
-- Config script tests: 29/29 pass (2026-11-17, bash 3.2 and Ubuntu CI)
+- New ops modules: config script 29/29 (bash 3.2 + Ubuntu CI); ML with MLflow 132; API with `/metrics` 114 + 48 subtests; host script 42/42 (`ubuntu:24.04` container)
 - Ubuntu VM sustained load: 120 s, 8 clients → 4,744 created, 0 errors, 39.5 tx/s, p95 91.46 ms
 - Capacity step-load (Mac/Docker): best ~130 tx/s at 4 clients (p95 40 ms); 32 clients p95 346 ms, 0 errors
-- Independent run on WSL2 (BauThai04): release-check PASS; soak 4 × 1,000 tx, 0 errors, stable RAM
-- Restart/reboot: stored-data fingerprints identical before and after
+- Independent run on WSL2 (BauThai04): release-check PASS; soak 4 × 1,000 tx, 0 errors; restart/reboot fingerprints identical
 
 Visual: bar/line chart from `docs/reports/2026-10-24-capacity.md` (clients vs. tx/s and p95).
 
 ---
 
-## Slide 14 — Live Demo Plan
+## Slide 15 — Live Demo Plan
 
 - Start: `demo-service.sh up` → `/health/ready` = ready, model `paysim-lightgbm-v1`
 - Send 3 demo transactions at step 350: PAYMENT 100 → `APPROVE`; TRANSFER 100 → `REVIEW`; CASH_OUT 10,000,000 → `BLOCK_SIMULATED`
 - Open the alert → TreeSHAP reasons → claim → resolve as FRAUD with a note
-- Show audit log entry, then the Model Evaluation page (test tab)
+- Show audit log entry, the Model Evaluation page (test tab), then MLflow registry + Grafana (30 s)
 - Config change live: `fraudshield-config.sh show` → `set --dry-run` → `set --apply` → `rollback --apply`
-- Fallback: stored run `acceptance-6b6d392f8453` if the live stack fails (said out loud)
 
 Visual: numbered checklist; the three example rows as a small table.
+Fallback: stored run `acceptance-6b6d392f8453` if the live stack fails (said out loud).
 
 ---
 
-## Slide 15 — Limitations and Future Work
+## Slide 16 — Limitations and Future Work
 
 - Score is uncalibrated; block cutoff 0.5 is illustrative, not a business policy
 - Precision at 80% recall is low (2.5% on test) → high review volume; needs cost-based threshold
 - Test split was viewed during early experiments (DEC-017) → need a fresh holdout
 - Synchronous single-process API saturates ~95–130 tx/s → Redis Streams + workers
-- Not done: clean-machine Ubuntu install (OPS-04), long continuous soak, auto-retraining, real security hardening
+- Not done: real-VM acceptance of systemd/Nginx/ufw, clean-machine install (OPS-04), API loading from the MLflow registry, MLflow auth/HTTPS, long continuous soak, auto-retraining
 
 Visual: two columns "Known limits" / "Next steps".
 
 ---
 
-## Slide 16 — Team Roles and Q&A
+## Slide 17 — Team Roles and Q&A
 
 - Nguyễn Văn Hảo (`nguyenvanhaone-boop`) — Leader: contract, simulator, integration, docs, release
 - `BauThai04` — AI/Data: EDA, split, models, metrics, explainability, WSL2 verification
 - `hiep-hiep186` — Backend/Realtime: API, PostgreSQL, WebSocket, alerts/feedback/audit
-- `Hoanglv253` — Linux/MLOps/Graph: Docker/Compose, scripts, ops, monitoring
+- `Hoanglv253` — Linux/MLOps/Graph: Docker/Compose, scripts, MLflow, monitoring, systemd/Nginx/ufw
 - Thank you — questions?
 
 Visual: four cards with GitHub avatars; `[TBD: full names of the three members for the slide]`.
