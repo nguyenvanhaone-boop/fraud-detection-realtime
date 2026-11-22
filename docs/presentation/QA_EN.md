@@ -1,9 +1,9 @@
 # FraudShield — Expected Defense Questions (English)
 
 Status: DRAFT for DOC-02 (21 questions). Short answers for examiners' questions. Numbers come
-from the same sources as [SLIDES_EN.md](SLIDES_EN.md). Answers about MLflow,
-Prometheus/Grafana and systemd/Nginx/ufw must be updated after MLOPS-02,
-MLOPS-03 and OPS-05 are DONE. Suggested answerer in brackets.
+from the same sources as [SLIDES_EN.md](SLIDES_EN.md). Answers 18–19 describe
+MLOPS-02/03 and OPS-05 as merged on `main`; update them when the Ubuntu VM
+acceptance is recorded in `docs/TASKS.md`. Suggested answerer in brackets.
 
 ## Data and AI
 
@@ -112,21 +112,34 @@ ports differ), and supports `--dry-run`. A real change takes a lock, backs up
 both env files, writes atomically with mode 600 and logs the user with old and
 new values; `--apply` recreates only the affected container and checks health;
 `rollback --apply` restores the last backup. It never shows or changes the
-database password. 29 automated tests pass, also in CI.
+database password. 34 automated tests pass, also in CI.
 
-**18. Where are MLflow and monitoring? (OPS)**
-In progress. Today, the model version is enforced by SHA-256 and the API fails
-closed if the artifact or metadata do not match; `/api/metrics` exposes offline
-model metrics and runtime p95. `[TBD: after MLOPS-02/03 — MLflow URL, run IDs,
-registered model version, Prometheus metrics and Grafana dashboard.]`
+**18. Where are MLflow and monitoring? (AI / OPS)**
+Both run next to the stack and are verified on our Docker host. MLflow 3.15.2
+(DEC-023) has its own PostgreSQL and artifact volume on `127.0.0.1:5050`;
+experiment `fraudshield-paysim` holds the baseline and LightGBM runs with
+PR-AUC, precision, recall, F1 and confusion matrix per split, and registry model
+`lightgbm_v1` (v1 from the locked artifact, v2 from re-training) is tagged with
+the SHA-256 of the file the API serves. The API still loads that checked file
+from disk and fails closed on a mismatch; loading from the registry is future
+work. Prometheus 3.5.0 scrapes `GET /metrics` every 5 s
+(`fraud_api_ingest_duration_seconds`, `fraud_api_transactions_scored_total`, …),
+and Grafana 12.1.0 shows a provisioned dashboard (DEC-024). All three bind to
+loopback and are opened through an SSH tunnel; none has been run on the
+Ubuntu VM yet.
 
 **19. How is the server secured? (OPS)**
 Within demo scope: non-root containers, loopback-only ports, PostgreSQL on an
 internal network, random credentials in a mode-600 Git-ignored file, scrypt
 password hashes, HttpOnly SameSite=Strict cookies, login rate limits.
-systemd, Nginx and ufw hardening are in progress. `[TBD: final ufw rules and
-Nginx/TLS setup from OPS-05.]` It is not bank-grade security, and we do not
-claim it is.
+On the host (OPS-05, DEC-025): ufw denies incoming except SSH (rate limited)
+and 80/tcp; Nginx is the single origin, proxies only `/api/`, `/health/` and
+`/ws/events` to the API, returns 404 for `/metrics`, and limits login to
+5 requests/min per client IP (429); the API trusts `X-Forwarded-For` only from
+the Nginx gateway. The stack runs as a nologin `fraudshield` user under a
+hardened systemd unit. There is no TLS because the demo has no domain. This is
+tested in an Ubuntu container; the real-VM acceptance is still pending. It is
+not bank-grade security, and we do not claim it is.
 
 **20. Can someone else reproduce your results? (HAO / AI)**
 Yes. BauThai04 ran the `v1.0.0` release package on a different machine

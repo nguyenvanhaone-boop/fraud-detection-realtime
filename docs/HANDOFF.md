@@ -1,41 +1,34 @@
 # Team Handoff
 
-## Bàn giao 2026-11-20 - Slide và kịch bản thuyết trình tiếng Anh (DOC-02)
+## Bàn giao 2026-11-22 - Slide và kịch bản thuyết trình tiếng Anh (DOC-02)
 
-- Branch `docs/doc-02-english-presentation`. Bản nháp tiếng Anh cho buổi bảo vệ
-  trong `docs/presentation/`: `SLIDES_EN.md` (16 slide, bullet + gợi ý hình),
-  `SCRIPT_EN.md` (lời nói theo slide, chia người nói theo AGENTS.md, tổng 14:15,
-  demo trực tiếp 4:30 từng bước, dự phòng, nhắc dịch nhãn nút tiếng Việt khi
-  demo), `QA_EN.md` (21 câu hỏi phản biện).
-- Slide 10 + đoạn demo 3:15–4:30 cho `scripts/fraudshield-config.sh` (MLOPS-01,
-  DEC-022): `show` → `set --dry-run` → `set --apply` → `history` →
-  `rollback --apply` → `get`.
-- Nguồn số liệu: `ml/reports/ml04_lightgbm.md` (PR-AUC 0.340137/0.238533;
-  test Precision 2.5002%, Recall 83.9526%, F1 0.048557, CM 830140/121594/596/3118
-  tại ngưỡng 0.0011758743), `ml03_logistic_baseline.md`, `eda_summary.md`,
-  DEC-006/017/021/022, `docs/reports/2026-10-09-release-check.md`,
-  `2026-10-24-capacity.md`, `2026-11-04-release-check.md`, `2026-11-09-wsl-check.md`.
-  Không dùng Accuracy làm metric; ghi rõ không dùng IP/thiết bị/vị trí, nếu thêm
-  phải là dữ liệu mô phỏng.
-- Kiểm thử QA chạy lại (phiên fraud-detection-realtime-51, MacBook arm64,
-  Docker 29.8.0, commit `5e54fc7`, 2026-11-16), slide 13 dẫn mục này:
-  - `bash scripts/api-test.sh`: 111 passed, 1 warning, 48 subtests passed in 28.16s.
-  - `.venv/bin/python -m pytest ml/tests -q`: 124 passed in 18.97s.
+- Branch `docs/doc-02-english-presentation`, đã merge `main` `c08e04c` (có MLOPS-01/02/03,
+  OPS-05). Bản nháp trong `docs/presentation/`: `SLIDES_EN.md` 17 slide, `SCRIPT_EN.md`
+  (chia người nói theo AGENTS.md, tổng 14:30, demo 5:00), `QA_EN.md` 21 câu.
+- Slide 11 systemd/Nginx/ufw, 12 MLflow, 13 Prometheus/Grafana viết theo code đã merge
+  (DEC-023/024/025). Câu chữ: MLflow/monitoring "đã chạy trên Docker host"; OPS-05
+  "đã test trong container Ubuntu, chưa nghiệm thu trên VM thật". Không còn "in progress".
+- Demo 5:00: 0:00–3:15 phần analyst như cũ; 3:15–3:45 MLflow (AI) + Grafana (OPS);
+  3:45–5:00 `fraudshield-config.sh` đổi review threshold sang 0.05 rồi rollback. Bước
+  chuẩn bị có lệnh `mlflow-service.sh` / `monitoring-service.sh`, tunnel 5050/3300.
+- Đã đo (2026-11-22, `ml/artifacts/lightgbm_v1.*` SHA `E0B19BF1…AEEE9`, step 350):
+  PAYMENT 100 = 0.000005, TRANSFER 100 = 0.028975, CASH_OUT 10.000.000 = 0.935456. Vì vậy
+  TRANSFER 100 ở review 0.05 → `APPROVE` (ở 0.0011758743 → `REVIEW`), dùng cho bước tùy chọn.
+  Block threshold 0.5 không có metric offline; slide nói rõ chỉ báo metric ở review threshold.
+- Kiểm thử QA (phiên fraud-detection-realtime-86, MacBook arm64, Docker Desktop, HEAD
+  `0f9b2d4` = DOC-02 + `main` `c08e04c`, 2026-11-22), slide 14 dẫn mục này:
+  - `bash scripts/api-test.sh`: 114 passed, 1 warning, 48 subtests passed.
+  - `.venv/bin/python -m pytest ml/tests -q`: 134 passed.
   - `.venv/bin/python -m unittest discover -s simulator/tests -q`: Ran 24 tests, OK.
-  - `npm run lint`, `npm run typecheck`: exit 0.
-  - `npm test` (build + render): tests 1, pass 1, fail 0.
-  - Riêng script cấu hình: `scripts/test-fraudshield-config.sh` 29/29 ngày
-    2026-11-17 trên macOS bash 3.2, và đạt CI (Ubuntu) ở PR #12.
-- MLflow, Prometheus/Grafana, systemd/Nginx/ufw đánh dấu "(in progress)" vì
-  MLOPS-02/03 và OPS-05 còn TODO. `[TBD: ...]` còn lại: tên unit systemd, cấu
-  hình Nginx, luật ufw, URL/run ID/model version MLflow, metric Prometheus, ảnh
-  Grafana, metric tại block threshold 0.5, họ tên đầy đủ ba thành viên, quyết
-  định thêm đoạn demo MLflow/Grafana, quyết định TRANSFER 100 ở review 0.05 (đo
-  khi tập dượt).
-- Chỉ thay đổi tài liệu; không đổi code, contract, schema hay threshold. Lượt
-  này không chạy test (chỉ tài liệu); chưa tập dượt demo tiếng Anh trên stack thật.
-- Người tiếp theo nên làm: cả nhóm review; Hoanglv253 điền `[TBD]` slide 11/12
-  sau OPS-05/MLOPS-02/03; leader chuyển sang `.pptx` nếu cần.
+  - `bash scripts/test-fraudshield-config.sh` 34/34; `bash scripts/test-fraudshield-host.sh` 42/42.
+  - `npm run lint`, `npm run typecheck`: exit 0; `npm test` pass 1, fail 0; `git diff --check` sạch.
+- `[TBD]` còn lại (cần người/VM): ảnh `systemctl status fraudshield` + `ufw status verbose`
+  trên VM thật (sau nghiệm thu OPS-05); ảnh MLflow và Grafana chụp khi tập dượt; họ tên đầy
+  đủ ba thành viên cho slide 17.
+- Chỉ thay đổi tài liệu; không đổi code, contract, schema hay threshold. Chưa tập dượt demo
+  tiếng Anh trên stack thật.
+- Người tiếp theo: cả nhóm review; tập dượt đúng 15 phút; Hoanglv253 chụp ảnh VM khi chạy
+  `docs/HOST_SERVICE.md`; leader chuyển sang `.pptx` nếu cần.
 
 ## Bàn giao 2026-11-20 - systemd, Nginx, ufw, user dịch vụ (OPS-05)
 

@@ -1,7 +1,10 @@
 # FraudShield — Presentation Script (English)
 
-Status: DRAFT for DOC-02, to be reviewed by the team and updated after MLOPS-02,
-MLOPS-03 and OPS-05 are DONE. Slides: [SLIDES_EN.md](SLIDES_EN.md). Q&A:
+Status: DRAFT for DOC-02, waiting for team review and rehearsal. MLOPS-02,
+MLOPS-03 and OPS-05 are merged into `main` (PR #13, #14, #15) but still DOING
+in `docs/TASKS.md`: MLflow and monitoring are verified on Docker Desktop (Mac),
+OPS-05 only in an `ubuntu:24.04` container — not yet on the real Ubuntu VM.
+Slides: [SLIDES_EN.md](SLIDES_EN.md). Q&A:
 [QA_EN.md](QA_EN.md). Vietnamese versions for reference:
 [DEFENSE_WALKTHROUGH.md](../DEFENSE_WALKTHROUGH.md) and
 [KICH_BAN_DEMO_VAN_DAP.md](../KICH_BAN_DEMO_VAN_DAP.md).
@@ -19,29 +22,30 @@ Speakers follow the assignment in `AGENTS.md`:
 
 | # | Slide | Speaker | Time | Cumulative |
 |---:|---|---|---:|---:|
-| 1 | Title | HAO | 0:25 | 0:25 |
-| 2 | Problem and goals | HAO | 0:35 | 1:00 |
-| 3 | Data | AI | 0:45 | 1:45 |
-| 4 | Architecture | HAO | 0:45 | 2:30 |
-| 5 | Pipeline and time-based split | AI | 0:45 | 3:15 |
-| 6 | Model and metrics | AI | 1:10 | 4:25 |
-| 7 | Realtime flow and WebSocket | BE | 0:50 | 5:15 |
-| 8 | Analyst workflow and explainability | BE | 0:45 | 6:00 |
-| 9 | Linux operations | OPS | 0:45 | 6:45 |
-| 10 | Config script `fraudshield-config.sh` | OPS | 0:30 | 7:15 |
-| 11 | systemd / Nginx / ufw (in progress) | OPS | 0:30 | 7:45 |
-| 12 | MLflow / Prometheus / Grafana (in progress) | OPS | 0:40 | 8:25 |
-| 13 | Testing and performance | OPS | 0:35 | 9:00 |
-| 14 | Live demo (incl. config change) | HAO (drives) + BE (analyst part) + OPS (config) | 4:30 | 13:30 |
-| 15 | Limitations and future work | HAO | 0:30 | 14:00 |
-| 16 | Team and Q&A | HAO | 0:15 | 14:15 |
+| 1 | Title | HAO | 0:20 | 0:20 |
+| 2 | Problem and goals | HAO | 0:30 | 0:50 |
+| 3 | Data | AI | 0:40 | 1:30 |
+| 4 | Architecture | HAO | 0:40 | 2:10 |
+| 5 | Pipeline and time-based split | AI | 0:40 | 2:50 |
+| 6 | Model and metrics | AI | 1:05 | 3:55 |
+| 7 | Realtime flow and WebSocket | BE | 0:45 | 4:40 |
+| 8 | Analyst workflow and explainability | BE | 0:40 | 5:20 |
+| 9 | Linux operations | OPS | 0:40 | 6:00 |
+| 10 | Config script `fraudshield-config.sh` | OPS | 0:30 | 6:30 |
+| 11 | systemd / Nginx / ufw | OPS | 0:35 | 7:05 |
+| 12 | MLflow tracking and registry | AI | 0:35 | 7:40 |
+| 13 | Prometheus and Grafana | OPS | 0:35 | 8:15 |
+| 14 | Testing and performance | OPS | 0:30 | 8:45 |
+| 15 | Live demo (incl. MLflow/Grafana and config change) | HAO (drives) + BE (analyst part) + AI (MLflow) + OPS (Grafana, config) | 5:00 | 13:45 |
+| 16 | Limitations and future work | HAO | 0:30 | 14:15 |
+| 17 | Team and Q&A | HAO | 0:15 | 14:30 |
 
-Target is ~15 minutes; the ~45 s of slack covers slide changes and the
+Target is ~15 minutes; the ~30 s of slack covers slide changes and the
 container recreate during the config demo. The spoken text below is slightly
 longer than the timing — trim it during rehearsal. If time is short, cut slide
-13 to one sentence ("all tests pass, 0 errors under load, details in the
-report") and slides 11/12 to the "in progress" status only. Never cut the
-config-script demo: it is a course requirement.
+14 to one sentence ("all tests pass, 0 errors under load, details in the
+report") and slide 13 to its first two sentences. Never cut the config-script
+demo: it is a course requirement.
 
 Rules for every speaker:
 
@@ -51,8 +55,10 @@ Rules for every speaker:
 - The demo UI is in Vietnamese. Whenever you click a button or tab, say its
   English meaning aloud (e.g. "Gửi giao dịch demo — *Send demo transaction*",
   "Nhận xử lý — *Claim*"); the demo table below gives each translation.
-- Say "in progress" for MLflow, Prometheus/Grafana, systemd/Nginx/ufw until
-  `docs/TASKS.md` marks them DONE. Do not show a screenshot we cannot reproduce.
+- MLflow and Prometheus/Grafana are implemented and run; say "verified on our
+  Docker host". For systemd/Nginx/ufw say "implemented and tested in an Ubuntu
+  container; the real-VM acceptance is still pending" until `docs/TASKS.md`
+  marks OPS-05 DONE. Do not show a screenshot we cannot reproduce.
 
 ---
 
@@ -98,11 +104,12 @@ with LightGBM, applies a demo policy and stores the result in PostgreSQL — all
 in one synchronous request. The dashboard reads REST endpoints and a WebSocket
 that pushes a snapshot every two seconds.
 
-The dashed boxes are the target architecture: Redis Streams and a separate
-scoring worker, plus MLflow and Prometheus/Grafana. We chose to finish a
-simple, reliable end-to-end path first, as recorded in decision DEC-004.
-Redis and the worker are not deployed; the MLOps services are in progress
-right now."
+Around it sit the MLOps services: MLflow for experiment tracking and the model
+registry, Prometheus and Grafana for monitoring, and on the host systemd, Nginx
+and ufw. The dashed boxes are the target architecture: Redis Streams and a
+separate scoring worker. We chose to finish a simple, reliable end-to-end path
+first, as recorded in decision DEC-004, so Redis and the worker are not
+deployed."
 
 ## Slide 5 — Pipeline and time-based split (AI, 0:45)
 
@@ -194,35 +201,52 @@ example the block threshold must stay above review. It can run as a dry run.
 A real change takes a lock, backs up both env files, writes atomically with
 mode 600 and logs who changed what from which value. `--apply` recreates only
 the affected container and checks health, and `rollback` restores the last
-backup. The database password is never shown or changed. It has 29 automated
+backup. The database password is never shown or changed. It has 34 automated
 tests, and I will run it live in the demo."
 
-## Slide 11 — systemd, Nginx, ufw (OPS, 0:30) — in progress
+## Slide 11 — systemd, Nginx, ufw (OPS, 0:35)
 
-"The next layer is host integration, which is in progress: a systemd unit to
-start the stack on boot, Nginx as reverse proxy, and ufw with default-deny.
-`[TBD: replace with the final unit name, Nginx config and ufw rules from OPS-05,
-and say 'done' only after TASKS.md marks OPS-05 DONE.]`
-Even without systemd, we already rebooted the Ubuntu VM and confirmed that the
-API, database and web came back healthy with 86 transactions, 3 feedback rows
-and 4 audit rows unchanged. Today we access the VM through an SSH tunnel."
+"On the host, one script, `fraudshield-host.sh`, installs the stack as a real
+service. A systemd unit, `fraudshield.service`, starts PostgreSQL, the API and
+the web at boot, as a dedicated system user `fraudshield` without a login
+shell, from `/opt/fraudshield`. Nginx on port 80 is the only public entry: it
+forwards `/api`, `/health` and the WebSocket to the API and everything else to
+the web, and it returns 404 for `/metrics`. It also rate-limits login to five
+requests a minute per client IP and returns 429 beyond that. ufw denies all
+incoming traffic except SSH and port 80; MLflow, Prometheus and Grafana stay on
+loopback behind an SSH tunnel. Every file the script touches is backed up
+first, so `rollback` and `uninstall` restore the previous state. Its 42 tests
+pass in an Ubuntu 24.04 container; the install and reboot test on the real VM
+is still pending, so we do not claim it yet. Earlier, without systemd, we
+already rebooted the VM and all stored data came back unchanged."
 
-## Slide 12 — MLflow, Prometheus, Grafana (OPS, 0:40) — in progress
+## Slide 12 — MLflow tracking and registry (AI, 0:35)
 
-"Today the model version is enforced by a SHA-256 hash: the API refuses to start
-if the artifact, feature order or split metadata does not match. MLflow
-tracking for the baseline and LightGBM runs, and Prometheus with a Grafana
-dashboard for throughput, p95 latency and error rate, are being added now.
-`[TBD: MLflow URL, run IDs, registered model version; Prometheus metric names;
-Grafana screenshot — fill in after MLOPS-02/03.]`
-Until then, the dashboard's evaluation page reads `/api/metrics`, which combines
-the offline model metrics with the runtime p95."
+"Every training run is now tracked in MLflow 3.15, which runs in its own
+Compose project with its own PostgreSQL. The baseline and LightGBM runs log
+PR-AUC, precision, recall, F1, the alert rate and the confusion matrix for each
+time split — never accuracy. LightGBM is registered as `lightgbm_v1`; both
+versions carry the SHA-256 of the exact file the API serves, and re-training
+reproduced PR-AUC 0.340 and 0.239. MLflow has no login, so it listens only on
+127.0.0.1 and we open it through an SSH tunnel. The API still loads the
+checked file from disk, not from the registry — that is a deliberate next step."
 
-## Slide 13 — Testing and performance (OPS, 0:35)
+## Slide 13 — Prometheus and Grafana (OPS, 0:35)
 
-"All test suites pass — last re-run on 16 November at commit 5e54fc7: 111 API
-tests plus 48 subtests, 124 ML tests, 24 simulator tests, and lint, type-check,
-build and render for the web. The config script adds 29 tests, all passing.
+"For monitoring, the API exposes `/metrics` in Prometheus format, with
+aggregates only — no transaction IDs and no usernames. Prometheus scrapes the
+API, a node exporter and itself every five seconds. Grafana has a provisioned
+dashboard with ingest p95 latency, throughput, alert rate, decisions, latency
+per route and CPU and memory. The Grafana admin password is generated at init
+and never a default, both services bind to loopback, and Nginx blocks
+`/metrics` from outside. I will show this dashboard live in the demo."
+
+## Slide 14 — Testing and performance (OPS, 0:30)
+
+"All test suites pass on the merged code with every module — re-run on
+22 November: 114 API tests plus 48 subtests, 134 ML tests, 24 simulator tests,
+34 for the config script, 42 for the host script, and lint, type-check, build
+and render for the web; GitHub CI runs the same suites on Ubuntu.
 On the Ubuntu VM, a 120-second load with 8 clients created 4,744 transactions
 with zero errors, about 40 per second, p95 91 milliseconds. A step-load test on
 a laptop peaked around 130 transactions per second at 4 clients; beyond that
@@ -230,22 +254,23 @@ the synchronous API queues requests, which is exactly why Redis and workers are
 our next step. BauThai04 also ran the release package independently on WSL2:
 release check passed, and a soak of 4,000 transactions had zero errors."
 
-## Slide 14 — Live demo (HAO drives, BE narrates analyst part, OPS runs the config change, 4:30)
+## Slide 15 — Live demo (HAO drives, BE analyst part, AI MLflow, OPS Grafana + config change, 5:00)
 
 The web UI labels are in Vietnamese; the English names in brackets are what we
 say aloud. See the step-by-step table below.
 
-## Slide 15 — Limitations and future work (HAO, 0:30)
+## Slide 16 — Limitations and future work (HAO, 0:30)
 
 "To be clear about limits: the score is not calibrated and the 0.5 block cutoff
 is only illustrative. Precision at 80 percent recall is low, so the next step is
 a cost-based threshold. The test period was looked at during early experiments,
 so a fresh holdout is needed for a final quality claim. The single-process API
 saturates around 100 to 130 transactions per second, so we plan Redis Streams
-with separate workers. We have not yet installed on a brand-new Ubuntu machine
-or run a long continuous soak, and this is not bank-grade security."
+with separate workers. The systemd and Nginx install still needs its acceptance
+run on the real VM, the API does not yet load models from the MLflow registry,
+MLflow has no authentication, and this is not bank-grade security."
 
-## Slide 16 — Team and Q&A (HAO, 0:15)
+## Slide 17 — Team and Q&A (HAO, 0:15)
 
 "Our roles are on the slide. Thank you — we are happy to take questions."
 
@@ -260,10 +285,27 @@ cd fraud-detection-realtime
 bash scripts/demo-service.sh up        # builds if needed, waits for healthy
 bash scripts/demo-service.sh ps        # postgres, api, web: healthy
 curl http://127.0.0.1:8000/health/ready   # "status":"ready", model paysim-lightgbm-v1
+
+# MLflow (once: init; log the locked artifacts without re-training)
+bash scripts/mlflow-service.sh init      # only the first time; creates infra/.env.mlflow
+bash scripts/mlflow-service.sh up
+MLFLOW_TRACKING_URI=http://127.0.0.1:5050 .venv/bin/python ml/scripts/log_mlflow_runs.py   # only if the registry is empty
+bash scripts/mlflow-service.sh smoke
+
+# Prometheus + Grafana (attaches to the running API, does not recreate it)
+bash scripts/monitoring-service.sh init  # only the first time; creates infra/.env.monitoring
+bash scripts/monitoring-service.sh up
+bash scripts/monitoring-service.sh check
 ```
 
 - On the Ubuntu VM use the SSH tunnel ports (web 3100, API 8100) and the same
   hostname (`127.0.0.1`) for web and API — do not mix `localhost` and `127.0.0.1`.
+  Also tunnel MLflow 5050 and Grafana 3300. If OPS-05 has been accepted on the VM
+  before the defense, open the dashboard through Nginx at `http://<VM-IP>/` instead.
+- Pre-open in the browser: MLflow experiment `fraudshield-paysim` (run comparison)
+  and the `lightgbm_v1` model page; Grafana dashboard "FraudShield API -
+  Monitoring (demo)", time range "Last 15 minutes". Log in to Grafana with the
+  password from `infra/.env.monitoring` before the session, off screen.
 - Log in with the `analyst` account created by `api-service.sh create-user`.
   Never type the password on the projector screen.
 - Open tabs: Tổng quan (Overview), Giao dịch (Transactions), Hàng đợi cảnh báo
@@ -271,7 +313,7 @@ curl http://127.0.0.1:8000/health/ready   # "status":"ready", model paysim-light
 - Check the clock of host and VM; do not edit timestamps if they differ.
 - Do **not** run acceptance or load checks during the defense; they flood the UI.
 
-### Demo steps (4:30)
+### Demo steps (5:00)
 
 Button and tab names are in Vietnamese on screen: read the Vietnamese label,
 then say the English meaning in brackets aloud.
@@ -286,9 +328,11 @@ then say the English meaning in brackets aloud.
 | 1:50–2:25 | BE | Panel "Xử lý cảnh báo" (Handle alert) → "Nhận xử lý" (Claim) → status "Đã kết luận" (Resolved) → "Gian lận" (Fraud) → note `Defense demo: large CASH_OUT, simulated conclusion.` → "Lưu phản hồi" (Save feedback) | "The analyst's conclusion is stored separately from the model score, under my verified account." | Success message, version increases, score/decision unchanged |
 | 2:25–2:45 | BE | Audit timeline at the bottom of the page, or "Audit log" filtered by ID → reload | "Who changed what, from which state to which state, with version numbers. After reload it is still there — it lives in PostgreSQL." | Username, before → after, version, transaction ID |
 | 2:45–3:15 | HAO | "Đánh giá mô hình" (Model evaluation) → tab "Test" | "Offline test metrics on the time-based test split: PR-AUC 0.24, precision 2.5 %, recall 84 %, and the confusion matrix with false alarms and misses. Next to it, the runtime p95 measured by the API." | PR-AUC ≈ 0.2385, precision ≈ 2.50 %, recall ≈ 83.95 %, confusion matrix, p95 |
-| 3:15–4:30 | OPS | Terminal on the Ubuntu host: config script, commands below | See the config-change narration below. | `show` table, dry-run diff, "Saved. Backup: …", `/health/ready` JSON, restored value |
+| 3:15–3:30 | AI | MLflow tab: experiment `fraudshield-paysim`, compare the LR and LightGBM runs, then model `lightgbm_v1` | "Both runs, with PR-AUC per split — no accuracy. The registered version carries the SHA-256 of the file the API serves." | Runs `logistic_baseline_v1-*`, `lightgbm_v1-*`, metric `test_average_precision_pr_auc`, versions with tag `model_sha256` |
+| 3:30–3:45 | OPS | Grafana tab: dashboard "FraudShield API - Monitoring (demo)" | "The three transactions we just sent are here: throughput, ingest p95 and the decision counts, refreshed every five seconds." | Non-zero throughput, p95 panel, decisions by type |
+| 3:45–5:00 | OPS | Terminal on the Ubuntu host: config script, commands below | See the config-change narration below. | `show` table, dry-run diff, "Saved. Backup: …", `/health/ready` JSON, restored value |
 
-#### Config change with `fraudshield-config.sh` (OPS, 3:15–4:30)
+#### Config change with `fraudshield-config.sh` (OPS, 3:45–5:00)
 
 Run on the host that runs the stack (the script calls `docker compose` and
 `curl 127.0.0.1:<API_PORT>` locally), from the repository root:
@@ -334,9 +378,12 @@ Notes for OPS:
 - `--apply` recreates the API container, so the dashboard briefly shows
   "Đang nối lại realtime" (Reconnecting realtime) and then recovers — say so.
 - Always finish with `rollback --apply` so the demo ends on the DEC-021 value.
-- Optional, if time remains before rollback: send TRANSFER 100 again and show the
-  decision under the new threshold. `[TBD: confirm the expected decision for
-  TRANSFER 100 at review threshold 0.05 during rehearsal — not measured yet.]`
+- Optional, if time remains before rollback: send TRANSFER 100 at step 350 again
+  (new ID) and show that it is now `APPROVE`: its LightGBM score is 0.028975
+  (measured 2026-11-22 with `ml/artifacts/lightgbm_v1.*`, SHA `E0B19BF1…AEEE9`),
+  below the new review threshold 0.05 but above the validated 0.0011758743, so it
+  was `REVIEW` before the change. Say: "the same transaction now passes — that is
+  exactly why the threshold is a decision, recorded in DEC-021."
 - Never pass `POSTGRES_PASSWORD`; the script refuses it by design.
 
 Optional, only if time allows (+30 s): stream traffic and watch the table update
@@ -359,8 +406,9 @@ curl http://127.0.0.1:8000/health/ready
 The dashboard shows "reconnecting", keeps the last data, then reconnects; the
 transaction count is unchanged.
 
-`[TBD: after OPS-05/MLOPS-02/03 are DONE, decide whether to add a 30-second
-segment showing the MLflow run page or the Grafana dashboard; keep total ≤ 15 min.]`
+If MLflow or Grafana is not healthy at 3:15, skip both rows, say "monitoring
+and tracking are shown on slides 12 and 13", and go straight to the config
+change; do not debug them live.
 
 ### Fallback plan
 
@@ -376,6 +424,8 @@ segment showing the MLflow run page or the Grafana dashboard; keep total ≤ 15 
 ### After the session
 
 ```bash
+bash scripts/monitoring-service.sh down
+bash scripts/mlflow-service.sh down      # keeps the registry volume
 bash scripts/web-service.sh down
 bash scripts/api-service.sh down
 ```
