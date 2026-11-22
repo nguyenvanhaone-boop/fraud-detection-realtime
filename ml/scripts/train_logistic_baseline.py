@@ -48,6 +48,7 @@ from fraud_ml import (  # noqa: E402
     metrics_at_top_rate,
     select_threshold_for_target_recall,
 )
+from fraud_ml import tracking  # noqa: E402
 
 
 DEFAULT_DATA_PATH = (
@@ -696,6 +697,20 @@ def run(args: argparse.Namespace) -> None:
         encoding="utf-8",
     )
 
+    tracking_failed = False
+    if tracking.tracking_enabled():
+        try:
+            tracked = tracking.log_logistic_baseline(
+                artifact,
+                files=[args.model, args.report, args.pr_figure, args.coefficient_figure],
+                project_root=PROJECT_ROOT,
+                source="train_logistic_baseline.py",
+            )
+            print(tracking.describe(tracked))
+        except tracking.TrackingError as error:
+            print(f"{error}; local artifacts were written", file=sys.stderr)
+            tracking_failed = True
+
     elapsed = time.perf_counter() - started
     print(f"ML-03 model: {args.model}")
     print(f"ML-03 report: {args.report}")
@@ -712,6 +727,8 @@ def run(args: argparse.Namespace) -> None:
         f"recall={test_metrics['recall']:.4f}"
     )
     print(f"elapsed_seconds={elapsed:.2f}")
+    if tracking_failed:
+        raise SystemExit(3)
 
 
 if __name__ == "__main__":
