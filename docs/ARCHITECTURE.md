@@ -92,6 +92,7 @@ Chi tiết và giải thích thuật ngữ nằm ở [simulator/README.md](../si
 | GET / PUT | `/api/transactions/{id}/feedback` | Đọc/lưu trạng thái, kết luận và ghi chú |
 | GET | `/api/audit` | Lịch sử trước/sau, lọc theo transaction_id |
 | GET | `/api/metrics` | KPI hệ thống và mô hình |
+| GET | `/metrics` | Prometheus text format, không cần đăng nhập, chỉ số tổng hợp (DEC-024) |
 | WS | `/ws/events` | Giao dịch và cảnh báo mới |
 
 ## Entity triển khai trong MVP

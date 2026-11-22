@@ -1,5 +1,39 @@
 # Decision Log
 
+## DEC-024 - Prometheus metrics endpoint và Grafana provisioning (MLOPS-03)
+
+- Ngày: 2026-11-20. Trạng thái: Proposed (owner Linux/MLOps Hoanglv253 và Backend
+  hiep-hiep186 review; leader chốt).
+- Contract mới: `GET /metrics` trả Prometheus text exposition
+  (`text/plain; version=0.0.4`), `Cache-Control: no-store`, không cần session vì
+  Prometheus không đăng nhập được. Chỉ chứa counter/histogram tổng hợp, model
+  version/SHA-256 và policy mode; label dùng route template (`/api/transactions/{transaction_id}`
+  hoặc `unmatched`), không bao giờ chứa transaction_id, payload hay username.
+  `GET /api/metrics` (JSON, cần đăng nhập) giữ nguyên contract DEC-013/DEC-021.
+- Counter tính theo process từ lúc API khởi động; Prometheus tính rate/p95.
+  p95 ingest dùng histogram `fraud_api_ingest_duration_seconds` đo cùng phạm vi với
+  DEC-021 (POST `/api/transactions` HTTP 201, auth + score + persist); gauge
+  `fraud_api_ingest_window_p95_milliseconds` phản chiếu đúng giá trị nearest-rank
+  của `/api/metrics` để đối chiếu. Tỷ lệ cảnh báo = (REVIEW + BLOCK_SIMULATED) / giao
+  dịch mới; bằng 0 khi `DECISION_POLICY=disabled`; ngưỡng vẫn là ngưỡng demo.
+- Hạ tầng: Prometheus, Grafana, node-exporter nằm trong override
+  `infra/compose.monitoring.yaml` (không sửa Compose chính), config/dashboards trong
+  `infra/monitoring/`, Grafana provisioning bằng file (datasource + dashboard
+  read-only). Mọi cổng bind 127.0.0.1.
+- Bí mật: không có mật khẩu Grafana mặc định trong file commit. `scripts/monitoring-service.sh
+  init` tạo `infra/.env.monitoring` (umask 077, noclobber, Git ignore qua `.env*`) với
+  `GRAFANA_ADMIN_PASSWORD` từ `openssl rand -hex 24` và cổng; các lệnh khác truyền file
+  qua `--env-file`. Compose dùng `${GRAFANA_ADMIN_PASSWORD:?...}` nên thiếu file thì
+  dừng ngay. `check` đọc mật khẩu từ file và đưa cho curl qua stdin.
+- Prometheus không bật `--web.enable-lifecycle` (tránh endpoint reload/quit không xác
+  thực); reload config bằng SIGHUP (`monitoring-service.sh reload`) hoặc
+  `docker compose ... restart prometheus`.
+- Lý do: đáp ứng Topic 14 (monitoring) mà không đổi API cũ; `/metrics` ngoài
+  `/api/` để không cần nới lỏng middleware xác thực.
+- Ảnh hưởng: thêm dependency `prometheus-client==0.25.0`. Reverse proxy công khai
+  (OPS-05) không được expose `/metrics`; nếu cần, thêm token sau quyết định mới.
+  Không đổi schema, feature hay threshold.
+
 ## DEC-023 - MLflow tracking và model registry tùy chọn
 
 - Ngày: 2026-11-20

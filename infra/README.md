@@ -52,3 +52,22 @@ Run the current host check from the repository root:
 See [Linux runbook](../docs/LINUX.md) for port configuration, SSH access, logs,
 restart and evidence. API containers have been checked on Docker Desktop ARM64;
 the Ubuntu deployment still requires verification.
+
+## Monitoring (MLOPS-03, DEC-024)
+
+`compose.monitoring.yaml` adds Prometheus, Grafana and node-exporter to the
+running API/demo project; configs and the file-provisioned dashboard live in
+`monitoring/`. Start it after the API stack and verify scraping:
+
+```bash
+bash scripts/monitoring-service.sh init    # infra/.env.monitoring (mode 600, Git-ignored)
+bash scripts/monitoring-service.sh up      # 127.0.0.1:9090 Prometheus, 127.0.0.1:3300 Grafana
+bash scripts/monitoring-service.sh check   # targets up, series present, dashboard provisioned
+```
+
+`init` generates a random Grafana admin password (user `admin`) and the ports;
+there is no default password, and Compose refuses to start Grafana without it.
+Grafana stores the password in its volume on first start. The Prometheus
+lifecycle API is disabled: after editing `prometheus.yml`, run
+`bash scripts/monitoring-service.sh reload` (SIGHUP) or restart the
+`prometheus` service.

@@ -127,6 +127,10 @@ The WebSocket is server-push only: unexpected text or binary client frames are
 closed with code 1003, while a database outage closes with 1013 so the client
 can reconnect and resync.
 
+`GET /metrics` (DEC-024) serves Prometheus text format without login: aggregate
+request/ingest histograms, scored/replayed counters by simulated decision, model
+info and process CPU/RAM. Labels are route templates, never transaction IDs.
+
 `GET /api/metrics` returns the loaded artifact's validation/test evaluation,
 model SHA-256, offline threshold, current decision policy and server `latency`.
 Latency uses the last 1000 successful HTTP 201 ingests per API process since

@@ -2,6 +2,7 @@ fastapi==0.141.1
 uvicorn==0.53.0
 websockets==15.0.1
 psycopg[binary]==3.3.6
+prometheus-client==0.25.0
 numpy==2.5.3
 pandas==2.3.3
 # fraud_ml package also exports offline evaluation helpers.
