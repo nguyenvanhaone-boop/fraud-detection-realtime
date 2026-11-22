@@ -33,10 +33,47 @@
   `monitoring-service.sh check` PASS, cả 19 truy vấn panel có dữ liệu (p95 ingest
   ~70 ms, ~19.6 tx/s, tỷ lệ cảnh báo ~39% do ngưỡng demo thấp), Grafana proxy datasource
   và dashboard provisioning đạt. Chỉ kiểm tra trên Docker Desktop Mac.
-- Chưa làm: chạy trên Ubuntu VM; mode demo LightGBM của script (máy kiểm tra không
-  có `ml/artifacts`); thêm `/metrics` vào bảng endpoint `docs/ARCHITECTURE.md` (để
-  tránh xung đột song song); chưa thêm `compose.monitoring.yaml config` vào CI. Nếu
-  OPS-05 dựng Nginx, không proxy `/metrics` ra ngoài.
+- QA độc lập (phiên fraud-detection-realtime-51, 2026-11-20) tại `a28fbd5`, demo LightGBM:
+  acceptance 60/60 (20/20/20), `fraud_api_model_info{scoring_mode=lightgbm,decision_policy=demo}`,
+  scored 20/20/20, guard 401/403 được đếm, `/metrics` không có ID, `POST /-/reload` 403,
+  Grafana từ chối ẩn danh và mật khẩu cũ; dòng `/metrics` đã thêm vào ARCHITECTURE.md.
+- Chưa làm: chạy trên Ubuntu VM; chưa thêm `compose.monitoring.yaml config` vào CI.
+  Nginx OPS-05 trả 404 cho `/metrics`.
+
+## Bàn giao 2026-11-20 - MLflow tracking + model registry (MLOPS-02)
+
+- Branch `feat/mlops-02-mlflow` (rebase trên `main` `4b78b2d`), DEC-023. Chưa push/PR.
+- `infra/compose.mlflow.yaml` là Compose project riêng `fraud-mlflow` (không sửa
+  file compose API/demo): `mlflow-postgres` (PostgreSQL 16, volume `mlflow-db`,
+  không dùng chung DB ứng dụng) + `mlflow` (image `infra/mlflow/Dockerfile` từ
+  `ghcr.io/mlflow/mlflow:v3.15.2` + psycopg2, user 10001, volume
+  `mlflow-artifacts`, `--serve-artifacts`, cổng `127.0.0.1:5050`, healthcheck).
+- `scripts/mlflow-service.sh init|up|down|ps|logs|config|smoke|url`; `init` tạo
+  `infra/.env.mlflow` mode 600 (Git ignore) với mật khẩu ngẫu nhiên.
+- `ml/src/fraud_ml/tracking.py`: chỉ bật khi có `MLFLOW_TRACKING_URI`, import
+  MLflow lười. `train_logistic_baseline.py`/`train_lightgbm.py` ghi run sau khi
+  artifact local đã ghi xong; LightGBM đăng ký `lightgbm_v1` (tắt bằng
+  `--mlflow-register-name ""`). `ml/scripts/log_mlflow_runs.py` ghi artifact đã
+  khóa mà không train lại, kiểm SHA-256 file model trước khi đăng ký. Client:
+  `ml/requirements-mlflow.txt` (`mlflow-skinny==3.15.2`), không thêm vào
+  `ml/requirements.txt`. API, contract, threshold, feature không đổi.
+- Tên run có hậu tố `-trained`/`-imported` theo tag `fraudshield.source` (các run
+  cũ trên server Mac trước thay đổi này vẫn mang tên không hậu tố). MLflow không
+  có xác thực: chỉ bind 127.0.0.1, xem qua SSH tunnel, không mở qua Nginx/ufw.
+- Xác minh trên Mac (Docker 29.8.0): stack healthy, bảng MLflow nằm trong
+  PostgreSQL; backfill tạo run LR + LightGBM và `lightgbm_v1` v1; train thật
+  trên PaySim (output ra thư mục tạm, không ghi đè `ml/config`) tạo run LR
+  (PR-AUC val/test 0,0640/0,1105) và LightGBM (0,3401/0,2385, best iteration 154)
+  và `lightgbm_v1` v2. Cả hai version có tag `model_sha256` `E0B19BF1…AEEE9` trùng
+  file API đang dùng; load `models:/lightgbm_v1/N` dự đoán khớp file gốc.
+  `down`/`up` giữ nguyên registry và artifact.
+- Kiểm thử: `pytest ml/tests` 132 passed (8 test mới, chạy không cần MLflow);
+  `test-fraudshield-config.sh` 29/29; compose config hợp lệ.
+- Chưa làm: chưa chạy trên Ubuntu VM/CI; LR train lại khác hệ số ~2e-3 do
+  scikit-learn 1.9.1 so với 1.9.0 lúc tạo artifact (PR-AUC giống tới 4 chữ số),
+  nên artifact commit giữ nguyên. API chưa đọc model từ registry (ngoài phạm vi).
+- Người tiếp theo: BauThai04 + Hoanglv253 review DEC-023, chạy lại trên Ubuntu;
+  DOC-02 có thể chụp MLflow UI `http://127.0.0.1:5050` cho slide.
 
 ## Bàn giao 2026-11-17 - Script cấu hình service (MLOPS-01)
 

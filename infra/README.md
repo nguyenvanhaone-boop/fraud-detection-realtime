@@ -20,7 +20,8 @@ Ubuntu 24.04
 The dashboard can be self-hosted with `compose.web.yaml`. `compose.api.yaml`
 runs FastAPI baseline scoring and persistent PostgreSQL separately;
 `compose.api-test.yaml` uses an ephemeral test database. The dashboard is not
-yet connected to the API. Worker/queue, alerts and MLflow remain planned.
+yet connected to the API. Worker/queue remains planned. MLflow (optional,
+DEC-023) runs as its own project: `bash scripts/mlflow-service.sh init|up|smoke`.
 
 Run the API and its isolated tests with `bash scripts/api-service.sh init`,
 `bash scripts/api-service.sh up`, `bash scripts/api-service.sh smoke` and

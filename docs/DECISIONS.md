@@ -34,6 +34,35 @@
   (OPS-05) không được expose `/metrics`; nếu cần, thêm token sau quyết định mới.
   Không đổi schema, feature hay threshold.
 
+## DEC-023 - MLflow tracking và model registry tùy chọn
+
+- Ngày: 2026-11-20
+- Trạng thái: Proposed (chờ leader + BauThai04/Hoanglv253 review)
+- Quyết định: MLflow 3.15.2 chạy bằng Compose project riêng
+  `infra/compose.mlflow.yaml` (`fraud-mlflow`), backend store là PostgreSQL 16
+  riêng (`mlflow-postgres`, volume `mlflow-db`), artifact ở volume
+  `mlflow-artifacts` do server phục vụ (`--serve-artifacts`), chỉ bind
+  `127.0.0.1:5050`. Mật khẩu sinh bởi `scripts/mlflow-service.sh init` vào
+  `infra/.env.mlflow` (Git ignore). Training ghi run khi và chỉ khi có
+  `MLFLOW_TRACKING_URI`; experiment mặc định `fraudshield-paysim`
+  (`MLFLOW_EXPERIMENT_NAME`). Run LightGBM đăng ký model `lightgbm_v1`; mỗi version
+  có tag `model_sha256` của file `.txt` API tải. `log_mlflow_runs.py` ghi artifact
+  đã khóa mà không train lại. Tên run có hậu tố theo tag `fraudshield.source`:
+  `-trained` (script training) hoặc `-imported` (`log_mlflow_runs.py`).
+- Bảo mật: MLflow server không có xác thực (ai gọi được cổng là đọc/ghi được run
+  và registry). Chỉ bảo vệ bằng bind `127.0.0.1` và truy cập từ máy khác qua SSH
+  tunnel (`ssh -L 5050:127.0.0.1:5050 ...`). Không được mở MLflow ra ngoài qua
+  Nginx, ufw hay bind `0.0.0.0`; cấu hình reverse proxy/firewall của OPS-05
+  (DEC-025) không được thêm route hoặc cổng cho MLflow.
+- Metric ghi: PR-AUC, precision, recall, F1, alert rate, ROC-AUC phụ,
+  amount-weighted recall và confusion matrix theo split temporal; không ghi Accuracy.
+- Lý do: không dùng chung database ứng dụng để migration MLflow không lẫn với
+  `schema_migrations`; project riêng tránh sửa file compose đang dùng cho demo;
+  tag SHA giúp đối chiếu registry với model runtime khi rollback.
+- Ảnh hưởng: không đổi API contract, schema ứng dụng, feature hay threshold. API
+  vẫn đọc model từ `ml/artifacts` (DEC-020); dùng registry để triển khai là việc
+  sau. Lỗi MLflow không xóa artifact local nhưng script trả exit code 3.
+
 ## DEC-022 - Script đổi tham số cấu hình service
 
 - Ngày: 2026-11-17. Trạng thái: Proposed (leader triển khai; owner Linux/MLOps review).
