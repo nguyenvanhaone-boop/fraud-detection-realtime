@@ -151,9 +151,26 @@ Nhánh này chưa có PR và tách từ `main` cũ. Trước khi mở PR:
 3. Nếu graph cộng điểm vào risk score hoặc đổi quyết định, đó là thay đổi
    scoring/threshold → phải ghi quyết định mới trong `docs/DECISIONS.md`. Nếu chỉ hiển thị
    thì ghi rõ "không ảnh hưởng điểm".
-4. Mọi endpoint `/api/graph/*` phải yêu cầu đăng nhập như các API khác; `/api/graph/sync`
-   chỉ cho admin.
-5. Đây là phần mở rộng (P1), nên chỉ merge sau khi L1–L2 xong để không làm vỡ phần chính.
+4. Sửa các lỗi tìm thấy khi review ngày 2026-11-26 (endpoint `/api/graph/*` đã được
+   middleware chung bắt đăng nhập, `sync` cần quyền analyst — phần này đạt):
+   - `detect_cycles` cache kết quả mà không theo `max_length`: gọi `max_length=3` trước
+     rồi `5` vẫn trả kết quả cũ; `add_transaction` xoá cache nhưng không chạy lại
+     `mark_cycles`, nên cờ `is_in_cycle` của giao dịch mới bị cũ.
+   - DFS dùng chung `visited` cho mọi gốc và dừng theo độ sâu, nên có thể bỏ sót chu trình.
+     Dùng thuật toán liệt kê chu trình đúng (ví dụ Johnson, hoặc DFS từ từng đỉnh có giới
+     hạn độ dài) và thêm test chu trình chồng nhau.
+   - Graph lưu trong RAM, đọc lại tối đa 500 giao dịch khi API khởi động; các request
+     chạy song song trong threadpool đọc/ghi cùng dict mà không có lock → cần
+     `threading.Lock` quanh thao tác ghi và đọc.
+   - Trang `/network` hiện "+N pts" (`graph_risk_boost`) nhưng điểm này không được cộng
+     vào risk score thật: ghi rõ "chỉ tham khảo, không đổi quyết định" hoặc bỏ.
+5. Dữ liệu: tài khoản sinh từ hash có dạng C→M (khách → merchant) nên tự nhiên không có
+   chu trình nào; mọi chu trình tìm được đều là 4 vòng `C_RING_0..3` tự cấy (chạy thử
+   2.000 giao dịch giả lập: đúng 4 chu trình, đều là vòng cấy). Phải ghi trên UI và trong
+   tài liệu là "đồ thị mô phỏng, vòng cấy sẵn để minh hoạ thuật toán". Để có kết quả có
+   ý nghĩa cho môn Thuật toán/AI, chạy thêm phân tích offline trên cột `nameOrig`/`nameDest`
+   của PaySim (dữ liệu công khai), không cần đổi contract.
+6. Đây là phần mở rộng (P1), nên chỉ merge sau khi L1–L2 xong để không làm vỡ phần chính.
 
 ---
 
