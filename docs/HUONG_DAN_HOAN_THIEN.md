@@ -247,7 +247,7 @@ Slide 7 (realtime và WebSocket), 8 (analyst workflow), demo 1:15–2:45 (Alert 
 
 | # | Việc | Cách làm |
 |---|---|---|
-| P1 | SETUP-01 | Repo có 7 collaborator, trong đó `LeDuyKhang2004`, `nguyenhailamVKU-24IT`, `NgocThai-source` không có trong phân công. Xác nhận ai là ai (nhóm cũ?), gỡ quyền người không còn trong nhóm. `hiep-hiep186` chưa có commit nào trên repo: nhờ bạn push PR H1/H2, vậy là đủ để đóng SETUP-01 |
+| P1 | SETUP-01 | Điền họ tên, GitHub và môn phụ trách còn trống trong `docs/TEAM.md` (2 nhóm: nhóm đồ án và nhóm Linux). Không gỡ collaborator: repo dùng chung cho nhiều môn. `hiep-hiep186` chưa có commit nào: nhờ bạn push PR H1/H2, vậy là đủ để đóng SETUP-01 |
 | P2 | Duyệt DEC-023/024/025 | Sau B1, H1, L1: đổi trạng thái DEC-023/024/025 từ Proposed sang Accepted, ghi người review |
 | P3 | Đóng MLOPS-02/03, OPS-05 | Sau khi PR của Long có báo cáo VM: kiểm tra báo cáo, merge |
 | P4 | OPS-04, RT-03 | OPS-04: ghi là đạt trên VM sạch + WSL (2 máy khác nhau), máy vật lý mới là giới hạn còn lại → DONE kèm giới hạn. RT-03: thêm quyết định "ngoài phạm vi, hướng phát triển" vào DECISIONS (DEC-004 giữ nguyên) |

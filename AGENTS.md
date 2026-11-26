@@ -28,6 +28,8 @@ Xây dựng web dashboard phát hiện giao dịch gian lận gần thời gian 
 
 ## Phân công hiện tại
 
+Đồ án dùng chung cho 5 môn (AI, Linux, Thuật toán/CTDL, Lập trình mạng, Đồ họa máy tính), với hai nhóm: nhóm đồ án (Nguyễn Văn Hảo, Nguyễn Hải Lâm) và nhóm Linux (danh sách dưới). Danh sách đầy đủ và môn phụ trách ở `docs/TEAM.md`. Khi thêm tính năng, ghi rõ nó phục vụ môn nào.
+
 - Nguyễn Văn Hảo (`nguyenvanhaone-boop`) — leader, phần chung và tích hợp: `docs/`, `simulator/`, contract và end-to-end.
 - `BauThai04` — AI/Data: `ml/`, preprocessing, training, scoring và đánh giá mô hình.
 - `hiep-hiep186` — Backend/Realtime: API, Redis Streams, worker, database và WebSocket.

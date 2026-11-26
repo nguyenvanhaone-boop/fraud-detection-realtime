@@ -4,12 +4,27 @@ Project: Real-time AI Fraud Detection for Digital Banking (Topic 14 - MLOps on L
 
 ## Members
 
-| Member | GitHub username | Role | Main paths |
+Đồ án dùng chung cho 5 môn: Trí tuệ nhân tạo (AI), Linux, Thuật toán / Cấu trúc
+dữ liệu, Lập trình mạng, Đồ họa máy tính. Mỗi môn có nhóm riêng; Nguyễn Văn Hảo
+ở cả hai nhóm và tích hợp chung. Ô `[điền]` để leader bổ sung.
+
+### Nhóm đồ án (các môn AI, Thuật toán, Lập trình mạng, Đồ họa máy tính)
+
+| Họ tên | GitHub | Vai trò | Môn phụ trách |
 |---|---|---|---|
-| Nguyen Van Hao | `nguyenvanhaone-boop` | Leader, integration and shared work | `docs/`, `simulator/`, integration |
-| Member 1 | `BauThai04` | AI/Data | `ml/`, `data/`, model evaluation |
-| Member 2 | `hiep-hiep186` | Backend/Real-time | `backend/`, `services/`, queue, API |
-| Member 3 | `Hoanglv253` | Linux/MLOps/Graph | `infra/`, `scripts/`, Docker, monitoring |
+| Nguyễn Văn Hảo | `nguyenvanhaone-boop` | Leader, tích hợp | `[điền]` |
+| Nguyễn Hải Lâm | `nguyenhailamVKU-24IT` | `[điền]` | `[điền]` |
+
+### Nhóm Linux (Topic 14 — Configure and Deploy MLOps Services in Linux/Ubuntu)
+
+| Họ tên | GitHub | Vai trò | Main paths |
+|---|---|---|---|
+| Nguyễn Văn Hảo | `nguyenvanhaone-boop` | Leader, integration and shared work | `docs/`, `simulator/`, integration |
+| `[điền — xác nhận: Long Văn Hoàng?]` | `Hoanglv253` | Linux/MLOps/Graph | `infra/`, `scripts/`, Docker, monitoring |
+| `[điền]` | `[điền — BauThai04?]` | `[điền — AI/Data?]` | `ml/`, `data/`, model evaluation |
+| `[điền]` | `[điền — hiep-hiep186?]` | `[điền — Backend/Real-time?]` | `backend/`, API, WebSocket |
+
+Collaborator khác trên repo chưa xếp nhóm: `LeDuyKhang2004`, `NgocThai-source` (`[điền]`).
 
 ## First-day checklist
 
