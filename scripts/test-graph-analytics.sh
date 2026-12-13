@@ -31,8 +31,15 @@ expect_fail() {
 
 echo "=== Running FraudShield Graph Analytics Test Suite ==="
 
+py_bin="python3"
+if [[ -x ".venv/bin/python" ]]; then
+  py_bin=".venv/bin/python"
+elif ! command -v python3 >/dev/null 2>&1; then
+  py_bin="python"
+fi
+
 # 1. Run Python Graph Algorithm & Feature Unit Tests
-expect_ok "Python graph unit tests (BFS, DFS, Cycles, Components, Features)" python -m unittest backend.tests.test_graph
+expect_ok "Python graph unit tests (BFS, DFS, Cycles, Components, Features)" "$py_bin" -m unittest backend.tests.test_graph
 
 # 2. Test graph-service.sh CLI commands
 expect_ok "graph-service.sh help works" bash scripts/graph-service.sh help

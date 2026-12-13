@@ -31,6 +31,8 @@ Keys:
   WEB_BIND_ADDRESS         IPv4 address the dashboard binds to                  (.env.demo, web)
   PUBLIC_API_URL           http(s)://host:port the browser uses for the API     (.env.demo, web)
   WEB_ORIGINS              comma-separated http(s) origins allowed by the API   (.env.demo, api)
+  FORWARDED_ALLOW_IPS      comma-separated IPv4/CIDR whose X-Forwarded-For the API trusts;
+                           set to the Docker gateway by fraudshield-host.sh, never '*' (.env.api, api)
 
 Thresholds are illustrative demo policy (DEC-021), not calibrated banking policy.
 POSTGRES_PASSWORD is never shown or changed here.
@@ -48,11 +50,12 @@ key_info() {
     WEB_PORT) echo "$demo_env web 3000" ;;
     WEB_BIND_ADDRESS) echo "$demo_env web 127.0.0.1" ;;
     PUBLIC_API_URL) echo "$demo_env web -" ;;
+    FORWARDED_ALLOW_IPS) echo "$api_env api 127.0.0.1" ;;
     WEB_ORIGINS) echo "$demo_env api http://localhost:3000,http://127.0.0.1:3000,http://localhost:3100,http://127.0.0.1:3100,http://localhost:5173,http://127.0.0.1:5173" ;;
     *) return 1 ;;
   esac
 }
-KEYS="DEMO_REVIEW_THRESHOLD DEMO_BLOCK_THRESHOLD API_PORT WEB_PORT WEB_BIND_ADDRESS PUBLIC_API_URL WEB_ORIGINS"
+KEYS="DEMO_REVIEW_THRESHOLD DEMO_BLOCK_THRESHOLD API_PORT WEB_PORT WEB_BIND_ADDRESS PUBLIC_API_URL WEB_ORIGINS FORWARDED_ALLOW_IPS"
 
 file_value() { # file key -> value or nothing; exit 1 when absent
   [[ -f "$1" ]] || return 1
@@ -84,6 +87,12 @@ check_value() { # key value -> message on stderr when invalid
     WEB_ORIGINS)
       local IFS=, o; [[ -n "$v" ]] || { echo "$k must not be empty" >&2; return 1; }
       for o in $v; do is_origin "$o" || { echo "$k: invalid origin '$o'" >&2; return 1; }; done ;;
+    FORWARDED_ALLOW_IPS)
+      local IFS=, a; [[ -n "$v" ]] || { echo "$k must not be empty" >&2; return 1; }
+      for a in $v; do
+        is_ipv4 "${a%/*}" && { [[ "$a" != */* ]] || { [[ "${a#*/}" =~ ^[0-9]{1,2}$ ]] && (( 10#${a#*/} <= 32 )); }; } \
+          || { echo "$k: '$a' is not an IPv4 address or CIDR ('*' is not allowed)" >&2; return 1; }
+      done ;;
   esac
 }
 

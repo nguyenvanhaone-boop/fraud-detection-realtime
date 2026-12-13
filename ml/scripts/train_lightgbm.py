@@ -33,6 +33,7 @@ from fraud_ml.temporal import (  # noqa: E402
     VALIDATION_SPLIT,
     TemporalSplitPlan,
 )
+from fraud_ml import tracking  # noqa: E402
 
 
 def sha256(path: Path) -> str:
@@ -71,6 +72,9 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--num-threads", type=int, default=4)
     parser.add_argument("--scale-pos-weight", type=float, default=1.0,
                         help="positive class weight; default 1 lets tree splits model the rare class directly")
+    parser.add_argument("--mlflow-register-name", default=tracking.LIGHTGBM_REGISTERED_MODEL,
+                        help="MLflow registered model name; empty string skips registration. "
+                             "Only used when MLFLOW_TRACKING_URI is set")
     return parser.parse_args(argv)
 
 
@@ -234,12 +238,24 @@ def main(argv=None) -> int:
     args.artifact.write_text(json.dumps(artifact, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(build_report(artifact), encoding="utf-8", newline="\n")
+    exit_code = 0
+    if tracking.tracking_enabled():
+        try:
+            tracked = tracking.log_lightgbm(
+                artifact, model_path=args.model, files=[args.artifact, args.report],
+                project_root=ROOT, source="train_lightgbm.py",
+                registered_model_name=args.mlflow_register_name or None,
+            )
+            print(tracking.describe(tracked))
+        except tracking.TrackingError as error:
+            print(f"{error}; local artifacts were written", file=sys.stderr)
+            exit_code = 3
     print(f"ML-04 model: {args.model}")
     print(f"ML-04 artifact: {args.artifact}")
     print(f"validation: AP={validation_metrics['average_precision_pr_auc']:.6f}; precision={validation_metrics['precision']:.4f}; recall={validation_metrics['recall']:.4f}")
     print(f"test: AP={test_metrics['average_precision_pr_auc']:.6f}; precision={test_metrics['precision']:.4f}; recall={test_metrics['recall']:.4f}")
     print(f"best_iteration={model.best_iteration_}; elapsed_seconds={time.perf_counter() - started:.2f}")
-    return 0
+    return exit_code
 
 
 def build_report(artifact: Mapping[str, object]) -> str:

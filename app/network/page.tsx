@@ -5,16 +5,9 @@ import {
   Search,
   RefreshCw,
   AlertTriangle,
-  ShieldCheck,
-  ShieldAlert,
-  ArrowRight,
-  Share2,
-  Layers,
   Cpu,
   CircleDot,
-  TrendingUp,
-  Activity,
-  CheckCircle2,
+  Info,
 } from "lucide-react";
 import { PageHeader, Stat } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
@@ -58,18 +51,15 @@ export default function NetworkGraphPage() {
   const [edges, setEdges] = useState<EdgeData[]>([]);
   const [selectedNode, setSelectedNode] = useState<NodeData | null>(null);
   const [nodeFeatures, setNodeFeatures] = useState<NodeFeatures | null>(null);
-  const [selectedEdge, setSelectedEdge] = useState<EdgeData | null>(null);
 
   const [searchAccount, setSearchAccount] = useState("");
   const [depth, setDepth] = useState(2);
   const [limit, setLimit] = useState(60);
-  const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Fetch Graph Stats & Subgraph
   const loadGraph = useCallback(async (accountId?: string) => {
-    setLoading(true);
     setError(null);
     try {
       const controller = new AbortController();
@@ -95,21 +85,26 @@ export default function NetworkGraphPage() {
         setNodes(subData.nodes || []);
         setEdges(subData.edges || []);
       }
-    } catch (err: any) {
-      setError(err?.message || "Không thể tải dữ liệu đồ thị");
-    } finally {
-      setLoading(false);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Không thể tải dữ liệu đồ thị");
     }
   }, [depth, limit]);
 
   useEffect(() => {
-    loadGraph();
+    let cancelled = false;
+    (async () => {
+      if (!cancelled) {
+        await loadGraph();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [loadGraph]);
 
   // Load detailed node features when selected
   useEffect(() => {
     if (!selectedNode) {
-      setNodeFeatures(null);
       return;
     }
 
@@ -141,8 +136,8 @@ export default function NetworkGraphPage() {
       const baseUrl = await getApiUrl(controller.signal);
       await apiFetch(`${baseUrl}/api/graph/sync`, { method: "POST" });
       await loadGraph(searchAccount || undefined);
-    } catch (err: any) {
-      setError(err?.message || "Lỗi đồng bộ đồ thị");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Lỗi đồng bộ đồ thị");
     } finally {
       setSyncing(false);
     }
@@ -156,8 +151,8 @@ export default function NetworkGraphPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Đồ thị mạng lưới giao dịch"
-        description="Trực quan hóa đồ thị tài khoản và dòng tiền thời gian thực bằng HTML5 Canvas. Hỗ trợ phát hiện chu trình rửa tiền khép kín và các cụm tài khoản gian lận có tổ chức."
+        title="Đồ thị mạng lưới giao dịch (Mô phỏng)"
+        description="Trực quan hóa đồ thị mô phỏng từ hash transaction_id và các vòng C_RING_* cấy sẵn để minh họa thuật toán phát hiện chu trình. Chỉ phục vụ tham khảo, không ảnh hưởng risk_score hay quyết định giao dịch."
         actions={
           <button
             onClick={handleSync}
@@ -168,16 +163,35 @@ export default function NetworkGraphPage() {
             {syncing ? "Đang phân tích lại..." : "Đồng bộ từ Database"}
           </button>
         }
-      >
-        <Stat label="Tài khoản trong mạng" value={stats?.total_accounts ?? nodes.length} />
-        <Stat label="Giao dịch kết nối" value={stats?.total_transactions ?? edges.length} />
-        <Stat
-          label="Chu trình rửa tiền"
-          value={stats?.total_cycles_detected ?? 0}
-          tone={(stats?.total_cycles_detected ?? 0) > 0 ? "danger" : "default"}
-        />
-        <Stat label="Cụm liên thông" value={stats?.total_connected_clusters ?? 1} />
-      </PageHeader>
+        meta={
+          <>
+            <Stat label="Tài khoản trong mạng" value={stats?.total_accounts ?? nodes.length} />
+            <Stat label="Giao dịch kết nối" value={stats?.total_transactions ?? edges.length} />
+            <Stat
+              label="Chu trình rửa tiền"
+              value={stats?.total_cycles_detected ?? 0}
+              tone={(stats?.total_cycles_detected ?? 0) > 0 ? "danger" : "default"}
+            />
+            <Stat label="Cụm liên thông" value={stats?.total_connected_clusters ?? 1} />
+          </>
+        }
+      />
+
+      {error && (
+        <div className="rounded-lg border border-red-500/30 bg-red-950/30 px-3.5 py-2 text-xs text-red-300">
+          {error}
+        </div>
+      )}
+
+      <div className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-3.5 py-2.5 text-xs text-sky-200 flex items-start gap-2.5">
+        <Info className="size-4 text-sky-400 shrink-0 mt-0.5" />
+        <div>
+          <span className="font-semibold text-sky-300">Đồ thị mô phỏng (vòng cấy sẵn để minh họa thuật toán):</span>{" "}
+          Tài khoản được sinh từ hash của <code className="font-mono text-sky-100">transaction_id</code> và các vòng{" "}
+          <code className="font-mono text-sky-100">C_RING_0..3</code> là vòng mẫu tự cấy. Chỉ số đồ thị{" "}
+          <span className="font-semibold">chỉ mang tính tham khảo, không ảnh hưởng điểm rủi ro hay quyết định giao dịch</span>.
+        </div>
+      </div>
 
       {/* Filter and Search Bar */}
       <Card className="p-3">
@@ -252,11 +266,7 @@ export default function NetworkGraphPage() {
             edges={edges}
             onSelectNode={(n) => {
               setSelectedNode(n);
-              setSelectedEdge(null);
-            }}
-            onSelectEdge={(e) => {
-              setSelectedEdge(e);
-              setSelectedNode(null);
+              if (!n) setNodeFeatures(null);
             }}
             selectedNodeId={selectedNode?.id}
             className="flex-1 shadow-md"
@@ -329,8 +339,11 @@ export default function NetworkGraphPage() {
                         Đặc trưng đồ thị (AI Risk Ranking)
                       </span>
                       {nodeFeatures.graph_risk_boost > 0 && (
-                        <span className="font-mono text-xs font-bold text-amber-400">
-                          +{nodeFeatures.graph_risk_boost} pts
+                        <span
+                          title="Chỉ tham khảo, không cộng vào risk_score thật và không đổi quyết định"
+                          className="font-mono text-[11px] font-bold text-amber-400"
+                        >
+                          +{nodeFeatures.graph_risk_boost} pts (tham khảo)
                         </span>
                       )}
                     </div>

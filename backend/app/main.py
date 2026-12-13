@@ -18,7 +18,8 @@ from .schemas import FeedbackIn, LoginIn, TransactionIn, TransactionOut
 from .auth import AuthStore, COOKIE, SESSION_SECONDS
 from .scoring import ScoringService
 from .latency import IngestLatency
-from .graph import TransactionGraph
+from .graph import SIMULATED_GRAPH_NOTICE, TransactionGraph
+from .monitoring import ApiMetrics
 
 logger = logging.getLogger("uvicorn.error")
 ROOT = Path(__file__).resolve().parents[2]
@@ -44,9 +45,11 @@ def create_app(database=None, config_dir=None):
             app.state.graph.build_from_records(records)
         except Exception as exc:
             logger.warning("Graph pre-population skipped: %s", exc)
+        app.state.monitoring.attach(app.state.scoring, app.state.ingest_latency)
         yield
 
     app = FastAPI(title="Fraud API - simulated banking demo", version="0.2.0", lifespan=lifespan)
+    app.state.monitoring = ApiMetrics(app.router.routes)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
@@ -167,30 +170,38 @@ def create_app(database=None, config_dir=None):
         except psycopg.Error:
             await socket.close(code=1013, reason="Database unavailable")
 
+    async def access_guard(request: Request):
+        """Return a rejection response, or None when the request may proceed."""
+        if request.url.path.startswith("/api/") and request.method != "OPTIONS":
+            if request.method not in ("GET", "HEAD"):
+                if request.headers.get("x-requested-with") != "FraudShield" or (
+                    request.headers.get("origin") and request.headers["origin"] not in origins
+                ):
+                    return JSONResponse(status_code=403, content={"detail": "Untrusted write request"}, headers={"Cache-Control": "no-store"})
+            if request.url.path != "/api/auth/login":
+                user = await run_in_threadpool(app.state.auth.user, request.cookies.get(COOKIE))
+                if not user:
+                    return JSONResponse(status_code=401, content={"detail": "Login required"}, headers={"Cache-Control": "no-store"})
+                request.state.user = user
+                if request.method not in ("GET", "HEAD") and request.url.path != "/api/auth/logout" and user["role"] != "analyst":
+                    return JSONResponse(status_code=403, content={"detail": "Analyst role required"}, headers={"Cache-Control": "no-store"})
+        return None
+
     @app.middleware("http")
     async def request_log(request: Request, call_next):
         started = time.perf_counter()
         try:
-            if request.url.path.startswith("/api/") and request.method != "OPTIONS":
-                if request.method not in ("GET", "HEAD"):
-                    if request.headers.get("x-requested-with") != "FraudShield" or (
-                        request.headers.get("origin") and request.headers["origin"] not in origins
-                    ):
-                        return JSONResponse(status_code=403, content={"detail": "Untrusted write request"}, headers={"Cache-Control": "no-store"})
-                if request.url.path != "/api/auth/login":
-                    user = await run_in_threadpool(app.state.auth.user, request.cookies.get(COOKIE))
-                    if not user:
-                        return JSONResponse(status_code=401, content={"detail": "Login required"}, headers={"Cache-Control": "no-store"})
-                    request.state.user = user
-                    if request.method not in ("GET", "HEAD") and request.url.path != "/api/auth/logout" and user["role"] != "analyst":
-                        return JSONResponse(status_code=403, content={"detail": "Analyst role required"}, headers={"Cache-Control": "no-store"})
-            response = await call_next(request)
+            # Rejections fall through to the shared metrics/log path below.
+            response = await access_guard(request) or await call_next(request)
         except psycopg.Error:
             response = JSONResponse(status_code=503, content={"detail": "Database unavailable"})
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+        elapsed = time.perf_counter() - started
         if request.method == "POST" and request.url.path == "/api/transactions" and response.status_code == 201:
-            app.state.ingest_latency.observe((time.perf_counter() - started) * 1000)
+            app.state.ingest_latency.observe(elapsed * 1000)
+            app.state.monitoring.ingest_seconds.observe(elapsed)
+        app.state.monitoring.observe_request(request.scope, request.method, response.status_code, elapsed)
         logger.info("method=%s status=%s latency_ms=%.2f", request.method, response.status_code,
                     (time.perf_counter() - started) * 1000)
         return response
@@ -203,6 +214,12 @@ def create_app(database=None, config_dir=None):
     @app.exception_handler(PayloadConflict)
     async def conflict(request, exc):
         return JSONResponse(status_code=409, content={"detail": "transaction_id already exists with different payload"})
+
+    @app.get("/metrics", include_in_schema=False)
+    def prometheus_metrics():
+        # Unauthenticated aggregate counters for Prometheus (DEC-024); no IDs or payloads.
+        body, content_type = app.state.monitoring.render()
+        return Response(body, media_type=content_type, headers={"Cache-Control": "no-store"})
 
     @app.get("/health/live")
     def live():
@@ -221,6 +238,7 @@ def create_app(database=None, config_dir=None):
             if previous["payload"] != payload:
                 raise PayloadConflict
             response.status_code = 200
+            app.state.monitoring.replayed.inc()
             return app.state.db.response(previous)
         scored = app.state.scoring.score(transaction)
         result, created = app.state.db.save(payload, scored)
@@ -230,6 +248,10 @@ def create_app(database=None, config_dir=None):
             except Exception as exc:
                 logger.warning("Graph update skipped for %s: %s", transaction.transaction_id, exc)
         response.status_code = 201 if created else 200
+        if created:
+            app.state.monitoring.observe_scored(result.get("decision"), app.state.scoring.mode)
+        else:
+            app.state.monitoring.replayed.inc()
         return result
 
     @app.get("/api/graph/subgraph")
@@ -249,7 +271,13 @@ def create_app(database=None, config_dir=None):
     @app.get("/api/graph/cycles")
     def graph_cycles(max_length: int = Query(5, ge=3, le=8)):
         cycles = app.state.graph.detect_cycles(max_length=max_length)
-        return {"total_cycles": len(cycles), "cycles": cycles}
+        return {
+            "total_cycles": len(cycles),
+            "cycles": cycles,
+            "simulated_data": True,
+            "affects_risk_score": False,
+            "data_notice": SIMULATED_GRAPH_NOTICE,
+        }
 
     @app.get("/api/graph/stats")
     def graph_stats():

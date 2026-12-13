@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { ZoomIn, ZoomOut, RotateCcw, Play, Pause, Search, RefreshCw, AlertTriangle, ShieldCheck, Layers } from "lucide-react";
+import { ZoomIn, ZoomOut, RotateCcw, Play, Pause, AlertTriangle } from "lucide-react";
 
 export interface NodeData {
   id: string;
@@ -38,26 +38,95 @@ interface NetworkGraphCanvasProps {
   nodes: NodeData[];
   edges: EdgeData[];
   onSelectNode?: (node: NodeData | null) => void;
-  onSelectEdge?: (edge: EdgeData | null) => void;
   selectedNodeId?: string | null;
-  filterDecision?: string;
   className?: string;
+}
+
+function stepGraphPhysics(
+  currentNodes: NodeData[],
+  edges: EdgeData[],
+  width: number,
+  height: number,
+  dragNode: NodeData | null
+) {
+  if (!currentNodes.length) return;
+  const cx = width / 2;
+  const cy = height / 2;
+  const nodeMap = new Map(currentNodes.map((n) => [n.id, n]));
+
+  // 1. Coulomb Repulsion between all pairs: F = k / d^2
+  const kRepel = 2800;
+  for (let i = 0; i < currentNodes.length; i++) {
+    const n1 = currentNodes[i];
+    for (let j = i + 1; j < currentNodes.length; j++) {
+      const n2 = currentNodes[j];
+      const dx = (n1.x || 0) - (n2.x || 0);
+      const dy = (n1.y || 0) - (n2.y || 0);
+      const distSq = dx * dx + dy * dy + 100;
+      const dist = Math.sqrt(distSq);
+      const force = kRepel / distSq;
+
+      const fx = (dx / dist) * force;
+      const fy = (dy / dist) * force;
+
+      n1.vx = (n1.vx || 0) + fx;
+      n1.vy = (n1.vy || 0) + fy;
+      n2.vx = (n2.vx || 0) - fx;
+      n2.vy = (n2.vy || 0) - fy;
+    }
+  }
+
+  // 2. Hooke Spring Attraction along edges: F = k * (d - l0)
+  const kSpring = 0.04;
+  const restLength = 110;
+  for (const edge of edges) {
+    const src = nodeMap.get(edge.source);
+    const tgt = nodeMap.get(edge.target);
+    if (src && tgt && src !== tgt) {
+      const dx = (tgt.x || 0) - (src.x || 0);
+      const dy = (tgt.y || 0) - (src.y || 0);
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const force = (dist - restLength) * kSpring;
+
+      const fx = (dx / dist) * force;
+      const fy = (dy / dist) * force;
+
+      src.vx = (src.vx || 0) + fx;
+      src.vy = (src.vy || 0) + fy;
+      tgt.vx = (tgt.vx || 0) - fx;
+      tgt.vy = (tgt.vy || 0) - fy;
+    }
+  }
+
+  // 3. Center gravity and integration with damping
+  const damping = 0.82;
+  const gravity = 0.02;
+
+  for (const n of currentNodes) {
+    if (n === dragNode) continue; // pinned while dragging
+
+    n.vx = (n.vx || 0) + (cx - (n.x || 0)) * gravity;
+    n.vy = (n.vy || 0) + (cy - (n.y || 0)) * gravity;
+
+    n.vx = (n.vx || 0) * damping;
+    n.vy = (n.vy || 0) * damping;
+
+    n.x = (n.x || 0) + (n.vx || 0);
+    n.y = (n.y || 0) + (n.vy || 0);
+  }
 }
 
 export function NetworkGraphCanvas({
   nodes: initialNodes,
   edges,
   onSelectNode,
-  onSelectEdge,
   selectedNodeId,
-  filterDecision = "ALL",
   className = "",
 }: NetworkGraphCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   // Simulation state
-  const [nodes, setNodes] = useState<NodeData[]>([]);
   const nodesRef = useRef<NodeData[]>([]);
   const [isRunning, setIsRunning] = useState(true);
 
@@ -74,9 +143,6 @@ export function NetworkGraphCanvas({
   const hoveredNodeRef = useRef<NodeData | null>(null);
   const [hoveredNode, setHoveredNode] = useState<NodeData | null>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-  // Filter search
-  const [searchTerm, setSearchTerm] = useState("");
 
   // Sync refs
   useEffect(() => {
@@ -111,7 +177,6 @@ export function NetworkGraphCanvas({
     });
 
     nodesRef.current = initialized;
-    setNodes(initialized);
   }, [initialNodes]);
 
   // Color mapper based on risk & decision
@@ -124,76 +189,9 @@ export function NetworkGraphCanvas({
 
   // Force-directed physics step
   const updatePhysics = useCallback(() => {
-    const currentNodes = nodesRef.current;
-    if (!currentNodes.length) return;
-
     const width = containerRef.current?.clientWidth || 800;
     const height = containerRef.current?.clientHeight || 600;
-    const cx = width / 2;
-    const cy = height / 2;
-
-    const nodeMap = new Map(currentNodes.map((n) => [n.id, n]));
-
-    // 1. Coulomb Repulsion between all pairs: F = k / d^2
-    const kRepel = 2800;
-    for (let i = 0; i < currentNodes.length; i++) {
-      const n1 = currentNodes[i];
-      for (let j = i + 1; j < currentNodes.length; j++) {
-        const n2 = currentNodes[j];
-        const dx = (n1.x || 0) - (n2.x || 0);
-        const dy = (n1.y || 0) - (n2.y || 0);
-        const distSq = dx * dx + dy * dy + 100;
-        const dist = Math.sqrt(distSq);
-        const force = kRepel / distSq;
-
-        const fx = (dx / dist) * force;
-        const fy = (dy / dist) * force;
-
-        n1.vx = (n1.vx || 0) + fx;
-        n1.vy = (n1.vy || 0) + fy;
-        n2.vx = (n2.vx || 0) - fx;
-        n2.vy = (n2.vy || 0) - fy;
-      }
-    }
-
-    // 2. Hooke Spring Attraction along edges: F = k * (d - l0)
-    const kSpring = 0.04;
-    const restLength = 110;
-    for (const edge of edges) {
-      const src = nodeMap.get(edge.source);
-      const tgt = nodeMap.get(edge.target);
-      if (src && tgt && src !== tgt) {
-        const dx = (tgt.x || 0) - (src.x || 0);
-        const dy = (tgt.y || 0) - (src.y || 0);
-        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-        const force = (dist - restLength) * kSpring;
-
-        const fx = (dx / dist) * force;
-        const fy = (dy / dist) * force;
-
-        src.vx = (src.vx || 0) + fx;
-        src.vy = (src.vy || 0) + fy;
-        tgt.vx = (tgt.vx || 0) - fx;
-        tgt.vy = (tgt.vy || 0) - fy;
-      }
-    }
-
-    // 3. Center gravity and integration with damping
-    const damping = 0.82;
-    const gravity = 0.02;
-
-    for (const n of currentNodes) {
-      if (n === dragNodeRef.current) continue; // pinned while dragging
-
-      n.vx = (n.vx || 0) + (cx - (n.x || 0)) * gravity;
-      n.vy = (n.vy || 0) + (cy - (n.y || 0)) * gravity;
-
-      n.vx = (n.vx || 0) * damping;
-      n.vy = (n.vy || 0) * damping;
-
-      n.x = (n.x || 0) + (n.vx || 0);
-      n.y = (n.y || 0) + (n.vy || 0);
-    }
+    stepGraphPhysics(nodesRef.current, edges, width, height, dragNodeRef.current);
   }, [edges]);
 
   // Canvas render loop

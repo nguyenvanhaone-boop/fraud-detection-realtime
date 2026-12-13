@@ -1,0 +1,35 @@
+{
+  "status": "complete",
+  "run_id": "acceptance-270c0e1a346c",
+  "utc": "2026-11-09T09:49:39.555291+00:00",
+  "created": 60,
+  "replayed": 60,
+  "decisions": {
+    "APPROVE": 20,
+    "REVIEW": 20,
+    "BLOCK_SIMULATED": 20
+  },
+  "audit_entries": 1,
+  "model_sha256": "E0B19BF1B8E47E9807E9BF4BA670EF9C725B150EDF9CE6F759FDDD29F04AEEE9",
+  "policy": {
+    "mode": "demo",
+    "version": "demo-v1",
+    "review_threshold": 0.0011758743211919232,
+    "block_threshold": 0.5,
+    "simulated": true
+  },
+  "http_ingest": {
+    "samples": 60,
+    "p50_ms": 29.32828499979223,
+    "p95_ms": 39.395541999965644,
+    "max_ms": 44.54810800007181,
+    "scope": "sequential HTTP over container loopback; auth, scoring, DB; includes first request"
+  },
+  "websocket_reconnect_snapshot_ms": 26.827250000224012,
+  "server_ingest": {
+    "p95_ms": 37.54313199988246,
+    "sample_count": 60,
+    "window_capacity": 1000,
+    "source": "server POST /api/transactions HTTP 201; auth + score + persist; last 1000 per process since restart; excludes network and WebSocket delay"
+  }
+}

@@ -1,5 +1,154 @@
 # Team Handoff
 
+## Bàn giao 2026-11-22 - Slide và kịch bản thuyết trình tiếng Anh (DOC-02)
+
+- Branch `docs/doc-02-english-presentation`, đã merge `main` `c08e04c` (có MLOPS-01/02/03,
+  OPS-05). Bản nháp trong `docs/presentation/`: `SLIDES_EN.md` 17 slide, `SCRIPT_EN.md`
+  (chia người nói theo AGENTS.md, tổng 14:30, demo 5:00), `QA_EN.md` 21 câu.
+- Slide 11 systemd/Nginx/ufw, 12 MLflow, 13 Prometheus/Grafana viết theo code đã merge
+  (DEC-023/024/025). Câu chữ: MLflow/monitoring "đã chạy trên Docker host"; OPS-05
+  "đã test trong container Ubuntu, chưa nghiệm thu trên VM thật". Không còn "in progress".
+- Demo 5:00: 0:00–3:15 phần analyst như cũ; 3:15–3:45 MLflow (AI) + Grafana (OPS);
+  3:45–5:00 `fraudshield-config.sh` đổi review threshold sang 0.05 rồi rollback. Bước
+  chuẩn bị có lệnh `mlflow-service.sh` / `monitoring-service.sh`, tunnel 5050/3300.
+- Đã đo (2026-11-22, `ml/artifacts/lightgbm_v1.*` SHA `E0B19BF1…AEEE9`, step 350):
+  PAYMENT 100 = 0.000005, TRANSFER 100 = 0.028975, CASH_OUT 10.000.000 = 0.935456. Vì vậy
+  TRANSFER 100 ở review 0.05 → `APPROVE` (ở 0.0011758743 → `REVIEW`), dùng cho bước tùy chọn.
+  Block threshold 0.5 không có metric offline; slide nói rõ chỉ báo metric ở review threshold.
+- Kiểm thử QA (phiên fraud-detection-realtime-86, MacBook arm64, Docker Desktop, HEAD
+  `0f9b2d4` = DOC-02 + `main` `c08e04c`, 2026-11-22), slide 14 dẫn mục này:
+  - `bash scripts/api-test.sh`: 114 passed, 1 warning, 48 subtests passed.
+  - `.venv/bin/python -m pytest ml/tests -q`: 134 passed.
+  - `.venv/bin/python -m unittest discover -s simulator/tests -q`: Ran 24 tests, OK.
+  - `bash scripts/test-fraudshield-config.sh` 34/34; `bash scripts/test-fraudshield-host.sh` 42/42.
+  - `npm run lint`, `npm run typecheck`: exit 0; `npm test` pass 1, fail 0; `git diff --check` sạch.
+- `[TBD]` còn lại (cần người/VM): ảnh `systemctl status fraudshield` + `ufw status verbose`
+  trên VM thật (sau nghiệm thu OPS-05); ảnh MLflow và Grafana chụp khi tập dượt; họ tên đầy
+  đủ ba thành viên cho slide 17.
+- Chỉ thay đổi tài liệu; không đổi code, contract, schema hay threshold. Chưa tập dượt demo
+  tiếng Anh trên stack thật.
+- Người tiếp theo: cả nhóm review; tập dượt đúng 15 phút; Hoanglv253 chụp ảnh VM khi chạy
+  `docs/HOST_SERVICE.md`; leader chuyển sang `.pptx` nếu cần.
+
+## Bàn giao 2026-11-20 - systemd, Nginx, ufw, user dịch vụ (OPS-05)
+
+- Branch `feat/ops-05-systemd-nginx`. `scripts/fraudshield-host.sh`:
+  `install` (idempotent, `--dry-run`), `verify`, `rollback [ID]`, `uninstall`,
+  `history`, `render DIR`. Mẫu cấu hình: `infra/systemd/fraudshield.service`,
+  `infra/nginx/fraudshield.conf`. Runbook và lệnh nghiệm thu: `docs/HOST_SERVICE.md`.
+  Quyết định cổng/user: DEC-025. Compose chỉ thêm một dòng `FORWARDED_ALLOW_IPS`.
+- Cài vào `/opt/fraudshield`, user `fraudshield` (nologin, group docker); unit
+  oneshot chạy `docker compose up --no-build --wait` API rồi web khi boot. Nginx
+  :80 một origin cho web + API + WebSocket. ufw chỉ mở SSH (limit) và 80/tcp;
+  3000/8000/5050/9090/3300 giữ loopback; API chỉ proxy `/api/`, `/health/`,
+  `/ws/events`, còn `/metrics` trả 404. Đặt `PUBLIC_API_URL`/`WEB_ORIGINS` bằng
+  `fraudshield-config.sh` (DEC-022). Mọi file hệ thống được backup vào
+  `/var/backups/fraudshield/` trước khi ghi; `uninstall` trả về trạng thái trước cài.
+- Kiểm thử (macOS chỉ `bash -n`; còn lại trong container `ubuntu:24.04`):
+  `scripts/test-fraudshield-host.sh` 42/42 đạt root (bỏ qua `systemd-analyze` khi
+  không có docker) và 42/42 non-root (đã thêm vào CI job python), shellcheck 0.9.0
+  không có warning ở dòng mới, `nginx -t` (nginx 1.24) và
+  `systemd-analyze verify` (systemd 255) đạt với stub `docker.service`; nginx chạy
+  thật trả 404 cho `/metrics`, `/metrics/x`. Chạy thật
+  install x2 → uninstall trong container với `docker`/`systemctl` giả: backup,
+  quyền file, rule ufw, idempotent và khôi phục site default/ufw inactive đều đúng.
+- Chưa chạy: install thật trên Ubuntu VM (Docker build, systemd PID 1, reboot test,
+  truy cập từ Mac, WebSocket qua Nginx). Hoanglv253 chạy theo `docs/HOST_SERVICE.md`,
+  lưu output `verify` + reboot vào `docs/reports/` rồi chuyển OPS-05 sang DONE.
+- Đã sửa: `.dockerignore` trước chỉ loại `.env*` ở gốc nên `infra/.env.*` (có mật
+  khẩu DB) lọt vào layer build stage của web qua `COPY . .`. Nay dùng `**/.env*`.
+  Kiểm tra với file giả `infra/.env.test` và `.env.test`: build stage không có file
+  `.env*` nào ngoài node_modules, image runtime (tìm bằng root) cũng không có; đã xoá
+  file giả và image thử.
+- Đã sửa: khoá đăng nhập dùng chung sau Nginx (mọi client cùng IP gateway Docker).
+  Nginx `limit_req` 5r/m burst 5 → 429 trên `/api/auth/login`, ghi đè
+  `X-Forwarded-For $remote_addr`; API (uvicorn) chỉ tin header từ
+  `FORWARDED_ALLOW_IPS`, mặc định `127.0.0.1` như cũ, `install` đặt bằng gateway lấy
+  từ `docker network inspect` (khoá mới trong `fraudshield-config.sh`, chặn `*`).
+  Kiểm tra trong container (Nginx thật + API + PostgreSQL): hai client 172.30.0.11/.12
+  có bucket riêng (3 và 2 lần); header giả `X-Forwarded-For: 1.2.3.4` vẫn tính theo
+  IP thật; gọi thẳng API với XFF giả không được tin; 10 lần liên tiếp → 6 lần 401
+  rồi 4 lần 429, API chỉ nhận 6. `scripts/api-test.sh` 111 + 48 subtests đạt,
+  `test-fraudshield-config.sh` 34/34. Còn lại: ai có quyền local/tunnel tới
+  `127.0.0.1:8000` vẫn giả được XFF (bucket user 10/15 phút vẫn áp dụng).
+- SSH trên Ubuntu 24.04 có thể dùng socket activation: kiểm tra
+  `systemctl status ssh.socket`, cổng khác 22 thì truyền `--ssh-port`.
+
+## Bàn giao 2026-11-20 - Monitoring Prometheus + Grafana (MLOPS-03)
+
+- Branch `feat/mlops-03-monitoring`, DEC-024 Proposed (chờ Hoanglv253 +
+  hiep-hiep186 review). MLOPS-03 để DOING.
+- API thêm `GET /metrics` (Prometheus text, không cần đăng nhập, chỉ counter tổng
+  hợp, label là route template). `/api/metrics` JSON giữ nguyên. Dependency mới
+  `prometheus-client==0.25.0`. Middleware tách `access_guard` để request bị từ chối
+  (401/403) cũng được đếm và ghi log; logic auth/CSRF không đổi.
+- Metrics: `fraud_api_ingest_duration_seconds` (histogram, cùng phạm vi đo với p95
+  `/api/metrics`), `fraud_api_transactions_scored_total{decision,scoring_mode}`,
+  `fraud_api_transactions_replayed_total`, `fraud_api_http_requests_total`,
+  `fraud_api_http_request_duration_seconds`, `fraud_api_model_info`,
+  `fraud_api_ingest_window_p95_milliseconds`, process CPU/RSS. Counter tính theo
+  process, reset khi restart API.
+- Hạ tầng: `infra/compose.monitoring.yaml` (override cùng project fraud-api:
+  Prometheus v3.5.0, Grafana 12.1.0, node-exporter v1.9.1; cổng 127.0.0.1:9090 và
+  127.0.0.1:3300), config trong `infra/monitoring/`, dashboard `FraudShield API -
+  Monitoring (demo)` provisioning bằng file (p95, throughput, tỷ lệ cảnh báo,
+  CPU/RAM API + host). Không có mật khẩu Grafana mặc định:
+  `monitoring-service.sh init` sinh `infra/.env.monitoring` (mode 600, Git ignore)
+  với `GRAFANA_ADMIN_PASSWORD` ngẫu nhiên và cổng; Compose báo lỗi nếu thiếu.
+  Mật khẩu lưu trong volume Grafana từ lần chạy đầu. Prometheus tắt lifecycle API;
+  reload config bằng `monitoring-service.sh reload` (SIGHUP) hoặc restart service.
+- Chạy: sau `bash scripts/demo-service.sh up` (hoặc `api-service.sh up`), chạy
+  `bash scripts/monitoring-service.sh init`, `bash scripts/monitoring-service.sh up`, rồi `bash scripts/monitoring-service.sh check`.
+  Truy cập qua SSH tunnel 9090/3300. Script dùng `--no-deps`, không recreate API.
+- Kiểm thử: `bash scripts/api-test.sh` 114 passed + 48 subtests (3 test mới trong
+  `backend/tests/test_monitoring.py`); promtool check config đạt; stack cô lập
+  (`COMPOSE_PROJECT_NAME=fraud-mlops03`, cổng 8180/9190/3390, baseline + demo policy
+  0.05/0.5) với ~3.400 giao dịch synthetic: targets fraud-api/node up,
+  `monitoring-service.sh check` PASS, cả 19 truy vấn panel có dữ liệu (p95 ingest
+  ~70 ms, ~19.6 tx/s, tỷ lệ cảnh báo ~39% do ngưỡng demo thấp), Grafana proxy datasource
+  và dashboard provisioning đạt. Chỉ kiểm tra trên Docker Desktop Mac.
+- QA độc lập (phiên fraud-detection-realtime-51, 2026-11-20) tại `a28fbd5`, demo LightGBM:
+  acceptance 60/60 (20/20/20), `fraud_api_model_info{scoring_mode=lightgbm,decision_policy=demo}`,
+  scored 20/20/20, guard 401/403 được đếm, `/metrics` không có ID, `POST /-/reload` 403,
+  Grafana từ chối ẩn danh và mật khẩu cũ; dòng `/metrics` đã thêm vào ARCHITECTURE.md.
+- Chưa làm: chạy trên Ubuntu VM; chưa thêm `compose.monitoring.yaml config` vào CI.
+  Nginx OPS-05 trả 404 cho `/metrics`.
+
+## Bàn giao 2026-11-20 - MLflow tracking + model registry (MLOPS-02)
+
+- Branch `feat/mlops-02-mlflow` (rebase trên `main` `4b78b2d`), DEC-023. Chưa push/PR.
+- `infra/compose.mlflow.yaml` là Compose project riêng `fraud-mlflow` (không sửa
+  file compose API/demo): `mlflow-postgres` (PostgreSQL 16, volume `mlflow-db`,
+  không dùng chung DB ứng dụng) + `mlflow` (image `infra/mlflow/Dockerfile` từ
+  `ghcr.io/mlflow/mlflow:v3.15.2` + psycopg2, user 10001, volume
+  `mlflow-artifacts`, `--serve-artifacts`, cổng `127.0.0.1:5050`, healthcheck).
+- `scripts/mlflow-service.sh init|up|down|ps|logs|config|smoke|url`; `init` tạo
+  `infra/.env.mlflow` mode 600 (Git ignore) với mật khẩu ngẫu nhiên.
+- `ml/src/fraud_ml/tracking.py`: chỉ bật khi có `MLFLOW_TRACKING_URI`, import
+  MLflow lười. `train_logistic_baseline.py`/`train_lightgbm.py` ghi run sau khi
+  artifact local đã ghi xong; LightGBM đăng ký `lightgbm_v1` (tắt bằng
+  `--mlflow-register-name ""`). `ml/scripts/log_mlflow_runs.py` ghi artifact đã
+  khóa mà không train lại, kiểm SHA-256 file model trước khi đăng ký. Client:
+  `ml/requirements-mlflow.txt` (`mlflow-skinny==3.15.2`), không thêm vào
+  `ml/requirements.txt`. API, contract, threshold, feature không đổi.
+- Tên run có hậu tố `-trained`/`-imported` theo tag `fraudshield.source` (các run
+  cũ trên server Mac trước thay đổi này vẫn mang tên không hậu tố). MLflow không
+  có xác thực: chỉ bind 127.0.0.1, xem qua SSH tunnel, không mở qua Nginx/ufw.
+- Xác minh trên Mac (Docker 29.8.0): stack healthy, bảng MLflow nằm trong
+  PostgreSQL; backfill tạo run LR + LightGBM và `lightgbm_v1` v1; train thật
+  trên PaySim (output ra thư mục tạm, không ghi đè `ml/config`) tạo run LR
+  (PR-AUC val/test 0,0640/0,1105) và LightGBM (0,3401/0,2385, best iteration 154)
+  và `lightgbm_v1` v2. Cả hai version có tag `model_sha256` `E0B19BF1…AEEE9` trùng
+  file API đang dùng; load `models:/lightgbm_v1/N` dự đoán khớp file gốc.
+  `down`/`up` giữ nguyên registry và artifact.
+- Kiểm thử: `pytest ml/tests` 132 passed (8 test mới, chạy không cần MLflow);
+  `test-fraudshield-config.sh` 29/29; compose config hợp lệ.
+- Chưa làm: chưa chạy trên Ubuntu VM/CI; LR train lại khác hệ số ~2e-3 do
+  scikit-learn 1.9.1 so với 1.9.0 lúc tạo artifact (PR-AUC giống tới 4 chữ số),
+  nên artifact commit giữ nguyên. API chưa đọc model từ registry (ngoài phạm vi).
+- Người tiếp theo: BauThai04 + Hoanglv253 review DEC-023, chạy lại trên Ubuntu;
+  DOC-02 có thể chụp MLflow UI `http://127.0.0.1:5050` cho slide.
+
 ## Bàn giao 2026-11-17 - Script cấu hình service (MLOPS-01)
 
 - Review theo Topic 14 và đề môn: thêm nhóm task MLOPS-01..03, OPS-05, DOC-02,
@@ -12,6 +161,19 @@
   và đã thêm vào CI job python (Ubuntu). Chạy thật trên stack: `set --apply
   DEMO_REVIEW_THRESHOLD=0.05` → container nhận 0.05, API ready; `rollback --apply`
   trả về 0.0011758743211919232. Không có shellcheck trên máy nên chưa lint.
+
+## Bàn giao 2026-11-16 - Kết quả kiểm tra v1.0.0 của BauThai04 trên WSL2
+
+- Báu chạy gói `v1.0.0` trên Windows/WSL2 Ubuntu 24.04.5 + Docker Desktop
+  (Ryzen 5 5600H, RAM WSL 7.4 GiB) ngày 2026-11-09. Leader đối chiếu file kết quả.
+- FINAL-04 DONE: checksum, linux-check 0 lỗi, `release-check.sh` PASS
+  (4793 giao dịch 120 giây, 0 lỗi, p95 141.36 ms; restart giữ fingerprint).
+- QA-02 DONE với giới hạn: soak 4 × 1000 giao dịch đều exit=0, 0 lỗi, RAM ổn
+  định; máy ngủ ở lượt 3 nên tải liên tục khoảng 65 phút chia hai đoạn.
+  Restart Docker Desktop giữ nguyên 4000 transactions.
+- OPS-04 vẫn mở: WSL2 không phải Ubuntu cài mới.
+- Báo cáo: `docs/reports/2026-11-09-wsl-check.md` và hai file JSON cùng ngày.
+  Chỉ thêm tài liệu, không chạy lại test.
 
 ## Bàn giao 2026-11-09 - Giao BauThai04 kiểm tra v1.0.0 trên WSL2
 

@@ -99,6 +99,62 @@ class TestTransactionGraph(unittest.TestCase):
         self.assertEqual(stats["total_cycles_detected"], 1)
         self.assertEqual(stats["total_connected_clusters"], 1)
         self.assertEqual(len(stats["top_hub_accounts"]), 3)
+        self.assertTrue(stats["simulated_data"])
+        self.assertFalse(stats["affects_risk_score"])
+
+    def test_detect_cycles_cache_respects_max_length(self):
+        # 4-node cycle: A -> B -> C -> D -> A
+        self.graph.add_transaction({"nameOrig": "A", "nameDest": "B", "transaction_id": "m1", "amount": 10})
+        self.graph.add_transaction({"nameOrig": "B", "nameDest": "C", "transaction_id": "m2", "amount": 10})
+        self.graph.add_transaction({"nameOrig": "C", "nameDest": "D", "transaction_id": "m3", "amount": 10})
+        self.graph.add_transaction({"nameOrig": "D", "nameDest": "A", "transaction_id": "m4", "amount": 10})
+
+        self.assertEqual(self.graph.detect_cycles(max_length=3), [])
+        cycles_5 = self.graph.detect_cycles(max_length=5)
+        self.assertEqual(len(cycles_5), 1)
+        self.assertEqual(set(cycles_5[0]), {"A", "B", "C", "D"})
+
+    def test_overlapping_cycles_all_detected(self):
+        # Overlapping cycles: A->B->C->A, A->B->D->A, B->C->D->B
+        edges = [
+            ("A", "B", "o1"),
+            ("B", "C", "o2"),
+            ("C", "A", "o3"),
+            ("B", "D", "o4"),
+            ("D", "A", "o5"),
+            ("C", "D", "o6"),
+            ("D", "B", "o7"),
+        ]
+        for orig, dest, tx_id in edges:
+            self.graph.add_transaction({"nameOrig": orig, "nameDest": dest, "transaction_id": tx_id, "amount": 50})
+
+        cycles = self.graph.detect_cycles(max_length=4)
+        cycle_sets = {frozenset(c) for c in cycles}
+        self.assertIn(frozenset({"A", "B", "C"}), cycle_sets)
+        self.assertIn(frozenset({"A", "B", "D"}), cycle_sets)
+        self.assertIn(frozenset({"B", "C", "D"}), cycle_sets)
+        self.assertTrue(self.graph.nodes["D"].is_in_cycle)
+        self.assertTrue(self.graph.edges_by_tx["o7"].is_cycle_edge)
+
+    def test_concurrent_read_write_thread_safety(self):
+        import concurrent.futures
+
+        def writer(i: int):
+            self.graph.add_transaction(
+                {"nameOrig": f"C{i % 5}", "nameDest": f"C{(i + 1) % 5}", "transaction_id": f"tx_{i}", "amount": 100}
+            )
+
+        def reader(_: int):
+            self.graph.bfs_subgraph(max_depth=2, limit=20)
+            self.graph.detect_cycles(max_length=5)
+            self.graph.get_stats()
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            futures = [pool.submit(writer, i) for i in range(40)] + [pool.submit(reader, i) for i in range(40)]
+            for fut in futures:
+                fut.result()
+
+        self.assertEqual(self.graph.get_stats()["total_transactions"], 40)
 
 
 if __name__ == "__main__":

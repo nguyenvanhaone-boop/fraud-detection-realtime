@@ -65,7 +65,13 @@ cmd_sync() {
 
 cmd_analyze() {
   log "Running offline graph analysis on existing database transactions..."
-  python - <<'PYEOF'
+  local py_bin="python3"
+  if [[ -x ".venv/bin/python" ]]; then
+    py_bin=".venv/bin/python"
+  elif ! command -v python3 >/dev/null 2>&1; then
+    py_bin="python"
+  fi
+  "$py_bin" - <<'PYEOF'
 import sys
 from backend.app.graph import TransactionGraph
 

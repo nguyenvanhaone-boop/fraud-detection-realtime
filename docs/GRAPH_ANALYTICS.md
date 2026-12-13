@@ -2,6 +2,10 @@
 
 Tài liệu thiết kế, thuật toán và hướng dẫn vận hành cho module **Graph Analytics & Network Visualization** do **`Hoanglv253` (Long Văn Hoàng)** đảm nhiệm theo phân công nhiệm vụ đồ án Topic 14.
 
+> **Lưu ý dữ liệu mô phỏng & phạm vi chấm điểm:**
+> - Contract API hiện tại không chứa `account_id`, nên các nút tài khoản trên đồ thị được **sinh xác định từ hash của `transaction_id`** (`derive_accounts`), và các vòng `C_RING_0..3` là **vòng tự cấy sẵn để minh họa thuật toán** trên đồ thị mô phỏng (không phải phát hiện rửa tiền thật).
+> - Điểm bổ trợ `graph_risk_boost` trên trang `/network` và `/api/graph/accounts/{id}/features` **chỉ phục vụ tham khảo**, **không cộng vào `risk_score` và không làm thay đổi quyết định (`APPROVE` / `REVIEW` / `BLOCK_SIMULATED`)** của mô hình chính.
+
 ---
 
 ## 1. Tổng quan ma trận công việc 5 mảng
@@ -26,10 +30,10 @@ Tài liệu thiết kế, thuật toán và hướng dẫn vận hành cho modul
 * **Mục đích**: Từ một tài khoản hoặc giao dịch nghi vấn, trích xuất mạng lưới lân cận trong bán kính $k$ bước (mặc định $k=2$), giới hạn tối đa $N$ đỉnh để không làm quá tải băng thông và render.
 * **Độ phức tạp**: Thời gian $O(V_{sub} + E_{sub})$, Không gian bộ nhớ $O(V_{sub})$.
 
-### 2.3. Thuật toán DFS phát hiện chu trình rửa tiền vòng tròn (`Cycle Detection`)
-* **Mục đích**: Phát hiện các mô hình rửa tiền khép kín (Circular transaction routing: $A \rightarrow B \rightarrow C \rightarrow A$).
-* **Giải thuật**: Duyệt theo chiều sâu DFS kết hợp đệ quy và ngăn xếp vết `recursion_stack`. Khi gặp đỉnh đang nằm trong ngăn xếp vết, một chu trình được ghi nhận, chuẩn hóa vòng quay để loại bỏ trùng lặp.
-* **Độ phức tạp**: Thời gian $O(V + E)$, Không gian $O(V)$ cho ngăn xếp duyệt.
+### 2.3. Thuật toán phát hiện chu trình đơn có giới hạn độ dài (`Cycle Detection`)
+* **Mục đích**: Phát hiện các chu trình luân chuyển tiền khép kín (Circular transaction routing: $A \rightarrow B \rightarrow C \rightarrow A$).
+* **Giải thuật**: Liệt kê chu trình đơn có giới hạn độ dài `max_length` xuất phát từ từng đỉnh gốc theo thứ tự chuẩn hóa (`nxt >= start`, chỉ dùng `on_path` trên nhánh đệ quy hiện tại thay vì `visited` dùng chung), giúp phát hiện đầy đủ các chu trình chồng nhau mà không bỏ sót hay trùng lặp hoán vị. Kết quả được cache theo `max_length` và đồng bộ tự động sau mỗi `add_transaction()`.
+* **An toàn luồng (`Thread-safety`)**: Các thao tác đọc/ghi đồ thị trong RAM được bảo vệ bởi `threading.RLock()` để tránh race condition khi FastAPI chạy nhiều request đồng thời trong threadpool.
 
 ---
 

@@ -1,0 +1,17 @@
+{
+  "status": "complete",
+  "run_id": "sustained-93669d3de8ac",
+  "scope": "120 seconds, 8 closed-loop clients paced to at most 5 requests/s each; container loopback; not maximum capacity or soak test",
+  "model_sha256": "E0B19BF1B8E47E9807E9BF4BA670EF9C725B150EDF9CE6F759FDDD29F04AEEE9",
+  "seconds": 120.01526406199991,
+  "attempted": 4793,
+  "created": 4793,
+  "persisted": 4793,
+  "errors": 0,
+  "error_rate": 0.0,
+  "completed_per_second": 39.936586712203,
+  "p95_ms": 141.36303099985525,
+  "max_ms": 275.62894099992263,
+  "websocket_snapshot": "pass",
+  "criteria": "zero errors, matching persisted count, successful-request p95 < 500 ms (demo target)"
+}

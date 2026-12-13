@@ -1,5 +1,111 @@
 # Decision Log
 
+## DEC-025 - Stack chạy bằng systemd sau Nginx, ufw và user dịch vụ riêng
+
+- Ngày: 2026-11-20. Trạng thái: Proposed (OPS-05; leader và owner Linux/MLOps
+  review sau khi nghiệm thu trên Ubuntu VM).
+- Cổng: chỉ 22/tcp (SSH, `ufw limit`) và 80/tcp (Nginx) mở ra ngoài; ufw deny
+  incoming, allow outgoing. Web 3000, API 8000, MLflow 5050, Prometheus 9090,
+  Grafana 3300 giữ bind 127.0.0.1 (xem qua SSH tunnel);
+  PostgreSQL chỉ trong mạng Compose. Không mở 443 vì demo không có domain/chứng
+  chỉ; `COOKIE_SECURE` giữ false. Installer từ chối `WEB_BIND_ADDRESS` khác
+  loopback vì cổng Docker publish đi vòng qua ufw.
+- Nginx là một origin duy nhất: `/` và `/api/config` → web, `/api/`, `/health/`,
+  `/ws/events` (Upgrade) → API theo allowlist; `/metrics` (DEC-024, không xác
+  thực) bị Nginx trả 404. `PUBLIC_API_URL=http://<server-name>` và origin
+  đó thêm vào `WEB_ORIGINS` qua `fraudshield-config.sh`. Không đổi API contract,
+  schema hay ngưỡng.
+- IP client cho giới hạn đăng nhập. Rủi ro: API đếm 50 lần/15 phút theo
+  `request.client.host`; sau Nginx + docker-proxy mọi client có cùng IP gateway
+  Docker, nên một người có thể khoá đăng nhập của tất cả. Sửa hai lớp:
+  (1) Nginx `limit_req` 5r/m, burst 5, trả 429 trên `= /api/auth/login`, theo IP
+  thật; (2) Nginx ghi đè `X-Forwarded-For $remote_addr` (không nối header client)
+  và uvicorn chỉ tin header này từ `FORWARDED_ALLOW_IPS`. Compose chỉ thêm một
+  dòng truyền biến, mặc định `127.0.0.1` đúng bằng mặc định của uvicorn nên triển
+  khai cũ không Nginx giữ nguyên hành vi (không có peer nào ngoài container là
+  127.0.0.1); không bao giờ dùng `*`. Gateway khác nhau giữa Docker Desktop và
+  Linux nên không hardcode: `fraudshield-host.sh` lấy bằng `docker network inspect
+  fraud-api_default` rồi ghi vào `infra/.env.api` qua `fraudshield-config.sh`
+  (khoá mới `FORWARDED_ALLOW_IPS`, chặn `*`); `verify` kiểm tra lại khớp gateway.
+- Giới hạn còn lại: gateway cũng là nguồn của mọi kết nối thẳng tới
+  `127.0.0.1:8000` (curl trên host, SSH tunnel). Người có quyền local/tunnel có thể
+  đổi `X-Forwarded-For` để né bucket theo IP; bucket theo user (10/15 phút) vẫn áp
+  dụng. Chấp nhận cho demo; trên host đã cài, Nginx là lối vào duy nhất được
+  khuyến nghị. Nếu `docker compose down` tạo lại mạng với gateway khác, API quay
+  về hành vi cũ (bucket chung) đến khi chạy lại `install`.
+- User: system user `fraudshield` (nologin), sở hữu `infra/` và env file 600 trong
+  `/opt/fraudshield`; code thuộc root, dịch vụ chỉ đọc. Unit chạy bằng user này với
+  hardening systemd. Thuộc group `docker` là tương đương root; chấp nhận cho demo vì
+  Compose cần Docker socket, rootless Docker ngoài phạm vi. Container giữ user
+  non-root sẵn có.
+- systemd là nơi khởi động khi boot (`ExecStop` dừng container nên restart policy
+  Docker không chạy song song sau shutdown sạch). Thay thế ghi chú trong DEC-010
+  rằng bootstrap không đổi firewall/nhóm user: việc đó nay chỉ do
+  `fraudshield-host.sh install` làm, có backup và `uninstall`.
+
+## DEC-024 - Prometheus metrics endpoint và Grafana provisioning (MLOPS-03)
+
+- Ngày: 2026-11-20. Trạng thái: Proposed (owner Linux/MLOps Hoanglv253 và Backend
+  hiep-hiep186 review; leader chốt).
+- Contract mới: `GET /metrics` trả Prometheus text exposition
+  (`text/plain; version=0.0.4`), `Cache-Control: no-store`, không cần session vì
+  Prometheus không đăng nhập được. Chỉ chứa counter/histogram tổng hợp, model
+  version/SHA-256 và policy mode; label dùng route template (`/api/transactions/{transaction_id}`
+  hoặc `unmatched`), không bao giờ chứa transaction_id, payload hay username.
+  `GET /api/metrics` (JSON, cần đăng nhập) giữ nguyên contract DEC-013/DEC-021.
+- Counter tính theo process từ lúc API khởi động; Prometheus tính rate/p95.
+  p95 ingest dùng histogram `fraud_api_ingest_duration_seconds` đo cùng phạm vi với
+  DEC-021 (POST `/api/transactions` HTTP 201, auth + score + persist); gauge
+  `fraud_api_ingest_window_p95_milliseconds` phản chiếu đúng giá trị nearest-rank
+  của `/api/metrics` để đối chiếu. Tỷ lệ cảnh báo = (REVIEW + BLOCK_SIMULATED) / giao
+  dịch mới; bằng 0 khi `DECISION_POLICY=disabled`; ngưỡng vẫn là ngưỡng demo.
+- Hạ tầng: Prometheus, Grafana, node-exporter nằm trong override
+  `infra/compose.monitoring.yaml` (không sửa Compose chính), config/dashboards trong
+  `infra/monitoring/`, Grafana provisioning bằng file (datasource + dashboard
+  read-only). Mọi cổng bind 127.0.0.1.
+- Bí mật: không có mật khẩu Grafana mặc định trong file commit. `scripts/monitoring-service.sh
+  init` tạo `infra/.env.monitoring` (umask 077, noclobber, Git ignore qua `.env*`) với
+  `GRAFANA_ADMIN_PASSWORD` từ `openssl rand -hex 24` và cổng; các lệnh khác truyền file
+  qua `--env-file`. Compose dùng `${GRAFANA_ADMIN_PASSWORD:?...}` nên thiếu file thì
+  dừng ngay. `check` đọc mật khẩu từ file và đưa cho curl qua stdin.
+- Prometheus không bật `--web.enable-lifecycle` (tránh endpoint reload/quit không xác
+  thực); reload config bằng SIGHUP (`monitoring-service.sh reload`) hoặc
+  `docker compose ... restart prometheus`.
+- Lý do: đáp ứng Topic 14 (monitoring) mà không đổi API cũ; `/metrics` ngoài
+  `/api/` để không cần nới lỏng middleware xác thực.
+- Ảnh hưởng: thêm dependency `prometheus-client==0.25.0`. Reverse proxy công khai
+  (OPS-05) không được expose `/metrics`; nếu cần, thêm token sau quyết định mới.
+  Không đổi schema, feature hay threshold.
+
+## DEC-023 - MLflow tracking và model registry tùy chọn
+
+- Ngày: 2026-11-20
+- Trạng thái: Proposed (chờ leader + BauThai04/Hoanglv253 review)
+- Quyết định: MLflow 3.15.2 chạy bằng Compose project riêng
+  `infra/compose.mlflow.yaml` (`fraud-mlflow`), backend store là PostgreSQL 16
+  riêng (`mlflow-postgres`, volume `mlflow-db`), artifact ở volume
+  `mlflow-artifacts` do server phục vụ (`--serve-artifacts`), chỉ bind
+  `127.0.0.1:5050`. Mật khẩu sinh bởi `scripts/mlflow-service.sh init` vào
+  `infra/.env.mlflow` (Git ignore). Training ghi run khi và chỉ khi có
+  `MLFLOW_TRACKING_URI`; experiment mặc định `fraudshield-paysim`
+  (`MLFLOW_EXPERIMENT_NAME`). Run LightGBM đăng ký model `lightgbm_v1`; mỗi version
+  có tag `model_sha256` của file `.txt` API tải. `log_mlflow_runs.py` ghi artifact
+  đã khóa mà không train lại. Tên run có hậu tố theo tag `fraudshield.source`:
+  `-trained` (script training) hoặc `-imported` (`log_mlflow_runs.py`).
+- Bảo mật: MLflow server không có xác thực (ai gọi được cổng là đọc/ghi được run
+  và registry). Chỉ bảo vệ bằng bind `127.0.0.1` và truy cập từ máy khác qua SSH
+  tunnel (`ssh -L 5050:127.0.0.1:5050 ...`). Không được mở MLflow ra ngoài qua
+  Nginx, ufw hay bind `0.0.0.0`; cấu hình reverse proxy/firewall của OPS-05
+  (DEC-025) không được thêm route hoặc cổng cho MLflow.
+- Metric ghi: PR-AUC, precision, recall, F1, alert rate, ROC-AUC phụ,
+  amount-weighted recall và confusion matrix theo split temporal; không ghi Accuracy.
+- Lý do: không dùng chung database ứng dụng để migration MLflow không lẫn với
+  `schema_migrations`; project riêng tránh sửa file compose đang dùng cho demo;
+  tag SHA giúp đối chiếu registry với model runtime khi rollback.
+- Ảnh hưởng: không đổi API contract, schema ứng dụng, feature hay threshold. API
+  vẫn đọc model từ `ml/artifacts` (DEC-020); dùng registry để triển khai là việc
+  sau. Lỗi MLflow không xóa artifact local nhưng script trả exit code 3.
+
 ## DEC-022 - Script đổi tham số cấu hình service
 
 - Ngày: 2026-11-17. Trạng thái: Proposed (leader triển khai; owner Linux/MLOps review).
