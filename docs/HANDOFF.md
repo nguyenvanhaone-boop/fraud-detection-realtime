@@ -21,8 +21,16 @@
 - Đã chạy thêm trên VM: MLflow (log baseline + LightGBM, registry `lightgbm_v1` v1),
   Prometheus (fraud-api/node/prometheus UP), Grafana, simulator 900 giao dịch `mixed`. Ảnh
   chụp màn hình để ngoài repo (`outputs/` bị gitignore).
-- Chưa làm: reboot test (stack tự lên sau `sudo reboot`), `verify` lại bằng script đã sửa
-  để có 16/16, `rollback`/`uninstall` trên VM. Không đổi contract, schema hay threshold.
+- Sau khi sửa: `sudo bash scripts/fraudshield-host.sh verify` trên VM → 16/16 PASS,
+  "All checks passed" (10:12).
+- Reboot test đạt: boot 10:15, `fraudshield.service` active 10:16:13 không cần thao tác tay;
+  API, web, Postgres, MLflow, Prometheus, Grafana đều healthy; qua Nginx `/` 200,
+  `/health/ready` 200 (`paysim-lightgbm-v1`), `/metrics` 404, `/api/auth/me` 401.
+- Lưu ý VM: `sudo reboot` bị từ chối khi còn phiên SSH khác đăng nhập (systemd gợi ý
+  `systemctl reboot -i`); sau boot cổng 22 chưa mở cho tới khi `sudo systemctl enable --now ssh`.
+  Đây là cấu hình VM, không thuộc script. Nên thêm vào `docs/HOST_SERVICE.md` nếu nhóm thấy cần.
+- Chưa làm: `verify` bằng root sau reboot (chỉ kiểm tra không-root ở trên), `rollback`/`uninstall`
+  trên VM. Không đổi contract, schema hay threshold.
 
 ## Bàn giao 2026-11-22 - Slide và kịch bản thuyết trình tiếng Anh (DOC-02)
 
