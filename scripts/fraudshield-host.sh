@@ -389,9 +389,10 @@ cmd_verify() {
   web=$(cfg_get WEB_PORT); api=$(cfg_get API_PORT)
   check() { local name=$1; shift; if "$@" >/dev/null 2>&1; then echo "PASS $name"; else echo "FAIL $name"; failed=1; fi; }
   local ssh; ssh=$(detect_ssh_port)
+  # Key must decode to exactly 16 bytes (RFC 6455); this is the RFC sample nonce.
   ws_upgrade() { # nginx must pass the Upgrade through: FastAPI answers 101, then closes (no session)
     { curl -sS -i --max-time 3 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
-      -H 'Sec-WebSocket-Key: ZnJhdWRzaGllbGQtb3BzMDU=' http://127.0.0.1/ws/events 2>/dev/null || true; } | head -1 | grep -q ' 101 '
+      -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' http://127.0.0.1/ws/events 2>/dev/null || true; } | head -1 | grep -q ' 101 '
   }
   ufw_only_needed() { # active, and every ALLOW/LIMIT rule is for the SSH port or 80
     local status; status=$(ufw status) || return 1
