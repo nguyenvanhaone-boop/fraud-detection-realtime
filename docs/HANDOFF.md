@@ -27,8 +27,9 @@
   API, web, Postgres, MLflow, Prometheus, Grafana đều healthy; qua Nginx `/` 200,
   `/health/ready` 200 (`paysim-lightgbm-v1`), `/metrics` 404, `/api/auth/me` 401.
 - Lưu ý VM: `sudo reboot` bị từ chối khi còn phiên SSH khác đăng nhập (systemd gợi ý
-  `systemctl reboot -i`); sau boot cổng 22 chưa mở cho tới khi `sudo systemctl enable --now ssh`.
-  Đây là cấu hình VM, không thuộc script. Nên thêm vào `docs/HOST_SERVICE.md` nếu nhóm thấy cần.
+  `systemctl reboot -i`). SSH từ Mac từng bị "Connection refused" vài phút: do `ufw limit 22/tcp`
+  chặn IP sau 6 kết nối/30 giây khi script kiểm tra mở SSH liên tục (đúng thiết kế, ssh.socket vẫn
+  enabled). Script kiểm tra nên gom lệnh vào một phiên hoặc dùng ControlMaster.
 - Chưa làm: `verify` bằng root sau reboot (chỉ kiểm tra không-root ở trên), `rollback`/`uninstall`
   trên VM. Không đổi contract, schema hay threshold.
 
