@@ -91,5 +91,11 @@ if [[ "$(id -u)" -eq 0 ]] && command -v systemd-analyze >/dev/null; then
   else bad "systemd-analyze verify on rendered unit"; cat "$tmp/out"; fi
 fi
 
+# verify's WebSocket probe: a key that is not 16 bytes makes the API answer 400, not 101.
+ws_key=$(grep -o 'Sec-WebSocket-Key: [A-Za-z0-9+/=]*' scripts/fraudshield-host.sh | head -1 | cut -d' ' -f2)
+if [[ "$(printf '%s' "$ws_key" | base64 -d 2>/dev/null | wc -c | tr -d ' ')" == 16 ]]; then
+  ok "verify WebSocket key decodes to 16 bytes (RFC 6455)"
+else bad "verify WebSocket key decodes to 16 bytes (RFC 6455)"; fi
+
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 (( fail == 0 ))
