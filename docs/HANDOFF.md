@@ -1,5 +1,16 @@
 # Team Handoff
 
+## Bàn giao 2026-12-21 - Đóng task trước buổi bảo vệ
+
+- DONE (leader Hảo chấp nhận, owner không ký riêng, giống cách đóng FINAL-01): SETUP-05,
+  OPS-02, RT-01, RT-02, WEB-01, WEB-02, WEB-03, MLOPS-02, MLOPS-03. Căn cứ: nghiệm thu
+  Ubuntu VM 2026-12-15 (mục dưới) và các mục bàn giao trước.
+- DEC-022/023/024/025 chuyển Accepted. Thêm DEC-026: Redis Streams/worker (RT-03) ngoài
+  phạm vi, RT-03 chuyển DROPPED.
+- Còn mở: SETUP-01 (điền họ tên trong `docs/TEAM.md`), OPS-01/OPS-03 (owner Hoanglv253),
+  OPS-04 (chưa có máy Ubuntu sạch ngoài VM), DOC-01/DOC-02, GRAPH-01 (PR #20).
+- Chỉ sửa tài liệu; không chạy test.
+
 ## Bàn giao 2026-12-15 - Nghiệm thu OPS-05 trên Ubuntu VM thật (2 bug sửa)
 
 - VM: Ubuntu 24.04.3 ARM64 (Parallels), Docker 29.1.3, Compose 2.40.3, 3.8 GiB RAM.
