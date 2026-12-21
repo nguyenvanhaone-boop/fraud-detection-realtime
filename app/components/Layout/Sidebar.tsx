@@ -14,6 +14,7 @@ import {
   X,
   PanelLeftClose,
   PanelLeftOpen,
+  Share2,
 } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
@@ -24,6 +25,7 @@ const NAV_SECTIONS = [
       { href: "/", label: "Tổng quan", icon: LayoutDashboard },
       { href: "/alerts", label: "Hàng đợi cảnh báo", icon: ShieldAlert },
       { href: "/transactions", label: "Giao dịch", icon: ArrowLeftRight },
+      { href: "/network", label: "Đồ thị mạng lưới", icon: Share2 },
     ],
   },
   {

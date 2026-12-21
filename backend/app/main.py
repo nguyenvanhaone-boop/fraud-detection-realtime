@@ -18,6 +18,7 @@ from .schemas import FeedbackIn, LoginIn, TransactionIn, TransactionOut
 from .auth import AuthStore, COOKIE, SESSION_SECONDS
 from .scoring import ScoringService
 from .latency import IngestLatency
+from .graph import SIMULATED_GRAPH_NOTICE, TransactionGraph
 from .monitoring import ApiMetrics
 
 logger = logging.getLogger("uvicorn.error")
@@ -38,6 +39,12 @@ def create_app(database=None, config_dir=None):
         })
         app.state.db.migrate()
         app.state.auth = AuthStore(app.state.db)
+        app.state.graph = TransactionGraph()
+        try:
+            records = app.state.db.list(limit=500, offset=0)
+            app.state.graph.build_from_records(records)
+        except Exception as exc:
+            logger.warning("Graph pre-population skipped: %s", exc)
         app.state.monitoring.attach(app.state.scoring, app.state.ingest_latency)
         yield
 
@@ -233,13 +240,58 @@ def create_app(database=None, config_dir=None):
             response.status_code = 200
             app.state.monitoring.replayed.inc()
             return app.state.db.response(previous)
-        result, created = app.state.db.save(payload, app.state.scoring.score(transaction))
+        scored = app.state.scoring.score(transaction)
+        result, created = app.state.db.save(payload, scored)
+        if created:
+            try:
+                app.state.graph.add_transaction(payload, scored)
+            except Exception as exc:
+                logger.warning("Graph update skipped for %s: %s", transaction.transaction_id, exc)
         response.status_code = 201 if created else 200
         if created:
             app.state.monitoring.observe_scored(result.get("decision"), app.state.scoring.mode)
         else:
             app.state.monitoring.replayed.inc()
         return result
+
+    @app.get("/api/graph/subgraph")
+    def graph_subgraph(
+        account_id: str | None = Query(None, max_length=80),
+        transaction_id: str | None = Query(None, max_length=64),
+        depth: int = Query(2, ge=1, le=5),
+        limit: int = Query(60, ge=1, le=200),
+    ):
+        return app.state.graph.bfs_subgraph(
+            start_account_id=account_id,
+            start_tx_id=transaction_id,
+            max_depth=depth,
+            limit=limit,
+        )
+
+    @app.get("/api/graph/cycles")
+    def graph_cycles(max_length: int = Query(5, ge=3, le=8)):
+        cycles = app.state.graph.detect_cycles(max_length=max_length)
+        return {
+            "total_cycles": len(cycles),
+            "cycles": cycles,
+            "simulated_data": True,
+            "affects_risk_score": False,
+            "data_notice": SIMULATED_GRAPH_NOTICE,
+        }
+
+    @app.get("/api/graph/stats")
+    def graph_stats():
+        return app.state.graph.get_stats()
+
+    @app.get("/api/graph/accounts/{account_id}/features")
+    def graph_account_features(account_id: str):
+        return app.state.graph.extract_node_features(account_id)
+
+    @app.post("/api/graph/sync")
+    def graph_sync():
+        rows = app.state.db.list(limit=1000, offset=0)
+        app.state.graph.build_from_records(rows)
+        return {"status": "synced", "stats": app.state.graph.get_stats()}
 
     @app.get("/api/transactions", response_model=list[TransactionOut])
     def list_transactions(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0, le=10000)):

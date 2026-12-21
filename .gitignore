@@ -74,3 +74,6 @@ yarn-error.log*
 /infra/config-backups/
 /infra/.config.lock/
 /.claude/worktrees/
+
+# graph service logs and runtime pid files
+/logs/
