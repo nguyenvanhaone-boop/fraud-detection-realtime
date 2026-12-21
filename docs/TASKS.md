@@ -1,6 +1,6 @@
 # Shared Task Board
 
-Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
+Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`, `DROPPED` (bỏ khỏi phạm vi, có quyết định trong DECISIONS).
 
 ## Mốc hiện tại: Kế hoạch nhóm 4 người
 
@@ -18,7 +18,7 @@ Quy ước trạng thái: `TODO`, `DOING`, `BLOCKED`, `DONE`.
 | SETUP-02 | Chuẩn hóa context cho Codex trong repository | Cả hai | DONE | Có `AGENTS.md` và bộ tài liệu trong `docs/` |
 | SETUP-03 | Chốt tên 4 thành viên và trách nhiệm | Leader | DONE | Có trong `PLAN.md` và `docs/TEAM.md` |
 | SETUP-04 | Chốt API transaction schema v1 | Leader + Backend | DONE (leader chốt contract/schema 2026-11-04, owner không ký riêng) | Có contract demo trong backend/README.md và DEC-011; chờ review |
-| SETUP-05 | Chạy project hiện tại và xác nhận môi trường | Linux/MLOps | TODO | Có hướng dẫn chạy tái lập được |
+| SETUP-05 | Chạy project hiện tại và xác nhận môi trường | Linux/MLOps | DONE (2026-12-21: leader Hảo chấp nhận, owner không ký riêng; đã tái lập qua FINAL-02 Ubuntu VM 2026-10-09, FINAL-04 WSL2 2026-11-09 và OPS-05 VM 2026-12-15 theo `docs/SETUP.md`/`docs/HOST_SERVICE.md`) | Có hướng dẫn chạy tái lập được |
 
 ## P0 - Nghiệm thu Linux
 
@@ -33,9 +33,9 @@ kiểm tra health và tải lại dashboard: đủ 12 giao dịch, dữ liệu h
 | ID | Công việc | Owner | Trạng thái |
 |---|---|---|---|
 | OPS-01 | VM Ubuntu, tài khoản vận hành, SSH và cổng dịch vụ | Hoanglv253 | DOING (SSH alias/tunnel xác nhận; reboot acceptance 2026-10-07 đạt, chờ team review) |
-| OPS-02 | Cấu hình full stack API/worker/PostgreSQL/Redis/MLflow | Hảo + các owner | DOING (API/PostgreSQL chạy; worker/Redis/MLflow chưa có) |
+| OPS-02 | Cấu hình full stack API/worker/PostgreSQL/Redis/MLflow | Hảo + các owner | DONE (2026-12-21: leader Hảo chấp nhận, owner không ký riêng; API/web/PostgreSQL + MLflow (MLOPS-02) + Prometheus/Grafana (MLOPS-03) chạy trên Ubuntu VM 2026-12-15; Redis/worker ngoài phạm vi theo DEC-026) |
 | OPS-03 | Log, healthcheck, restart, lưu dữ liệu và rollback model | Hoanglv253 + các owner | DOING (backup, rollback, healthcheck và reboot persistence đạt; operator/team review còn lại) |
-| OPS-04 | Tái triển khai trên Ubuntu sạch, ghi số liệu và minh chứng | Hảo | DOING (fresh source checkout + tmpfs Compose trên Ubuntu VM đạt; clean physical machine ngoài VM chưa nghiệm thu) |
+| OPS-04 | Tái triển khai trên Ubuntu sạch, ghi số liệu và minh chứng | Hảo | DOING (fresh source checkout + tmpfs Compose trên Ubuntu VM đạt; 2026-12-21: chưa có máy Ubuntu sạch ngoài VM hiện tại, ghi là giới hạn trong báo cáo; WSL không tính) |
 | WEB-QA | Sửa các lỗi hooks/accessibility cũ của giao diện | Owner từng module | DONE (2026-09-30: AlertCard time updates moved out of render; WebSocket cleanup/reconnect hardened; form labels, overlay, cards and theme toggle accessibility/purity fixed; lint/typecheck/build pass) |
 
 ## P0 – MVP
@@ -54,11 +54,11 @@ nhóm 4 người; từ đó `ml/` thuộc `BauThai04` (xem `docs/TEAM.md`).
 | API-01 | Transaction ingestion API | hiep-hiep186 | DONE (baseline ingest/idempotency/auth và reason codes đã tích hợp; 91 Docker tests + 48 subtests đạt; leader chốt contract/schema 2026-11-04, owner không ký riêng) |
 | API-02 | Alert và feedback API | hiep-hiep186 | DONE (feedback/audit và alert persisted REVIEW/BLOCK_SIMULATED đã có; leader chốt contract/schema 2026-11-04, owner không ký riêng) |
 | DB-01 | Schema và migration | hiep-hiep186 | DONE (001 transactions, 002 feedback/audit, 003 auth, 004 alert index; leader chốt contract/schema 2026-11-04, owner không ký riêng) |
-| RT-01 | Scoring worker | BauThai04 + hiep-hiep186 | DOING (synchronous baseline/LightGBM runtime switch; explicit demo policy and persisted decisions; chưa Redis worker/queue) |
-| RT-02 | WebSocket event stream | hiep-hiep186 | DOING (snapshot 2 giây, origin guard, reconnect và đóng frame client/DB lỗi đã có) |
-| WEB-01 | Dashboard KPI và biểu đồ | Hảo + hiep-hiep186 | DOING (Tổng quan/Giao dịch/Alerts/Metrics nối API; Tổng quan có donut và cảnh báo mới nhất; Alerts có KPI/thẻ/lọc, Metrics có thanh đọc nhanh; đã kiểm tra qua tunnel, chờ team review) |
-| WEB-02 | Bảng giao dịch và bộ lọc | hiep-hiep186 | DOING (lọc ID/loại trên snapshot API; Tổng quan giới hạn 6 dòng và liên kết danh sách đầy đủ; mobile dùng thẻ, desktop dùng bảng; Alerts lọc ID/quyết định; đã kiểm tra qua tunnel, chờ team review) |
-| WEB-03 | Chi tiết cảnh báo và analyst workflow | hiep-hiep186 | DOING (UI Ubuntu ingest → alert/TreeSHAP → nhận xử lý v1 → kết luận v2 → audit #3/#4 và reload đạt ngày 2026-10-07; chờ team review) |
+| RT-01 | Scoring worker | BauThai04 + hiep-hiep186 | DONE (2026-12-21: leader Hảo chấp nhận, owner không ký riêng; chấm điểm đồng bộ trong API, chuyển baseline/LightGBM lúc chạy, demo policy và quyết định được lưu; hàng đợi Redis/worker ngoài phạm vi theo DEC-026) |
+| RT-02 | WebSocket event stream | hiep-hiep186 | DONE (2026-12-21: leader Hảo chấp nhận, owner không ký riêng; snapshot 2 giây, origin guard, reconnect backoff 1–15 s, heartbeat 10 s, REST fallback 5 s; WebSocket 101 qua Nginx trên VM 2026-12-15) |
+| WEB-01 | Dashboard KPI và biểu đồ | Hảo + hiep-hiep186 | DONE (2026-12-21: leader Hảo chấp nhận, owner không ký riêng; Tổng quan/Giao dịch/Alerts/Metrics nối API, kiểm tra qua tunnel và qua Nginx trên VM 2026-12-15) |
+| WEB-02 | Bảng giao dịch và bộ lọc | hiep-hiep186 | DONE (2026-12-21: leader Hảo chấp nhận, owner không ký riêng; lọc ID/loại, giới hạn 6 dòng ở Tổng quan, thẻ mobile/bảng desktop, lọc Alerts theo ID/quyết định) |
+| WEB-03 | Chi tiết cảnh báo và analyst workflow | hiep-hiep186 | DONE (2026-12-21: leader Hảo chấp nhận, owner không ký riêng; luồng ingest → alert/TreeSHAP → nhận xử lý → kết luận → audit và reload đạt trên Ubuntu 2026-10-07) |
 | UI-07 | Responsive và visual QA | Hảo | DONE (2026-10-08: kiểm tra desktop 1280x900 và mobile 390x844 qua SSH tunnel; sửa bố cục header/menu mobile, không tràn ngang; web rebuild healthy) |
 | UI-08 | Demo walkthrough | Hảo | DONE (2026-10-08: acceptance-6b6d392f8453 chạy 60 created/60 replayed; browser walkthrough scoring → alert → TreeSHAP → nhận xử lý → kết luận LEGITIMATE → audit và reload đạt) |
 | UI-09 | Làm lại UI/UX theo mẫu analyst console | Hảo | DONE (2026-10-24: PR #1 merge; walkthrough với API + PostgreSQL thật qua Chrome đạt; 2026-10-26: bổ sung quick presets kịch bản demo 1-click, gợi ý ghi chú nhanh ở FeedbackPanel, nâng cấp KPI/ScoreMeter/TreeSHAP/Confusion Matrix theo chuẩn FinTech Enterprise; lint/typecheck/build/render đạt) |
@@ -75,11 +75,11 @@ service và trừ 1,0 điểm nếu thuyết trình tiếng Việt. Làm theo th
 | ID | Công việc | Owner | Trạng thái | Tiêu chí hoàn thành |
 |---|---|---|---|---|
 | MLOPS-01 | Script đổi tham số cấu hình service | Hảo + Hoanglv253 | DONE (2026-11-17: `scripts/fraudshield-config.sh`, DEC-022; 29 test bash 3.2/5, chạy thật set/rollback --apply trên stack) | show/set/validate/history/rollback, kiểm tra giá trị, backup, change log, apply + healthcheck |
-| MLOPS-02 | MLflow tracking + model registry | BauThai04 + Hoanglv253 | DOING (chờ BauThai04 + Hoanglv253 review; chưa nghiệm thu trên Ubuntu VM/CI. 2026-11-20, branch `feat/mlops-02-mlflow`, DEC-023: `infra/compose.mlflow.yaml` + `scripts/mlflow-service.sh`, MLflow 3.15.2 với PostgreSQL riêng và volume artifact; train thật LR/LightGBM trên PaySim temporal split ghi run, `lightgbm_v1` v1/v2 READY cùng SHA với model API; 132 test ML đạt; tùy chọn, không đặt `MLFLOW_TRACKING_URI` thì chạy như cũ) | MLflow trong Compose (PostgreSQL backend, artifact volume); log run LR/LightGBM; đăng ký `lightgbm_v1`; ghi DECISIONS |
-| MLOPS-03 | Monitoring Prometheus + Grafana | Hoanglv253 + hiep-hiep186 | DOING (2026-11-20, branch `feat/mlops-03-monitoring`, DEC-024: `GET /metrics` Prometheus, `infra/compose.monitoring.yaml` + Grafana provisioning bằng file, `scripts/monitoring-service.sh`; 114 test API Docker + stack cô lập scrape/dashboard có dữ liệu trên Docker Desktop Mac; chờ owner review và chạy trên Ubuntu) | API xuất metrics Prometheus; dashboard Grafana p95 latency, throughput, tỷ lệ cảnh báo, CPU/RAM |
+| MLOPS-02 | MLflow tracking + model registry | BauThai04 + Hoanglv253 | DONE (2026-12-21: leader Hảo chấp nhận, owner không ký riêng; DEC-023 Accepted; MLflow 3.15.2 + PostgreSQL riêng, run LR/LightGBM trên PaySim temporal split, `lightgbm_v1` cùng SHA với model API; chạy lại trên Ubuntu VM 2026-12-15, log baseline + LightGBM và registry v1, xem HANDOFF 2026-12-15) | MLflow trong Compose (PostgreSQL backend, artifact volume); log run LR/LightGBM; đăng ký `lightgbm_v1`; ghi DECISIONS |
+| MLOPS-03 | Monitoring Prometheus + Grafana | Hoanglv253 + hiep-hiep186 | DONE (2026-12-21: leader Hảo chấp nhận, owner không ký riêng; DEC-024 Accepted; `GET /metrics`, Prometheus/Grafana provisioning, `scripts/monitoring-service.sh`; trên Ubuntu VM 2026-12-15 target fraud-api/node/prometheus UP, Grafana chạy, xem HANDOFF 2026-12-15) | API xuất metrics Prometheus; dashboard Grafana p95 latency, throughput, tỷ lệ cảnh báo, CPU/RAM |
 | OPS-05 | systemd, Nginx reverse proxy, ufw, user service | Hoanglv253 | DONE (2026-12-15 nghiệm thu VM: verify 16/16, reboot test đạt; 2026-11-20, branch `feat/ops-05-systemd-nginx`: `scripts/fraudshield-host.sh`, mẫu `infra/systemd/` + `infra/nginx/`, DEC-025, runbook `docs/HOST_SERVICE.md`; 42 test + shellcheck + `nginx -t` (`/metrics` 404, login `limit_req`, XFF theo IP thật) + `systemd-analyze verify` đạt trong container Ubuntu 24.04; 2026-12-15 nghiệm thu trên Ubuntu 24.04 VM: install đạt sau khi sửa `Dockerfile.api` (chmod mã nguồn cho user `app`), verify 15/16 → sửa key WebSocket của check, test 43/43; verify lại 16/16; reboot → service tự lên sau ~1 phút, mọi container healthy) | Stack tự chạy khi boot; Nginx trước web/API; ufw chỉ mở cổng cần; user/group riêng, quyền file đúng |
 | DOC-02 | Slide và kịch bản thuyết trình tiếng Anh | Hảo + cả nhóm | DOING (2026-11-22: `docs/presentation/SLIDES_EN.md` 17 slide gồm slide riêng cho systemd/Nginx/ufw, MLflow, Prometheus/Grafana theo code đã merge (PR #13/#14/#15); `SCRIPT_EN.md` 14:30 chia người nói, demo 5:00 có MLflow + Grafana + đổi ngưỡng bằng `fraudshield-config.sh`; `QA_EN.md` 21 câu. Còn: nhóm review, tập dượt và chụp ảnh MLflow/Grafana, ảnh systemd/ufw sau khi OPS-05 nghiệm thu trên VM, họ tên đầy đủ 3 thành viên) | Slide + script tiếng Anh theo kiến trúc MLOps cuối; demo chạy được |
-| RT-03 | Redis Streams + scoring worker (tùy thời gian) | hiep-hiep186 + BauThai04 | TODO | Chỉ làm sau MLOPS-02/03; giữ idempotency và contract hiện tại |
+| RT-03 | Redis Streams + scoring worker (tùy thời gian) | hiep-hiep186 + BauThai04 | DROPPED (2026-12-21: ngoài phạm vi đồ án theo DEC-026; ghi là hướng phát triển) | Chỉ làm sau MLOPS-02/03; giữ idempotency và contract hiện tại |
 
 ## Task chốt MVP và chuẩn bị bảo vệ
 

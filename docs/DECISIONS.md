@@ -1,9 +1,20 @@
 # Decision Log
 
+## DEC-026 - Redis Streams và worker riêng ngoài phạm vi đồ án
+
+- Ngày: 2026-12-21. Trạng thái: Accepted (leader Hảo).
+- Quyết định: không triển khai RT-03 (Redis Streams + scoring worker) trước buổi bảo vệ.
+  API giữ chấm điểm đồng bộ trong request; RT-01 và OPS-02 được đóng với phạm vi này.
+- Lý do: luồng đồng bộ đã đạt số liệu đo được (4.744 giao dịch, 0 lỗi, p95 91,46 ms;
+  khoảng 130 giao dịch/giây), có idempotency theo `transaction_id`; thêm hàng đợi lúc này
+  tăng rủi ro mà không cần cho demo. DEC-004 giữ nguyên: Redis Streams là hướng phát triển.
+- Ảnh hưởng: không đổi API contract, schema hay threshold. Slide và báo cáo ghi Redis/worker
+  là hướng phát triển, không trình bày là đã có.
+
 ## DEC-025 - Stack chạy bằng systemd sau Nginx, ufw và user dịch vụ riêng
 
-- Ngày: 2026-11-20. Trạng thái: Proposed (OPS-05; leader và owner Linux/MLOps
-  review sau khi nghiệm thu trên Ubuntu VM).
+- Ngày: 2026-11-20. Trạng thái: Accepted (2026-12-21: leader Hảo chấp nhận sau nghiệm thu
+  Ubuntu VM 2026-12-15 `verify` 16/16 và reboot test; owner không ký riêng).
 - Cổng: chỉ 22/tcp (SSH, `ufw limit`) và 80/tcp (Nginx) mở ra ngoài; ufw deny
   incoming, allow outgoing. Web 3000, API 8000, MLflow 5050, Prometheus 9090,
   Grafana 3300 giữ bind 127.0.0.1 (xem qua SSH tunnel);
@@ -45,8 +56,8 @@
 
 ## DEC-024 - Prometheus metrics endpoint và Grafana provisioning (MLOPS-03)
 
-- Ngày: 2026-11-20. Trạng thái: Proposed (owner Linux/MLOps Hoanglv253 và Backend
-  hiep-hiep186 review; leader chốt).
+- Ngày: 2026-11-20. Trạng thái: Accepted (2026-12-21: leader Hảo chấp nhận; chạy trên Ubuntu
+  VM 2026-12-15; owner không ký riêng).
 - Contract mới: `GET /metrics` trả Prometheus text exposition
   (`text/plain; version=0.0.4`), `Cache-Control: no-store`, không cần session vì
   Prometheus không đăng nhập được. Chỉ chứa counter/histogram tổng hợp, model
@@ -80,7 +91,7 @@
 ## DEC-023 - MLflow tracking và model registry tùy chọn
 
 - Ngày: 2026-11-20
-- Trạng thái: Proposed (chờ leader + BauThai04/Hoanglv253 review)
+- Trạng thái: Accepted (2026-12-21: leader Hảo chấp nhận; chạy trên Ubuntu VM 2026-12-15; owner không ký riêng)
 - Quyết định: MLflow 3.15.2 chạy bằng Compose project riêng
   `infra/compose.mlflow.yaml` (`fraud-mlflow`), backend store là PostgreSQL 16
   riêng (`mlflow-postgres`, volume `mlflow-db`), artifact ở volume
@@ -108,7 +119,7 @@
 
 ## DEC-022 - Script đổi tham số cấu hình service
 
-- Ngày: 2026-11-17. Trạng thái: Proposed (leader triển khai; owner Linux/MLOps review).
+- Ngày: 2026-11-17. Trạng thái: Accepted (2026-12-21: leader Hảo chấp nhận; 34 test, dùng trong OPS-05 trên VM).
 - `scripts/fraudshield-config.sh` là cách vận hành chuẩn để đổi tham số runtime
   trong `infra/.env.api` và `infra/.env.demo`: `show`, `get`, `set`, `validate`,
   `history`, `rollback`. Chỉ cho phép danh sách khóa cố định: hai ngưỡng demo,
