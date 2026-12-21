@@ -80,7 +80,7 @@ def main() -> int:
         if not (repo / relative).is_file():
             raise SystemExit(f"missing model artifact: {relative}")
 
-    commit = git(repo, "rev-parse", args.ref)
+    commit = git(repo, "rev-parse", "--verify", f"{args.ref}^{{commit}}")
     output.mkdir(parents=True)
     source_archive = output / "source.tar.gz"
     model_archive = output / "model.tar.gz"

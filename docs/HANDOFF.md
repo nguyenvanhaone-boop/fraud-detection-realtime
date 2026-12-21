@@ -33,6 +33,16 @@
 - Chưa làm: `verify` bằng root sau reboot (chỉ kiểm tra không-root ở trên), `rollback`/`uninstall`
   trên VM. Không đổi contract, schema hay threshold.
 
+## Bàn giao 2026-11-26 - Sửa source_commit trong gói bàn giao
+
+- `scripts/create-release-handoff.py` lấy commit bằng `rev-parse --verify <ref>^{commit}`
+  nên `manifest.json` ghi commit thật khi `--ref` là annotated tag (trước đây ghi tag
+  object `3fb539c` thay vì `d69734b` cho `v1.0.0`, xem mục 2026-11-09). Gói `v1.0.0` đã
+  phát cho BauThai04 giữ nguyên; checksum file nguồn/model không đổi vì nội dung archive như cũ.
+- Kiểm tra: tạo lại gói từ `v1.0.0` vào thư mục tạm → `Source commit: d69734b8…`, 283 file
+  nguồn, 2 file model, không chứa `lightgbm_v1.*` trong source. Không có test tự động cho script này.
+- `.gitignore` thêm `/.claude/worktrees/` (worktree của agent cục bộ).
+
 ## Bàn giao 2026-11-22 - Slide và kịch bản thuyết trình tiếng Anh (DOC-02)
 
 - Branch `docs/doc-02-english-presentation`, đã merge `main` `c08e04c` (có MLOPS-01/02/03,
