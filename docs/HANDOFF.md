@@ -1,5 +1,48 @@
 # Team Handoff
 
+## Bàn giao 2026-12-15 - Nghiệm thu OPS-05 trên Ubuntu VM thật (2 bug sửa)
+
+- VM: Ubuntu 24.04.3 ARM64 (Parallels), Docker 29.1.3, Compose 2.40.3, 3.8 GiB RAM.
+  `sudo bash scripts/fraudshield-host.sh install --server-name <IP VM>` cài vào
+  `/opt/fraudshield`, Nginx :80, ufw (22 limit, 80 allow), `fraudshield.service` enabled.
+- Bug 1 (`Dockerfile.api`): host install đặt mã nguồn 640 `root:fraudshield`, `COPY` giữ
+  nguyên mode nên user `app` (uid 10001) không đọc được `/app/backend/app/__init__.py` →
+  API unhealthy, install fail. Sửa: `RUN chmod -R a+rX` cho `/app/backend`, `/app/ml` (và
+  `/app/backend/tests`, `/app/simulator` ở stage test) trước `USER app`. Chỉ bắt được trên VM:
+  container test trước đó build từ checkout có mode 644.
+- Bug 2 (`fraudshield-host.sh verify`): `Sec-WebSocket-Key` giải mã ra 17 byte, RFC 6455 bắt
+  buộc 16 → API trả 400 cả khi gọi thẳng :8000, check WebSocket luôn FAIL dù Nginx đúng.
+  Đổi sang nonce mẫu của RFC; thêm test hồi quy (`test-fraudshield-host.sh` 43/43). Trên VM
+  với key đúng: `/ws/events` qua Nginx trả `101 Switching Protocols`.
+- Kết quả `verify` trên VM trước khi sửa bug 2: 15/16 PASS (chỉ FAIL check WebSocket nói trên):
+  unit enabled + active, nginx -t, `/`, `/api/config`, `/health/ready` qua Nginx, 3000/8000/
+  5050/9090/3300 chỉ bind loopback, `/metrics` 404, XFF chỉ tin Docker gateway, ufw chỉ 22/80,
+  user `fraudshield` nologin, `.env.api`/`.env.demo` 600, app dir root 750.
+- Đã chạy thêm trên VM: MLflow (log baseline + LightGBM, registry `lightgbm_v1` v1),
+  Prometheus (fraud-api/node/prometheus UP), Grafana, simulator 900 giao dịch `mixed`. Ảnh
+  chụp màn hình để ngoài repo (`outputs/` bị gitignore).
+- Sau khi sửa: `sudo bash scripts/fraudshield-host.sh verify` trên VM → 16/16 PASS,
+  "All checks passed" (10:12).
+- Reboot test đạt: boot 10:15, `fraudshield.service` active 10:16:13 không cần thao tác tay;
+  API, web, Postgres, MLflow, Prometheus, Grafana đều healthy; qua Nginx `/` 200,
+  `/health/ready` 200 (`paysim-lightgbm-v1`), `/metrics` 404, `/api/auth/me` 401.
+- Lưu ý VM: `sudo reboot` bị từ chối khi còn phiên SSH khác đăng nhập (systemd gợi ý
+  `systemctl reboot -i`). SSH từ Mac từng bị "Connection refused" vài phút: do `ufw limit 22/tcp`
+  chặn IP sau 6 kết nối/30 giây khi script kiểm tra mở SSH liên tục (đúng thiết kế, ssh.socket vẫn
+  enabled). Script kiểm tra nên gom lệnh vào một phiên hoặc dùng ControlMaster.
+- Chưa làm: `verify` bằng root sau reboot (chỉ kiểm tra không-root ở trên), `rollback`/`uninstall`
+  trên VM. Không đổi contract, schema hay threshold.
+
+## Bàn giao 2026-11-26 - Sửa source_commit trong gói bàn giao
+
+- `scripts/create-release-handoff.py` lấy commit bằng `rev-parse --verify <ref>^{commit}`
+  nên `manifest.json` ghi commit thật khi `--ref` là annotated tag (trước đây ghi tag
+  object `3fb539c` thay vì `d69734b` cho `v1.0.0`, xem mục 2026-11-09). Gói `v1.0.0` đã
+  phát cho BauThai04 giữ nguyên; checksum file nguồn/model không đổi vì nội dung archive như cũ.
+- Kiểm tra: tạo lại gói từ `v1.0.0` vào thư mục tạm → `Source commit: d69734b8…`, 283 file
+  nguồn, 2 file model, không chứa `lightgbm_v1.*` trong source. Không có test tự động cho script này.
+- `.gitignore` thêm `/.claude/worktrees/` (worktree của agent cục bộ).
+
 ## Bàn giao 2026-11-22 - Slide và kịch bản thuyết trình tiếng Anh (DOC-02)
 
 - Branch `docs/doc-02-english-presentation`, đã merge `main` `c08e04c` (có MLOPS-01/02/03,
