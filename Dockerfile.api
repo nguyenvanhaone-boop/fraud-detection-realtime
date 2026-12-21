@@ -8,6 +8,9 @@ COPY backend/app /app/backend/app
 COPY backend/migrations /app/backend/migrations
 COPY ml/src /app/ml/src
 COPY ml/config /app/ml/config
+# Host installs keep the source 640 root:fraudshield (OPS-05); make the copied
+# code readable to the non-root runtime user regardless of build-context modes.
+RUN chmod -R a+rX /app/backend /app/ml
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
@@ -26,5 +29,6 @@ COPY backend/requirements-test.txt /app/backend/requirements-test.txt
 RUN pip install --no-cache-dir -r backend/requirements-test.txt
 COPY backend/tests /app/backend/tests
 COPY simulator /app/simulator
+RUN chmod -R a+rX /app/backend/tests /app/simulator
 USER app
 CMD ["python", "-m", "pytest", "backend/tests", "simulator/tests", "-q", "-p", "no:cacheprovider"]
